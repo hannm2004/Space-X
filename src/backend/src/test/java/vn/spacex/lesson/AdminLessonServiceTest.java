@@ -12,9 +12,11 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.test.util.ReflectionTestUtils;
 import vn.spacex.common.api.PageResponse;
 import vn.spacex.course.CourseNotFoundException;
 import vn.spacex.course.CourseRepository;
+import vn.spacex.knowledge.KnowledgeIndexer;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,6 +44,9 @@ class AdminLessonServiceTest {
     @Mock
     private CourseRepository courseRepository;
 
+    @Mock
+    private KnowledgeIndexer knowledgeIndexer;
+
     @InjectMocks
     private AdminLessonService service;
 
@@ -51,6 +56,12 @@ class AdminLessonServiceTest {
 
     private static AdminLesson baiNhap() {
         return AdminLesson.create(2L, ADMIN_ID, "may-tinh-la-gi", "Máy tính là gì", "Tóm tắt", "# Nội dung", 3);
+    }
+
+    // Database gán id khi lưu.
+    private static AdminLesson daLuu(AdminLesson bai) {
+        ReflectionTestUtils.setField(bai, "id", 11L);
+        return bai;
     }
 
     // ---- Danh sách ----
@@ -122,7 +133,7 @@ class AdminLessonServiceTest {
     void taoBaiMacDinhLaNhapVaNguoiTaoLaAdminTuSession() {
         when(courseRepository.existsById(2L)).thenReturn(true);
         when(adminLessonRepository.existsBySlug("may-tinh-la-gi")).thenReturn(false);
-        when(adminLessonRepository.saveAndFlush(any(AdminLesson.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(adminLessonRepository.saveAndFlush(any(AdminLesson.class))).thenAnswer(inv -> daLuu(inv.getArgument(0)));
 
         AdminLessonResponse response = service.create(ADMIN_ID, request("may-tinh-la-gi"));
 
@@ -135,6 +146,7 @@ class AdminLessonServiceTest {
         assertThat(saved.getValue().getContentMd()).isEqualTo("# Nội dung");
         assertThat(saved.getValue().getSortOrder()).isEqualTo(3);
         assertThat(response.status()).isEqualTo(LessonStatus.DRAFT);
+        verify(knowledgeIndexer).index(11L, "Máy tính là gì", "# Nội dung");
     }
 
     @Test
@@ -178,7 +190,7 @@ class AdminLessonServiceTest {
         when(adminLessonRepository.findById(11L)).thenReturn(Optional.of(bai));
         when(courseRepository.existsById(5L)).thenReturn(true);
         when(adminLessonRepository.existsBySlugAndIdNot("slug-moi", 11L)).thenReturn(false);
-        when(adminLessonRepository.saveAndFlush(any(AdminLesson.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(adminLessonRepository.saveAndFlush(any(AdminLesson.class))).thenAnswer(inv -> daLuu(inv.getArgument(0)));
 
         AdminLessonResponse response = service.update(11L,
                 new AdminLessonRequest(5L, "slug-moi", "Tiêu đề mới", null, "Nội dung mới", 9));
@@ -192,6 +204,7 @@ class AdminLessonServiceTest {
         assertThat(bai.getStatus()).isEqualTo(LessonStatus.PUBLISHED);
         assertThat(bai.getCreatedBy()).isEqualTo(ADMIN_ID);
         assertThat(response.status()).isEqualTo(LessonStatus.PUBLISHED);
+        verify(knowledgeIndexer).index(11L, "Tiêu đề mới", "Nội dung mới");
     }
 
     @Test

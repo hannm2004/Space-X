@@ -40,6 +40,9 @@ public class SecurityConfig {
                         // công khai theo danh sách khóa (trang chủ hiện cho khách); ảnh trong bài vẫn đòi đăng nhập (D19).
                         .requestMatchers(HttpMethod.GET, "/api/categories", "/api/courses", "/api/courses/*/lessons",
                                 "/api/courses/*/cover").permitAll()
+                        // Khung chat dành cả cho khách (D40). Vẫn đòi CSRF token và bị giới hạn số câu (ChatRateLimiter);
+                        // công cụ của Agent tự lọc theo quyền của người hỏi.
+                        .requestMatchers(HttpMethod.POST, "/api/agent/ask").permitAll()
                         // Spring lấy luật khớp đầu tiên nên luật Admin phải đứng trước "/api/**" (D26).
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()

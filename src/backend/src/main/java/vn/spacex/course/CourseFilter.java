@@ -7,6 +7,11 @@ public record CourseFilter(String categorySlug, CourseLevel level, NumberRange h
 
     private static final Sort DISPLAY_ORDER = Sort.by("sortOrder", "id");
 
+    // Mọi khóa đã đăng theo thứ tự hiển thị, tùy chọn lọc theo trình độ (công cụ tìm khóa của chatbot).
+    public static CourseFilter browse(CourseLevel level) {
+        return of(null, level, null, null, null);
+    }
+
     static CourseFilter of(String category, CourseLevel level, String duration, String price, String sort) {
         String slug = category == null || category.isBlank() ? null : category.trim();
         return new CourseFilter(slug, level, NumberRange.parse(duration), NumberRange.parse(price), sortOf(sort));
