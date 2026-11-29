@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { SECONDARY } from './buttons'
 import { fetchCategories } from './catalogApi'
+import ChatWidget from './ChatWidget'
 import { useLoad } from './useLoad'
 import HealthStatus from './HealthStatus'
 import HeaderSearch from './HeaderSearch'
@@ -27,11 +28,12 @@ function BrandLogo() {
   )
 }
 
-function PrimaryNav({ isAdmin }: { isAdmin: boolean }) {
+function PrimaryNav({ isSignedIn, isAdmin }: { isSignedIn: boolean; isAdmin: boolean }) {
   const { pathname } = useLocation()
   // Danh sách, trang khóa và trang bài đều thuộc mục "Khóa học".
   const inCourses =
-    pathname === '/danh-sach-khoa-hoc' || pathname.startsWith('/khoa-hoc') || pathname.startsWith('/bai/')
+    pathname === '/danh-sach-khoa-hoc' || pathname.startsWith('/khoa-hoc/') || pathname.startsWith('/bai/')
+  const inMine = pathname === '/khoa-hoc-cua-toi' || pathname.startsWith('/don-hang')
   const inAdmin = pathname.startsWith('/quan-tri')
 
   return (
@@ -39,6 +41,11 @@ function PrimaryNav({ isAdmin }: { isAdmin: boolean }) {
       <Link to="/danh-sach-khoa-hoc" className={NAV_LINK} aria-current={inCourses ? 'page' : undefined}>
         Khóa học
       </Link>
+      {isSignedIn && (
+        <Link to="/khoa-hoc-cua-toi" className={NAV_LINK} aria-current={inMine ? 'page' : undefined}>
+          Khóa học của tôi
+        </Link>
+      )}
       <Link to="/#hoi-dap" className={NAV_LINK}>
         Hỏi đáp
       </Link>
@@ -144,6 +151,7 @@ function CourseColumn() {
 // Khung chung của mọi trang: thanh đầu trang, vùng nội dung của trang đang mở và chân trang.
 export default function Layout() {
   const { state } = useAuth()
+  const isSignedIn = state.status === 'authenticated'
   const isAdmin = state.status === 'authenticated' && state.user.role === 'ADMIN'
 
   return (
@@ -155,6 +163,10 @@ export default function Layout() {
       >
         Bỏ qua tới nội dung
       </a>
+      {/* Mọi trang đều báo đây là môi trường thử nghiệm (D40). */}
+      <p className="border-b border-warn/40 bg-sunken px-4 py-1.5 text-center text-sm font-medium text-warn">
+        Môi trường thử nghiệm: đồ án sinh viên, không thu tiền thật.
+      </p>
       <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
@@ -167,7 +179,7 @@ export default function Layout() {
               <span className="mt-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted">Trung tâm Tin học</span>
             </span>
           </Link>
-          <PrimaryNav isAdmin={isAdmin} />
+          <PrimaryNav isSignedIn={isSignedIn} isAdmin={isAdmin} />
           <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
             <div className="flex items-center gap-2">
               <HeaderSearch />
@@ -235,6 +247,7 @@ export default function Layout() {
           </div>
         </div>
       </footer>
+      <ChatWidget />
     </div>
   )
 }

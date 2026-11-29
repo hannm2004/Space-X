@@ -7,6 +7,7 @@ import AdminCoursesPage from './pages/AdminCoursesPage'
 import AdminDashboardPage from './pages/AdminDashboardPage'
 import AdminLessonEditPage from './pages/AdminLessonEditPage'
 import AdminLessonsPage from './pages/AdminLessonsPage'
+import AdminOrdersPage from './pages/AdminOrdersPage'
 import AdminUsersPage from './pages/AdminUsersPage'
 import ChangePasswordPage from './pages/ChangePasswordPage'
 import CourseListPage from './pages/CourseListPage'
@@ -14,7 +15,10 @@ import CoursePage from './pages/CoursePage'
 import HomePage from './pages/HomePage'
 import LessonPage from './pages/LessonPage'
 import LoginPage from './pages/LoginPage'
+import MyCoursesPage from './pages/MyCoursesPage'
+import MyOrdersPage from './pages/MyOrdersPage'
 import NotFoundPage from './pages/NotFoundPage'
+import OrderPage from './pages/OrderPage'
 import { CopyrightPage, PrivacyPage, TermsPage } from './pages/PolicyPages'
 import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
@@ -29,6 +33,9 @@ function App() {
           <Route path="danh-sach-khoa-hoc" element={<CourseListPage />} />
           <Route path="khoa-hoc/:courseSlug" element={<CoursePage />} />
           <Route path="bai/:lessonSlug" element={<LessonPage />} />
+          <Route path="khoa-hoc-cua-toi" element={<MyCoursesPage />} />
+          <Route path="don-hang" element={<MyOrdersPage />} />
+          <Route path="don-hang/:orderCode" element={<OrderPage />} />
           <Route path="tim-kiem" element={<SearchPage />} />
           <Route path="dang-nhap" element={<LoginPage />} />
           <Route path="dang-ky" element={<RegisterPage />} />
@@ -41,6 +48,7 @@ function App() {
           <Route path="quan-tri" element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
             <Route path="nguoi-dung" element={<AdminUsersPage />} />
+            <Route path="don-hang" element={<AdminOrdersPage />} />
             <Route path="khoa-hoc" element={<AdminCoursesPage />} />
             <Route path="bai-hoc" element={<AdminLessonsPage />} />
             <Route path="bai-hoc/moi" element={<AdminLessonEditPage />} />

@@ -168,8 +168,8 @@ function Faq() {
       'Không. SPACE-X là trung tâm hư cấu của một đồ án sinh viên, đây là môi trường thử nghiệm.',
     ],
     [
-      'Đăng ký lớp và đóng học phí thế nào?',
-      'Chức năng đăng ký lớp và thanh toán đang được xây dựng. Khi hoàn thành cũng chỉ chạy thử nghiệm, không thu tiền thật.',
+      'Mua khóa học và thanh toán thế nào?',
+      'Mở trang khóa học. Khóa miễn phí bấm "Học miễn phí". Khóa trả phí bấm "Mua khóa học", làm theo hướng dẫn chuyển khoản trên trang đơn hàng rồi chờ quản trị viên xác nhận. Đây là môi trường thử nghiệm, không thu tiền thật.',
     ],
     [
       'Có cần tạo tài khoản không?',
@@ -183,7 +183,7 @@ function Faq() {
     [
       'Dữ liệu cá nhân của tôi được dùng thế nào?',
       <>
-        Chỉ để đăng nhập, hiển thị tên và lưu tiến độ học; không có quảng cáo. Chi tiết ở{' '}
+        Chỉ để đăng nhập, hiển thị tên, lưu tiến độ học, ghi danh và đơn hàng; không có quảng cáo. Chi tiết ở{' '}
         <Link to="/chinh-sach-bao-mat" className="link">
           Chính sách bảo mật
         </Link>

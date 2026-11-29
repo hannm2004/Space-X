@@ -1,10 +1,10 @@
 import type { Role } from './authApi'
-import { asCourseLevel, type CourseLevel } from './catalogApi'
+import { asCourseAccessType, asCourseLevel, type CourseAccessType, type CourseLevel } from './catalogApi'
 import { apiRequest } from './client'
 import { asBoolean, asList, asNullableString, asNumber, asRecord, asString, BAD_SHAPE } from './parse'
 
 // Trang quản trị dùng chung danh sách nhóm với trang công khai.
-export { fetchCategories, type Category, type CourseLevel } from './catalogApi'
+export { fetchCategories, type Category, type CourseAccessType, type CourseLevel } from './catalogApi'
 
 export type AuthProvider = 'LOCAL' | 'GOOGLE'
 
@@ -130,8 +130,6 @@ export async function resetUserPassword(id: number): Promise<TemporaryPassword> 
 
 // DRAFT: đang soạn; PUBLISHED: đang hiển thị; ARCHIVED: ngừng bán.
 export type CourseStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
-// FREE: người đăng nhập đọc được; PAID: cần ghi danh. Không suy ra từ học phí (D40).
-export type CourseAccessType = 'FREE' | 'PAID'
 export type AdminCourse = {
   accessType: CourseAccessType
   categoryId: number
@@ -201,11 +199,6 @@ const LESSON_PAGE_SIZE = 20
 
 function asCourseStatus(value: unknown): CourseStatus {
   if (value !== 'DRAFT' && value !== 'PUBLISHED' && value !== 'ARCHIVED') throw new Error(BAD_SHAPE)
-  return value
-}
-
-function asCourseAccessType(value: unknown): CourseAccessType {
-  if (value !== 'FREE' && value !== 'PAID') throw new Error(BAD_SHAPE)
   return value
 }
 

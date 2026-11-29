@@ -6,6 +6,7 @@ import { fetchHealth } from './api'
 import { fetchCurrentUser, fetchProfile, logout } from './authApi'
 import { fetchCatalog, fetchCategories } from './catalogApi'
 import { ApiError } from './client'
+import { fetchAdminOrders, fetchMyCourses, fetchMyOrders, fetchOrder } from './orderApi'
 import { fetchCourses, fetchLesson, fetchLessons, fetchProgress, recordProgress, searchLessons } from './learningApi'
 
 vi.mock('./api', () => ({ fetchHealth: vi.fn() }))
@@ -19,6 +20,15 @@ vi.mock('./authApi', () => ({
   updateDisplayName: vi.fn(),
 }))
 vi.mock('./catalogApi', () => ({ fetchCatalog: vi.fn(), fetchCategories: vi.fn() }))
+vi.mock('./orderApi', () => ({
+  fetchMyCourses: vi.fn(),
+  fetchMyOrders: vi.fn(),
+  fetchOrder: vi.fn(),
+  fetchAdminOrders: vi.fn(),
+  confirmOrder: vi.fn(),
+  createOrder: vi.fn(),
+  enrollFree: vi.fn(),
+}))
 vi.mock('./learningApi', () => ({
   fetchCourses: vi.fn(),
   fetchLessons: vi.fn(),
@@ -34,7 +44,24 @@ beforeEach(() => {
   vi.mocked(logout).mockReset()
   vi.mocked(logout).mockResolvedValue(undefined)
   vi.mocked(fetchHealth).mockResolvedValue('UP')
-  vi.mocked(fetchCatalog).mockResolvedValue([])
+  vi.mocked(fetchCatalog).mockResolvedValue([
+    {
+      id: 1,
+      slug: 'tin-hoc-10',
+      title: 'Tin học 10',
+      description: null,
+      lessonCount: 1,
+      category: { id: 1, slug: 'thieu-nien', name: 'Khóa cho thiếu niên' },
+      level: 'BASIC',
+      totalHours: 0,
+      tuitionVnd: 0,
+      accessType: 'FREE',
+    },
+  ])
+  vi.mocked(fetchMyCourses).mockResolvedValue([])
+  vi.mocked(fetchMyOrders).mockResolvedValue([])
+  vi.mocked(fetchOrder).mockRejectedValue(new ApiError(404, 'x'))
+  vi.mocked(fetchAdminOrders).mockResolvedValue({ items: [], page: 0, size: 20, totalItems: 0 })
   vi.mocked(fetchCategories).mockResolvedValue([{ id: 4, slug: 'van-phong', name: 'Tin học văn phòng' }])
   vi.mocked(fetchCourses).mockResolvedValue([
     { id: 1, slug: 'tin-hoc-10', title: 'Tin học 10', description: null, lessonCount: 1 },
@@ -93,19 +120,6 @@ describe('App — định tuyến', () => {
   })
 
   it('từ trang chủ vào khóa, vào bài, rồi quay lại đúng khóa đó', async () => {
-    vi.mocked(fetchCatalog).mockResolvedValue([
-      {
-        id: 1,
-        slug: 'tin-hoc-10',
-        title: 'Tin học 10',
-        description: null,
-        lessonCount: 1,
-        category: { id: 1, slug: 'thieu-nien', name: 'Khóa cho thiếu niên' },
-        level: 'BASIC',
-        totalHours: 0,
-        tuitionVnd: 0,
-      },
-    ])
     renderAt('/')
 
     fireEvent.click(await screen.findByRole('link', { name: /Tin học 10/ }))
@@ -559,3 +573,59 @@ describe('App — chân trang và trang chính sách', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Bản quyền' })).not.toBeNull()
   })
 })
+
+describe('App — mua khóa và khóa học của tôi', () => {
+  const HOC_SINH = { displayName: 'Học sinh', email: 'hs@example.com', role: 'LEARNER' as const }
+
+  it('mọi trang có dải báo môi trường thử nghiệm', async () => {
+    for (const path of ['/', '/khoa-hoc/tin-hoc-10', '/khong-co-trang-nay']) {
+      renderAt(path)
+
+      expect(await screen.findByText(/Môi trường thử nghiệm/)).not.toBeNull()
+      cleanup()
+    }
+  })
+
+  it('người đã đăng nhập có mục "Khóa học của tôi", khách thì không', async () => {
+    renderAt('/khong-co-trang-nay')
+    await screen.findByRole('link', { name: 'Đăng nhập' })
+    expect(screen.queryByRole('link', { name: 'Khóa học của tôi' })).toBeNull()
+    cleanup()
+
+    vi.mocked(fetchCurrentUser).mockResolvedValue(HOC_SINH)
+    renderAt('/khong-co-trang-nay')
+
+    const link = await screen.findByRole('link', { name: 'Khóa học của tôi' })
+    expect(link.getAttribute('href')).toBe('/khoa-hoc-cua-toi')
+  })
+
+  it('/khoa-hoc-cua-toi và /don-hang hiện đúng trang', async () => {
+    vi.mocked(fetchCurrentUser).mockResolvedValue(HOC_SINH)
+
+    renderAt('/khoa-hoc-cua-toi')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Khóa học của tôi' })).not.toBeNull()
+    cleanup()
+    renderAt('/don-hang')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Đơn hàng của tôi' })).not.toBeNull()
+  })
+
+  it('/don-hang/{mã} hiện trang đơn', async () => {
+    vi.mocked(fetchCurrentUser).mockResolvedValue(HOC_SINH)
+
+    renderAt('/don-hang/SXABCDEFGH')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Không tìm thấy đơn hàng' })).not.toBeNull()
+    expect(fetchOrder).toHaveBeenCalledWith('SXABCDEFGH')
+  })
+
+  it('Admin vào /quan-tri/don-hang từ thanh quản trị', async () => {
+    vi.mocked(fetchCurrentUser).mockResolvedValue({ ...HOC_SINH, role: 'ADMIN' })
+
+    renderAt('/quan-tri/don-hang')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Đơn hàng' })).not.toBeNull()
+    const nav = screen.getByRole('navigation', { name: 'Quản trị' })
+    expect(within(nav).getByRole('link', { name: 'Đơn hàng' }).getAttribute('aria-current')).toBe('page')
+  })
+})
+

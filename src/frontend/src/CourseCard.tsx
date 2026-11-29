@@ -40,7 +40,9 @@ export default function CourseCard({ course, mine, heading: Heading }: Props) {
             {course.totalHours > 0 && <span>{`${course.totalHours} giờ`}</span>}
           </span>
           <span className="mt-auto block pt-4">
-            {course.tuitionVnd > 0 ? (
+            {course.accessType === 'FREE' ? (
+              <span className="text-lg font-bold text-success">Miễn phí</span>
+            ) : course.tuitionVnd > 0 ? (
               <span className="text-lg font-bold tabular-nums">{formatVnd(course.tuitionVnd)}</span>
             ) : (
               <span className="text-sm font-medium text-muted">Học phí đang cập nhật</span>

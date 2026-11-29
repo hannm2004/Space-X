@@ -34,6 +34,7 @@ function khoa(id: number, slug: string, title: string, them: Partial<CatalogCour
     level: 'BASIC',
     totalHours: 0,
     tuitionVnd: 0,
+    accessType: 'PAID',
     ...them,
   }
 }
@@ -96,7 +97,7 @@ describe('HomePage', () => {
     await theKhoa('Tin học 10')
 
     expect(screen.queryByRole('navigation', { name: 'Chọn lớp' })).toBeNull()
-    expect(container.textContent).not.toMatch(/lớp 6|lớp 12|GDPT|miễn phí|THCS|THPT/i)
+    expect(container.textContent).not.toMatch(/lớp 6|lớp 12|GDPT|THCS|THPT/i)
   })
 
   it('hiện từng khóa có tên, mô tả, liên kết và ảnh bìa', async () => {
@@ -124,6 +125,18 @@ describe('HomePage', () => {
     expect(within(tin10).getByText('Cơ bản')).not.toBeNull()
     expect(within(tin10).getByText('Học phí đang cập nhật')).not.toBeNull()
     expect(within(tin10).queryByText('0 giờ')).toBeNull()
+  })
+
+  // Loại khóa quyết định chữ trên thẻ, không phải học phí: khóa miễn phí còn học phí cũ vẫn ghi "Miễn phí".
+  it('thẻ khóa miễn phí ghi "Miễn phí" thay cho học phí', async () => {
+    fetchCatalogMock.mockResolvedValue([khoa(1, 'a', 'Khóa mở', { accessType: 'FREE', tuitionVnd: 900000 })])
+
+    renderHome()
+
+    const the = await theKhoa('Khóa mở')
+    expect(within(the).getByText('Miễn phí')).not.toBeNull()
+    expect(within(the).queryByText('900.000 đ')).toBeNull()
+    expect(within(the).queryByText('Học phí đang cập nhật')).toBeNull()
   })
 
   it('thẻ khóa ghi số bài đã đăng; khóa chưa có bài ghi "Sắp có bài"', async () => {
@@ -201,15 +214,17 @@ describe('HomePage', () => {
     expect(within(vung).getByText(/Tìm kiếm/)).not.toBeNull()
   })
 
-  it('câu hỏi thường gặp nói đúng hiện trạng: trung tâm hư cấu, chưa mở đăng ký, không thu tiền thật', async () => {
+  it('câu hỏi thường gặp nói đúng hiện trạng: trung tâm hư cấu, tự học, có khóa miễn phí và trả phí, không thu tiền thật', async () => {
     const { container } = renderHome()
 
     const vung = await screen.findByRole('region', { name: 'Câu hỏi thường gặp' })
     expect(container.querySelector('#hoi-dap')).not.toBeNull()
     expect(vung.querySelectorAll('details')).toHaveLength(6)
     expect(within(vung).getByText('Trung tâm SPACE-X có thật không?')).not.toBeNull()
-    expect(within(vung).getByText('Đăng ký lớp và đóng học phí thế nào?')).not.toBeNull()
-    expect(vung.textContent).toContain('đang được xây dựng')
+    expect(within(vung).getByText('Mua khóa học và thanh toán thế nào?')).not.toBeNull()
+    expect(vung.textContent).toContain('Học miễn phí')
+    expect(vung.textContent).toContain('chuyển khoản')
+    expect(vung.textContent).not.toMatch(/đăng ký lớp|đang được xây dựng/i)
     expect(vung.textContent).toContain('không thu tiền thật')
     expect(within(vung).getByRole('link', { name: 'Chính sách bảo mật' }).getAttribute('href')).toBe(
       '/chinh-sach-bao-mat',

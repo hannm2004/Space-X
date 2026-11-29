@@ -1,23 +1,27 @@
 import { Link, useParams } from 'react-router'
 import { SECONDARY } from '../buttons'
+import { fetchCatalog } from '../catalogApi'
 import { ApiError } from '../client'
 import CourseCover from '../CourseCover'
+import CoursePurchasePanel from '../CoursePurchasePanel'
 import CourseProgressPanel from '../CourseProgressPanel'
 import LessonThumb from '../LessonThumb'
 import LoadError from '../LoadError'
-import { fetchCourses, fetchLessons } from '../learningApi'
+import { fetchLessons } from '../learningApi'
 import { useAuth } from '../useAuth'
 import { useLoad } from '../useLoad'
+import { useMyCourses } from '../useMyCourses'
 import { useMyProgress } from '../useMyProgress'
 
 export default function CoursePage() {
   const { courseSlug = '' } = useParams()
   const { state, reload } = useLoad(async () => {
-    const [courses, lessons] = await Promise.all([fetchCourses(), fetchLessons(courseSlug)])
+    const [courses, lessons] = await Promise.all([fetchCatalog(), fetchLessons(courseSlug)])
     return { course: courses.find((c) => c.slug === courseSlug) ?? null, lessons }
   }, courseSlug)
   // Hook phải gọi trước các return sớm bên dưới. Tiến độ tải riêng: lỗi tiến độ không làm mất danh sách bài.
   const progress = useMyProgress()
+  const myCourses = useMyCourses()
   // Ảnh chỉ xem được khi đã đăng nhập (D19), nên khách không thấy ảnh bìa thay vì thấy ảnh hỏng.
   const { state: auth } = useAuth()
   const showCovers = auth.status === 'authenticated'
@@ -41,6 +45,14 @@ export default function CoursePage() {
 
   const { course, lessons } = state.data
   const title = course?.title ?? courseSlug
+  const enrolled =
+    myCourses.state.kind === 'ok' && (myCourses.state.data?.some((c) => c.courseId === course?.id) ?? false)
+  // Chỉ nhắc "mở sau khi mua" khi đã biết chắc người xem chưa có quyền: khách, hoặc học viên chưa ghi danh.
+  const locked =
+    course?.accessType === 'PAID' &&
+    !enrolled &&
+    (auth.status === 'anonymous' ||
+      (auth.status === 'authenticated' && auth.user.role !== 'ADMIN' && myCourses.state.kind === 'ok'))
 
   return (
     <>
@@ -59,7 +71,18 @@ export default function CoursePage() {
       {/* Hai cột ở màn rộng: mục lục bài bên trái, tiến độ bên phải. Ở màn hẹp tiến độ lên trước danh sách. */}
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="lg:col-start-2 lg:row-start-1">
-          <div className="lg:sticky lg:top-6">
+          <div className="space-y-4 lg:sticky lg:top-6">
+            {course && (
+              <CoursePurchasePanel
+                course={course}
+                myCourses={myCourses.state}
+                onRetry={myCourses.reload}
+                onEnrolled={() => {
+                  myCourses.reload()
+                  progress.reload()
+                }}
+              />
+            )}
             <CourseProgressPanel
               progress={progress.state}
               courseSlug={courseSlug}
@@ -70,6 +93,7 @@ export default function CoursePage() {
 
         <div className="lg:col-start-1 lg:row-start-1">
           <h2 className="text-2xl font-bold tracking-tight">Nội dung khóa học</h2>
+          {locked && lessons.length > 0 && <p className="mt-2 text-muted">Nội dung bài mở sau khi bạn mua khóa.</p>}
           {lessons.length === 0 ? (
             <p className="mt-4 text-muted">Khóa học này chưa có bài học nào.</p>
           ) : (

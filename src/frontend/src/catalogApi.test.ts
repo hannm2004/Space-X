@@ -17,6 +17,7 @@ const KHOA = {
   level: 'ADVANCED',
   totalHours: 40,
   tuitionVnd: 1500000,
+  accessType: 'PAID',
 }
 
 beforeEach(() => {
@@ -60,11 +61,19 @@ describe('fetchCatalog', () => {
     expect(apiRequestMock).toHaveBeenCalledWith('GET', '/api/courses?category=a%26level%3DEXPERT')
   })
 
-  it('từ chối phản hồi thiếu nhóm, trình độ lạ hoặc học phí không phải số', async () => {
+  it('từ chối phản hồi thiếu nhóm, trình độ lạ, loại khóa lạ hoặc học phí không phải số', async () => {
     const thieuNhom: Record<string, unknown> = { ...KHOA }
     delete thieuNhom.category
+    const thieuLoai: Record<string, unknown> = { ...KHOA }
+    delete thieuLoai.accessType
 
-    for (const bad of [thieuNhom, { ...KHOA, level: 'MASTER' }, { ...KHOA, tuitionVnd: '0' }]) {
+    for (const bad of [
+      thieuNhom,
+      thieuLoai,
+      { ...KHOA, level: 'MASTER' },
+      { ...KHOA, tuitionVnd: '0' },
+      { ...KHOA, accessType: 'GIFT' },
+    ]) {
       apiRequestMock.mockResolvedValue([bad])
 
       await expect(fetchCatalog()).rejects.toThrow()

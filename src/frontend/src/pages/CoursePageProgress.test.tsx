@@ -2,18 +2,21 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../client'
-import { fetchCourses, fetchLessons, fetchProgress, restartCourse, type CourseProgress } from '../learningApi'
+import { fetchCatalog, type CatalogCourse } from '../catalogApi'
+import { fetchLessons, fetchProgress, restartCourse, type CourseProgress } from '../learningApi'
+import { fetchMyCourses } from '../orderApi'
 import { AuthContext, type AuthState } from '../useAuth'
 import CoursePage from './CoursePage'
 
+vi.mock('../catalogApi', () => ({ fetchCatalog: vi.fn(), fetchCategories: vi.fn() }))
+vi.mock('../orderApi', () => ({ fetchMyCourses: vi.fn(), createOrder: vi.fn(), enrollFree: vi.fn() }))
 vi.mock('../learningApi', () => ({
-  fetchCourses: vi.fn(),
   fetchLessons: vi.fn(),
   fetchProgress: vi.fn(),
   restartCourse: vi.fn(),
 }))
 
-const fetchCoursesMock = vi.mocked(fetchCourses)
+const fetchCatalogMock = vi.mocked(fetchCatalog)
 const fetchLessonsMock = vi.mocked(fetchLessons)
 const fetchProgressMock = vi.mocked(fetchProgress)
 const restartCourseMock = vi.mocked(restartCourse)
@@ -28,6 +31,20 @@ const HAI_BAI = [
   { id: 1, slug: 'thong-tin-va-du-lieu', title: 'Thông tin và dữ liệu', summary: null },
   { id: 2, slug: 'mang-may-tinh', title: 'Mạng máy tính', summary: null },
 ]
+
+// Phần danh mục mà các test ở đây không quan tâm.
+function khoaDanhMuc(them: Partial<CatalogCourse> & Pick<CatalogCourse, 'id' | 'slug' | 'title'>): CatalogCourse {
+  return {
+    description: null,
+    lessonCount: 0,
+    category: { id: 1, slug: 'thieu-nien', name: 'Khóa cho thiếu niên' },
+    level: 'BASIC',
+    totalHours: 0,
+    tuitionVnd: 0,
+    accessType: 'FREE',
+    ...them,
+  }
+}
 
 function renderCourse(auth: AuthState) {
   return render(
@@ -55,11 +72,12 @@ function tienDo(over: Partial<CourseProgress> = {}): CourseProgress {
 }
 
 beforeEach(() => {
-  fetchCoursesMock.mockReset()
+  vi.mocked(fetchMyCourses).mockResolvedValue([])
+  fetchCatalogMock.mockReset()
   fetchLessonsMock.mockReset()
   fetchProgressMock.mockReset()
   restartCourseMock.mockReset()
-  fetchCoursesMock.mockResolvedValue([{ id: 1, slug: 'tin-hoc-10', title: 'Tin học 10', description: null, lessonCount: 2 }])
+  fetchCatalogMock.mockResolvedValue([khoaDanhMuc({ id: 1, slug: 'tin-hoc-10', title: 'Tin học 10', lessonCount: 2 })])
   fetchLessonsMock.mockResolvedValue(HAI_BAI)
   fetchProgressMock.mockResolvedValue([tienDo()])
   restartCourseMock.mockResolvedValue(undefined)

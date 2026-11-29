@@ -33,6 +33,16 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/Cập nhật lần cuối/)).not.toBeNull()
   })
 
+  it('nói rõ lưu đơn hàng, và câu hỏi cho trợ lý AI được gửi đi đâu, không lưu ở máy chủ', () => {
+    const { container } = renderPage(<PrivacyPage />)
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Trợ lý AI' })).not.toBeNull()
+    expect(container.textContent).toMatch(/đơn hàng/i)
+    expect(container.textContent).toContain('Google Gemini')
+    expect(container.textContent).toMatch(/che số điện thoại và email/i)
+    expect(container.textContent).toMatch(/máy chủ không lưu nội dung/i)
+  })
+
   it('có liên kết sang Điều khoản sử dụng và Bản quyền', () => {
     renderPage(<PrivacyPage />)
 

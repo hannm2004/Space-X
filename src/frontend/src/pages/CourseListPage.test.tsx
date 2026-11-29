@@ -28,6 +28,7 @@ function khoa(id: number, slug: string, title: string): CatalogCourse {
     level: 'BASIC',
     totalHours: 0,
     tuitionVnd: 0,
+    accessType: 'PAID',
   }
 }
 
