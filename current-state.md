@@ -16,6 +16,25 @@ Mẫu một mục:
 
 ---
 
+## 2026-11-29 — Hoàn thiện RAG
+- **Nhánh:** `feat/rag-improvements` (tạo từ `feat/site-pages-cart` ở `2308df9`).
+- **Đã làm:**
+  - Truy xuất mới (D43): lọc quyền trong SQL như cũ, xếp hạng BM25 trên âm tiết bỏ dấu và cặp âm tiết (`PassageRanker`, `KnowledgeSearch`).
+  - `searchKnowledge` tìm cả trang hướng dẫn thanh toán, liên hệ, tóm tắt chính sách; khách chỉ nhận các trang này.
+  - Trích dẫn kèm `#muc-…`; trang bài cuộn tới đúng mục.
+  - Model dự phòng `GEMINI_FALLBACK_MODEL`.
+- **Kiểm tra:** test viết trước, đỏ (backend lỗi biên dịch, `LessonPage` 1 test) rồi xanh. Hit@3 trên 30 câu: FULLTEXT cũ 24/30, mới 28/30. Backend 585 test không cần Docker qua. Frontend 732 test, lint, `tsc`, build sạch. 297 test tích hợp MySQL 8.4 thật qua, chạy hai đợt (121 rồi 176) vì đợt đầu bị ngắt khi máy ngủ.
+- **Lỗi gặp và cách sửa:** test đo Hit@3 lỗi vì database test đã có sẵn tài khoản Admin (lọc theo email).
+- **Học được:** (điền theo ý bạn)
+- **Chưa kiểm:** model dự phòng chưa thử với nhà cung cấp quá tải thật; chưa xem trích dẫn mới bằng trình duyệt; chưa deploy.
+
+## 2026-11-29 — Menu đầu trang, giỏ hàng, tin tức, trang thanh toán và liên hệ, khung chat mới
+- **Nhánh:** `feat/site-pages-cart` (tạo từ `feat/ui-training-center`).
+- **Đã làm:** đầu trang hai hàng, mục "Khóa học" xổ lĩnh vực và khóa nổi bật; giỏ hàng ở trình duyệt (mỗi khóa một đơn); 5 bài tin tức cố định; `GET /api/site/pages/{slug}` đọc `resources/site/*.md` cho trang thanh toán và liên hệ; tiêu đề trong bài có id; làm lại khung chat. Quyết định D42.
+- **Kiểm tra:** `npx vitest run` 56 file, 730 test qua; lint, `tsc`, build sạch; `SitePageControllerTest` 4 test qua. Xem bằng Chrome ở máy: bảng khóa học, khung chat có trích dẫn, trang giỏ hàng.
+- **Học được:** (điền theo ý bạn)
+- **Chưa kiểm:** chưa deploy.
+
 ## 2026-11-29 — Giao diện kiểu trung tâm đào tạo
 - **Nhánh:** `feat/ui-training-center` (tạo từ `feat/orders` ở `44993c6`).
 - **Lý do:** giao diện cũ còn đơn điệu; tham khảo cách bố cục của trang một trung tâm đào tạo, không lấy nội dung hay ảnh.

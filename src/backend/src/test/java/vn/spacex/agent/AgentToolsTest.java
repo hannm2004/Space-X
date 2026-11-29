@@ -7,7 +7,8 @@ import vn.spacex.course.CourseAccessType;
 import vn.spacex.course.CourseLevel;
 import vn.spacex.course.CourseResponse;
 import vn.spacex.course.CourseService;
-import vn.spacex.knowledge.KnowledgeChunkRepository;
+import vn.spacex.knowledge.KnowledgeSearch;
+import vn.spacex.knowledge.Passage;
 
 import java.util.List;
 import java.util.Map;
@@ -20,7 +21,8 @@ import static org.mockito.Mockito.when;
 class AgentToolsTest {
 
     private final CourseService courseService = mock(CourseService.class);
-    private final AgentTools tools = new AgentTools(courseService, mock(KnowledgeChunkRepository.class));
+    private final KnowledgeSearch knowledge = mock(KnowledgeSearch.class);
+    private final AgentTools tools = new AgentTools(courseService, knowledge);
 
     private static CourseResponse khoa(long id, String slug, CourseAccessType loai, long hocPhi) {
         return new CourseResponse(id, slug, "Khóa " + slug, null, null, 0,
@@ -42,5 +44,21 @@ class AgentToolsTest {
 
         assertThat(result.get("totalFound")).isEqualTo(2);
         assertThat(evidence.cards()).extracting(CourseCard::slug).containsExactly("re", "mien-phi");
+    }
+
+    @Test
+    void khachTimKienThucNhanTrangThongTinKemTrichDanVaGhiChu() {
+        when(knowledge.search("hoàn tiền", null, 3)).thenReturn(List.of(new Passage("site:hoan-tien",
+                "Hướng dẫn thanh toán — Hoàn tiền", "x".repeat(2000), "/huong-dan-thanh-toan#muc-hoan-tien")));
+        Evidence evidence = new Evidence();
+
+        Map<String, Object> result = tools.execute(
+                new ToolCall("c", "searchKnowledge", Map.of("query", "hoàn tiền")), null, evidence);
+
+        assertThat(result).containsKey("note");
+        assertThat((List<?>) result.get("results")).hasSize(1);
+        assertThat(result.toString().length()).isLessThan(1300);
+        assertThat(evidence.citation(1)).get().extracting(Citation::path)
+                .isEqualTo("/huong-dan-thanh-toan#muc-hoan-tien");
     }
 }

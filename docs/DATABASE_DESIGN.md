@@ -111,7 +111,7 @@ Bảng lưu session (Spring Session JDBC, từ việc 3.6) và bảng lịch s�
 | `courses` | `UNIQUE(slug)` | Tra theo URL |
 | `lessons` | `UNIQUE(slug)`, `(course_id, status, sort_order)`, `FULLTEXT ft_lessons_title_summary_content (title, summary, content_md)` (`V3`) | Danh sách bài theo khóa; tìm bài `GET /api/lessons?q=` (D29). Độ liên quan tính chung cho cả ba cột |
 | `lesson_progress` | `UNIQUE(user_id, lesson_id)` | Chống trùng; cột đầu là `user_id` nên cũng dùng được khi lấy tiến độ của một học sinh |
-| `knowledge_chunks` | `UNIQUE(lesson_id, chunk_index)`, `FULLTEXT(heading, content)` | Dựng lại đoạn, tìm kiếm |
+| `knowledge_chunks` | `UNIQUE(lesson_id, chunk_index)`, `FULLTEXT(heading, content)` | Dựng lại đoạn. Từ D43 chatbot xếp hạng trong Java nên chỉ mục FULLTEXT này không còn dùng; giữ vì không sửa migration đã chạy |
 
 ## 5. Quy tắc nghiệp vụ gắn với dữ liệu
 

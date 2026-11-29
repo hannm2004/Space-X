@@ -14,11 +14,14 @@ import java.util.Optional;
 @Component
 public class SitePages {
 
+    // Trang này do giao diện dựng nên không có id theo tiêu đề của bản tóm tắt.
+    public static final String POLICY_SLUG = "chinh-sach";
+
     private final List<SitePage> pages = List.of(
             load("huong-dan-thanh-toan", "Hướng dẫn thanh toán", "/huong-dan-thanh-toan"),
             load("lien-he", "Liên hệ", "/lien-he"),
             // Bản tóm tắt để chatbot trả lời; trang đầy đủ do giao diện dựng.
-            load("chinh-sach", "Chính sách và điều khoản", "/chinh-sach-bao-mat"));
+            load(POLICY_SLUG, "Chính sách và điều khoản", "/chinh-sach-bao-mat"));
 
     public List<SitePage> all() {
         return pages;

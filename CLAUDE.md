@@ -53,7 +53,7 @@ Người dùng phải hiểu và tự giải thích được mọi phần của 
 ## Công nghệ đã chốt
 - Backend: Java 21, Spring Boot, Maven, REST API. Modular monolith, không microservices.
 - Frontend: React + TypeScript + Vite + Tailwind CSS, **build rồi đóng chung vào Spring Boot** (1 app, 1 domain).
-- Database: MySQL 8.4 (Docker ở máy, Aiven free ở production). Schema bằng Flyway. Tìm kiếm bằng MySQL FULLTEXT parser mặc định.
+- Database: MySQL 8.4 (Docker ở máy, Aiven free ở production). Schema bằng Flyway. Tìm bài bằng MySQL FULLTEXT parser mặc định; truy xuất cho chatbot xếp hạng BM25 trong Java (D43).
 - Auth: session cookie + CSRF; đăng nhập email/mật khẩu và Google (OAuth2); role `LEARNER` / `ADMIN`; backend luôn kiểm tra quyền. Mua khóa phải đăng nhập. Trước khi mở bán phải có giới hạn số lần đăng nhập.
 - Ảnh (bài học, ảnh bìa khóa, banner, giáo viên) lưu trong MySQL (Render Free không giữ file trên đĩa).
 - AI: Gemini (dự phòng Groq); tên model đặt trong biến môi trường.

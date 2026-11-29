@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import vn.spacex.access.Reader;
 import vn.spacex.ai.AiTimeoutException;
+import vn.spacex.ai.AiUnavailableException;
 import vn.spacex.ai.ChatModel;
 import vn.spacex.ai.ModelMessage;
 import vn.spacex.ai.ModelReply;
@@ -20,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,6 +46,12 @@ class AgentServiceTest {
     private static final class MoHinhGia implements ChatModel {
         final Deque<Supplier<ModelReply>> kichBan = new ArrayDeque<>();
         final List<ModelRequest> daNhan = new ArrayList<>();
+        ChatModel duPhong;
+
+        @Override
+        public Optional<ChatModel> fallback() {
+            return Optional.ofNullable(duPhong);
+        }
 
         @Override
         public ModelReply reply(ModelRequest request) {
@@ -258,5 +266,46 @@ class AgentServiceTest {
 
         assertThat(ket.answer()).isEqualTo(AgentService.NOT_FOUND + " " + AgentService.SIGN_IN_HINT);
         assertThat(congCu.nguoiHoi).containsOnlyNulls();
+    }
+
+    // Model chính lỗi thì hỏi lại cả lượt: dữ liệu nội bộ của model này (chữ ký công cụ) không gửi được cho model kia.
+    @Test
+    void modelChinhLoiThiHoiLaiTuDauBangModelDuPhong() {
+        MoHinhGia duPhong = new MoHinhGia();
+        moHinh.duPhong = duPhong;
+        moHinh.goi("tim");
+        moHinh.kichBan.add(() -> {
+            throw new AiUnavailableException("503");
+        });
+        duPhong.goi("tim");
+        duPhong.traLoi("Có [1].");
+
+        AgentAnswer ket = hoi("x?");
+
+        assertThat(ket.grounded()).isTrue();
+        assertThat(duPhong.daNhan.getFirst().messages()).hasSize(1);
+        assertThat(ket.toolCalls()).hasSize(1);
+    }
+
+    @Test
+    void khongCoModelDuPhongThiBaoLoiCuaModelChinh() {
+        moHinh.kichBan.add(() -> {
+            throw new AiUnavailableException("503");
+        });
+
+        assertThatThrownBy(() -> hoi("x?")).isInstanceOf(AiUnavailableException.class);
+    }
+
+    @Test
+    void hetThoiGianCaLuotThiKhongGoiModelDuPhong() {
+        MoHinhGia duPhong = new MoHinhGia();
+        moHinh.duPhong = duPhong;
+        moHinh.kichBan.add(() -> {
+            clock.advance(Duration.ofSeconds(31));
+            throw new AiTimeoutException();
+        });
+
+        assertThatThrownBy(() -> hoi("x?")).isInstanceOf(AiTimeoutException.class);
+        assertThat(duPhong.daNhan).isEmpty();
     }
 }

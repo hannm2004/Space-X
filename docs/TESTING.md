@@ -6,11 +6,13 @@ Cập nhật: 2026-11-17 (đếm lại bằng lệnh ở mục "Cách đếm l�
 
 | | Số test | Số lớp/file | Cần Docker? |
 |---|---|---|---|
-| Backend (JUnit 5 + Spring Test) | 564 | 55 lớp | Không |
-| Frontend (Vitest + Testing Library, môi trường jsdom) | 693 | 49 file | Không |
-| Test tích hợp với MySQL thật (Testcontainers) | 295 | 26 lớp | Có |
+| Backend (JUnit 5 + Spring Test) | 585 | 59 lớp | Không |
+| Frontend (Vitest + Testing Library, môi trường jsdom) | 732 | 56 file | Không |
+| Test tích hợp với MySQL thật (Testcontainers) | 297 | 27 lớp | Có |
 
-Đếm và chạy ngày 2026-11-29 trên nhánh `feat/orders` (đơn hàng, ghi danh, trợ lý AI). Đợt chạy đủ: 563 test không cần Docker qua (`Tests run: 563, Failures: 0, Errors: 0`); 295 test tích hợp chạy, đỏ 2 vì hai test cũ đếm đúng 10 trường của danh sách khóa trong khi đã thêm `accessType`. Sửa hai test đó, thêm `AgentToolsTest` (lỗi lọc học phí tối đa) rồi chạy lại các lớp bị ảnh hưởng, đều qua. Lệnh đếm `@Test` ra 543 + 295 vì không đếm `@ParameterizedTest` (21 trường hợp thêm ở `PersonalDataMaskerTest` và `CourseOrderTest`). Chạy test tích hợp với `-DargLine="-Dspring.test.context.cache.maxSize=1 -Xmx512m"` giảm từ 46 xuống 22 phút trên máy ít RAM.
+Đếm và chạy ngày 2026-11-29 trên nhánh `feat/rag-improvements`: 585 test không cần Docker qua; 297 test tích hợp qua, chạy hai đợt (121 rồi 176) vì đợt đầu bị ngắt khi máy ngủ, đợt hai mất khoảng 70 phút khi máy thiếu RAM; 732 test frontend qua.
+
+Lần trước, cùng ngày trên nhánh `feat/orders` (đơn hàng, ghi danh, trợ lý AI). Đợt chạy đủ: 563 test không cần Docker qua (`Tests run: 563, Failures: 0, Errors: 0`); 295 test tích hợp chạy, đỏ 2 vì hai test cũ đếm đúng 10 trường của danh sách khóa trong khi đã thêm `accessType`. Sửa hai test đó, thêm `AgentToolsTest` (lỗi lọc học phí tối đa) rồi chạy lại các lớp bị ảnh hưởng, đều qua. Lệnh đếm `@Test` ra 543 + 295 vì không đếm `@ParameterizedTest` (21 trường hợp thêm ở `PersonalDataMaskerTest` và `CourseOrderTest`). Chạy test tích hợp với `-DargLine="-Dspring.test.context.cache.maxSize=1 -Xmx512m"` giảm từ 46 xuống 22 phút trên máy ít RAM.
 
 Lần trước, ngày 2026-11-27 trên nhánh `feat/access-rules` (quyền đọc bài, migration `V7`, giới hạn đăng nhập: +19 test không cần Docker, +28 test tích hợp, +4 test frontend). Cùng ngày chạy đủ ở máy: cả ba nhóm đều qua.
 
@@ -97,7 +99,11 @@ Mỗi dòng phải có test thật trước khi tuần đó được coi là xon
 | Agent: đúng 3 tool chỉ đọc; tên lạ, tham số sai bị từ chối; không trả bài Nháp | Integration | 7 | Tested (`AgentIntegrationTest`) |
 | Chỉ mục tri thức: chia đoạn theo tiêu đề; tạo, sửa, xóa bài cập nhật chỉ mục; chia bù khi khởi động; dựng lại chỉ Admin | Unit + Integration | 7 | Tested (`MarkdownChunkerTest`, `KnowledgeIndexIntegrationTest`, `AdminLessonServiceTest`) |
 | Khung chat: mở, đóng, Esc, focus; không hiện ở trang quản trị và trang thanh toán; trạng thái đang trả lời, lỗi, thử lại; lịch sử chỉ ở `sessionStorage`, xóa khi đổi người đăng nhập | Unit (frontend) | 7 | Tested (`ChatWidget`) |
-| Đo Hit@3 của truy xuất trên bộ câu hỏi mẫu | Integration | 9 | Planned |
+| Đo Hit@3 của truy xuất trên bộ câu hỏi mẫu: 30 câu trên 31 bài trong `seed/`, MySQL 8.4 thật. Ngày 2026-11-29: FULLTEXT cũ **24/30**, BM25 (D43) **28/30**; hai câu trượt: "Những thiết bị số nào thường gặp quanh ta?", "Có nên công khai số điện thoại trên mạng xã hội?" (trang Liên hệ và Chính sách đứng trên bài học). Test đỏ nếu thấp hơn 80% hoặc thua FULLTEXT. Bộ câu do người cài đặt viết, cỡ nhỏ | Integration | 7 | Tested (`RetrievalEvaluationIntegrationTest`) |
+| Xếp hạng đoạn: khớp nhiều từ xếp trước, từ hai chữ vẫn tính, gõ không dấu vẫn tìm được, trùng một từ lẻ không trả về, câu chỉ có từ để hỏi không trả gì, tiêu đề nặng hơn thân; khách chỉ tìm trang thông tin và không chạy truy vấn bài học | Unit | 7 | Tested (`PassageRankerTest`, `KnowledgeSearchTest`, `AgentToolsTest`) |
+| Trích dẫn tới đúng mục: backend và giao diện cùng quy tắc id; trang bài cuộn tới mục sau khi tải; khách hỏi thanh toán được trích dẫn mục của trang hướng dẫn | Unit + Integration | 7 | Tested (`HeadingAnchorsTest`, `headingId.test.ts`, `LessonPage.test.tsx`, `SitePage.test.tsx`, `AgentIntegrationTest`) |
+| Model dự phòng: model chính lỗi thì hỏi lại cả lượt; hết thời gian thì không gọi; không cấu hình hoặc trùng model chính thì không có | Unit | 7 | Tested (`AgentServiceTest`, `GeminiChatModelTest`; chưa thử với nhà cung cấp quá tải thật) |
+| Trang thông tin (`GET /api/site/pages/{slug}`, công khai, slug cố định), menu hai hàng có bảng khóa học, giỏ hàng ở trình duyệt (mỗi khóa một đơn), tin tức, khung chat mới | Unit (backend + frontend) | 7 | Tested (`SitePageControllerTest`, `CourseMenu.test.tsx`, `cartStore.test.tsx`, `CartPage.test.tsx`, `NewsPage.test.tsx`, `SitePage.test.tsx`, `ChatWidget.test.tsx`) |
 
 ## Bản nháp 2.0: test bắt buộc của chatbot tư vấn (đã thay)
 

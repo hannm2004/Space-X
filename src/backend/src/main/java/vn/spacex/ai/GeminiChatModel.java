@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.TimeoutException;
 
 // Gọi API generateContent của Gemini bằng RestClient có sẵn, không thêm thư viện. Khóa đi trong header, không nằm trên
@@ -34,19 +35,39 @@ public class GeminiChatModel implements ChatModel {
     private final RestClient client;
     private final String apiKey;
     private final String model;
+    // Rỗng khi không có mô hình dự phòng.
+    private final String fallbackModel;
 
     @Autowired
     public GeminiChatModel(@Value("${app.ai.gemini.base-url}") String baseUrl,
                            @Value("${app.ai.gemini.api-key}") String apiKey,
                            @Value("${app.ai.gemini.model}") String model,
+                           @Value("${app.ai.gemini.fallback-model}") String fallbackModel,
                            @Value("${app.ai.timeout}") Duration timeout) {
-        this(RestClient.builder().requestFactory(requestFactory(timeout)), baseUrl, apiKey, model);
+        this(RestClient.builder().requestFactory(requestFactory(timeout)), baseUrl, apiKey, model, fallbackModel);
     }
 
     GeminiChatModel(RestClient.Builder builder, String baseUrl, String apiKey, String model) {
-        this.client = builder.baseUrl(baseUrl).build();
-        this.apiKey = apiKey.strip();
-        this.model = model.strip();
+        this(builder, baseUrl, apiKey, model, "");
+    }
+
+    GeminiChatModel(RestClient.Builder builder, String baseUrl, String apiKey, String model, String fallbackModel) {
+        this(builder.baseUrl(baseUrl).build(), apiKey.strip(), model.strip(), fallbackModel.strip());
+    }
+
+    private GeminiChatModel(RestClient client, String apiKey, String model, String fallbackModel) {
+        this.client = client;
+        this.apiKey = apiKey;
+        this.model = model;
+        this.fallbackModel = fallbackModel;
+    }
+
+    @Override
+    public Optional<ChatModel> fallback() {
+        if (fallbackModel.isEmpty() || fallbackModel.equals(model)) {
+            return Optional.empty();
+        }
+        return Optional.of(new GeminiChatModel(client, apiKey, fallbackModel, ""));
     }
 
     private static JdkClientHttpRequestFactory requestFactory(Duration timeout) {

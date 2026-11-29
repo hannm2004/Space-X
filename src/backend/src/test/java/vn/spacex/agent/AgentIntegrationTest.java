@@ -253,13 +253,24 @@ class AgentIntegrationTest {
     }
 
     @Test
+    void khachHoiThanhToanDuocTrichDanDungMucCuaTrangHuongDan() throws Exception {
+        kichBan("searchKnowledge", Map.of("query", "đơn hàng hết hạn"), "Đơn chờ 24 giờ [1].");
+
+        hoi("{\"message\":\"Đơn hàng hết hạn khi nào?\"}")
+                .andExpect(jsonPath("$.grounded").value(true))
+                .andExpect(jsonPath("$.citations[0].path").value("/huong-dan-thanh-toan#muc-don-hang-het-han"));
+
+        assertThat(daGuiChoMoHinh()).doesNotContain("phạm vi nhỏ", "bí mật của khóa trả phí");
+    }
+
+    @Test
     void hocVienChuaMuaChiNhanDoanCuaKhoaMienPhi() throws Exception {
         kichBan("searchKnowledge", Map.of("query", "mạng", "limit", 5), "Mạng LAN nối máy [1].");
 
         hoi("{\"message\":\"Mạng LAN là gì?\"}", nguoiHoc(hocSinh, Role.LEARNER))
                 .andExpect(jsonPath("$.grounded").value(true))
                 .andExpect(jsonPath("$.citations[*].path", contains("/bai/mang-lan")))
-                .andExpect(jsonPath("$.citations[0].title").value("Mạng LAN — Mạng LAN"));
+                .andExpect(jsonPath("$.citations[0].title").value("Mạng LAN"));
 
         assertThat(daGuiChoMoHinh()).contains("phạm vi nhỏ")
                 .doesNotContain("bí mật của khóa trả phí", "Mạng đang soạn", "Mạng khóa nháp");

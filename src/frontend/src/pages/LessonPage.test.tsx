@@ -178,6 +178,39 @@ describe('LessonPage — bài trước, bài sau', () => {
   })
 })
 
+// Trích dẫn của trợ lý trỏ tới "/bai/<bài>#muc-...": nội dung tải sau nên trình duyệt không tự cuộn được.
+describe('LessonPage — liên kết tới một mục', () => {
+  const scrollIntoView = vi.fn()
+  const original = Element.prototype.scrollIntoView
+
+  beforeEach(() => {
+    scrollIntoView.mockReset()
+    Element.prototype.scrollIntoView = scrollIntoView
+    fetchLessonMock.mockResolvedValue(LESSON)
+    return () => {
+      Element.prototype.scrollIntoView = original
+    }
+  })
+
+  it('cuộn tới đúng mục sau khi tải xong, sau bước đưa về đầu trang', async () => {
+    renderLesson('/bai/thong-tin-va-du-lieu#muc-hai-khai-niem')
+
+    const heading = await screen.findByRole('heading', { level: 3, name: 'Hai khái niệm' })
+
+    await waitFor(() => expect(scrollIntoView.mock.contexts).toContain(heading))
+    expect(scrollIntoView.mock.invocationCallOrder[0]).toBeGreaterThan(scrollToMock.mock.invocationCallOrder[0])
+  })
+
+  it('mục không có trong bài thì ở lại đầu trang', async () => {
+    renderLesson('/bai/thong-tin-va-du-lieu#muc-khong-co')
+
+    await screen.findByRole('heading', { level: 1 })
+
+    await waitFor(() => expect(scrollToMock).toHaveBeenCalled())
+    expect(scrollIntoView).not.toHaveBeenCalled()
+  })
+})
+
 describe('LessonPage — quyền đọc và lỗi', () => {
   it('chưa đăng nhập (401) thì mời đăng nhập, không hiện nội dung bài', async () => {
     fetchLessonMock.mockRejectedValue(new ApiError(401, 'Bạn cần đăng nhập'))

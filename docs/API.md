@@ -236,10 +236,12 @@ Một khung chat cho cả câu hỏi về khóa học và câu hỏi kiến th�
 // Phản hồi 200
 { "answer": "Mạng cục bộ (LAN) là mạng có phạm vi nhỏ [1].",
   "grounded": true,
-  "citations": [ { "n": 1, "title": "Mạng máy tính và Internet — Internet là gì?", "path": "/bai/mang-may-tinh-va-internet-co-ban" } ],
+  "citations": [ { "n": 1, "title": "Mạng máy tính và Internet — Internet là gì?", "path": "/bai/mang-may-tinh-va-internet-co-ban#muc-internet-la-gi" } ],
   "cards": [],
   "toolCalls": [ { "name": "searchKnowledge" } ] }
 ```
+
+`path` của đoạn bài học và trang thông tin kèm `#muc-…` để nhảy đúng mục (đoạn mở đầu trang thì không kèm; trang `/chinh-sach-bao-mat` luôn không kèm). Model chính lỗi hoặc quá thời gian mà có đặt `GEMINI_FALLBACK_MODEL` thì cả lượt được hỏi lại bằng model dự phòng.
 
 | Trường | Quy tắc |
 |---|---|
@@ -257,7 +259,9 @@ Mã lỗi: `400` dữ liệu sai; `403` thiếu CSRF; `429` quá số câu mỗi
 |---|---|---|
 | `searchCourses` | `keyword` (tối đa 100 ký tự), `level`, `maxTuitionVnd`, `limit` (1–5, mặc định 5), đều tùy chọn | Khóa **đã đăng** khớp, kèm `totalFound`; học phí thật, khóa `FREE` ghi "Miễn phí" |
 | `getCourseDetail` | `slug` (bắt buộc) | Thông tin công khai và đề cương (tên bài đã đăng, không có nội dung) |
-| `searchKnowledge` | `query` (1–200 ký tự), `limit` (1–5, mặc định 3) | Đoạn bài học **người hỏi được đọc** (đúng "Quyền đọc bài"); khách không nhận đoạn nào |
+| `searchKnowledge` | `query` (1–200 ký tự), `limit` (1–5, mặc định 3) | Đoạn bài học **người hỏi được đọc** (đúng "Quyền đọc bài") và mục của các trang thông tin công khai (thanh toán, liên hệ, tóm tắt chính sách). Khách chỉ nhận trang thông tin, không nhận đoạn bài học nào |
+
+Xếp hạng (D43): BM25 trên âm tiết đã bỏ dấu và cặp âm tiết, tiêu đề tính gấp ba, bỏ từ để hỏi; đoạn phải trùng ít nhất 2 từ khác nhau của câu hỏi. Không dùng FULLTEXT cho chatbot.
 
 An toàn: tên lạ hoặc tham số sai trả lỗi cho mô hình; tối đa 4 vòng gọi công cụ, 4 công cụ mỗi vòng, 25 giây mỗi lời gọi AI, 45 giây cả lượt; số điện thoại và email trong câu hỏi và lịch sử bị che trước khi gửi; không đưa tên, email, tiến độ hay đơn hàng vào lời nhắc; kết quả công cụ không bao giờ nằm trong chỉ dẫn hệ thống. Giới hạn đổi được bằng biến môi trường (`.env.example`).
 

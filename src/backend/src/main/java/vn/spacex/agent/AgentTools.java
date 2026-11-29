@@ -9,8 +9,8 @@ import vn.spacex.course.CourseFilter;
 import vn.spacex.course.CourseLevel;
 import vn.spacex.course.CourseResponse;
 import vn.spacex.course.CourseService;
-import vn.spacex.knowledge.ChunkHit;
-import vn.spacex.knowledge.KnowledgeChunkRepository;
+import vn.spacex.knowledge.KnowledgeSearch;
+import vn.spacex.knowledge.Passage;
 import vn.spacex.lesson.LessonSummaryResponse;
 
 import java.text.Normalizer;
@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 
 // Đúng ba công cụ, cả ba chỉ đọc. Không có công cụ ghi, không để mô hình sinh SQL, không công cụ nào trả dữ liệu cá
 // nhân. Thông tin khóa đi qua CourseService (chỉ khóa và bài đã đăng, đúng như trang công khai); nội dung bài đi qua
-// truy vấn có AccessRules.
+// KnowledgeSearch, nơi truy vấn có AccessRules.
 @Component
 public class AgentTools implements AgentToolbox {
 
@@ -45,9 +45,9 @@ public class AgentTools implements AgentToolbox {
             "the", "thi", "duoc", "khong", "o", "den", "tu", "chon", "phu", "hop");
 
     private final CourseService courseService;
-    private final KnowledgeChunkRepository knowledge;
+    private final KnowledgeSearch knowledge;
 
-    public AgentTools(CourseService courseService, KnowledgeChunkRepository knowledge) {
+    public AgentTools(CourseService courseService, KnowledgeSearch knowledge) {
         this.courseService = courseService;
         this.knowledge = knowledge;
     }
@@ -76,7 +76,9 @@ public class AgentTools implements AgentToolbox {
                                 + "lấy từ searchCourses.",
                         schema(Map.of("slug", text("slug của khóa")), "slug")),
                 new ToolSpec("searchKnowledge",
-                        "Tìm trong nội dung bài học mà người hỏi được đọc, để trả lời câu hỏi kiến thức.",
+                        "Tìm trong nội dung bài học mà người hỏi được đọc và trong các trang thông tin (cách mua khóa, "
+                                + "thanh toán, hoàn tiền, liên hệ, chính sách). Dùng cho câu hỏi kiến thức và câu hỏi "
+                                + "về dịch vụ.",
                         schema(Map.of("query", text("Từ khóa của câu hỏi"), "limit", limit), "query")));
     }
 
@@ -140,22 +142,21 @@ public class AgentTools implements AgentToolbox {
         return result;
     }
 
-    // Khách không được đọc nội dung bài nào, kể cả bài của khóa miễn phí: không chạy truy vấn.
+    // Khách không được đọc nội dung bài nào, kể cả bài của khóa miễn phí: KnowledgeSearch chỉ tìm trang công khai.
     private Map<String, Object> searchKnowledge(Map<String, Object> arguments, Reader reader, Evidence evidence) {
         String query = requiredText(arguments, "query", MAX_QUERY);
         int limit = limit(arguments, DEFAULT_KNOWLEDGE_LIMIT);
-        if (reader == null) {
-            return Map.of("results", List.of(), "note", "Người hỏi chưa đăng nhập nên không xem được nội dung bài học.");
-        }
         List<Map<String, Object>> results = new ArrayList<>();
-        for (ChunkHit hit : knowledge.searchReadable(query, reader.userId(), reader.admin(), limit)) {
+        for (Passage passage : knowledge.search(query, reader, limit)) {
             Map<String, Object> result = new LinkedHashMap<>();
-            result.put("source", evidence.source("chunk:" + hit.getId(),
-                    hit.getLessonTitle() + " — " + hit.getHeading(), "/bai/" + hit.getLessonSlug()));
-            result.put("lesson", hit.getLessonTitle());
-            result.put("heading", hit.getHeading());
-            result.put("content", cut(hit.getContent(), MAX_CHUNK));
+            result.put("source", evidence.source(passage.key(), passage.title(), passage.path()));
+            result.put("title", passage.title());
+            result.put("content", cut(passage.content(), MAX_CHUNK));
             results.add(result);
+        }
+        if (reader == null) {
+            return Map.of("results", results,
+                    "note", "Người hỏi chưa đăng nhập nên kết quả không gồm nội dung bài học.");
         }
         return Map.of("results", results);
     }

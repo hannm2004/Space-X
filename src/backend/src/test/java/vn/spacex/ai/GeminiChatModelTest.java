@@ -146,4 +146,26 @@ class GeminiChatModelTest {
         // Không đặt kỳ vọng nào: có yêu cầu gửi đi thì verify báo lỗi.
         server.verify();
     }
+
+    @Test
+    void coModelDuPhongThiGoiDungModelDoVaKhongDuPhongTiep() {
+        ChatModel duPhong = new GeminiChatModel(builder, "https://ai.test", "khoa-bi-mat", "mo-hinh", "du-phong")
+                .fallback().orElseThrow();
+        server.expect(requestTo("https://ai.test/v1beta/models/du-phong:generateContent"))
+                .andExpect(header("x-goog-api-key", "khoa-bi-mat"))
+                .andRespond(withSuccess("""
+                        {"candidates":[{"content":{"role":"model","parts":[{"text":"ok"}]}}]}""",
+                        MediaType.APPLICATION_JSON));
+
+        assertThat(duPhong.reply(cauHoi()).text()).isEqualTo("ok");
+        assertThat(duPhong.fallback()).isEmpty();
+        server.verify();
+    }
+
+    @Test
+    void khongDatHoacTrungModelChinhThiKhongCoDuPhong() {
+        assertThat(model.fallback()).isEmpty();
+        assertThat(new GeminiChatModel(builder, "https://ai.test", "k", "mo-hinh", " mo-hinh ").fallback()).isEmpty();
+        assertThat(new GeminiChatModel(builder, "https://ai.test", "k", "mo-hinh", "  ").fallback()).isEmpty();
+    }
 }

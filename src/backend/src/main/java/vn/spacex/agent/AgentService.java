@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import vn.spacex.access.Reader;
 import vn.spacex.ai.AiTimeoutException;
+import vn.spacex.ai.AiUnavailableException;
 import vn.spacex.ai.ChatModel;
 import vn.spacex.ai.ModelMessage;
 import vn.spacex.ai.ModelReply;
@@ -52,7 +53,9 @@ public class AgentService {
                khóa học.
             7. Nếu totalFound lớn hơn số khóa nhận được, nói rõ còn khóa khác ở trang "Khóa học", đừng nói như đã liệt
                kê hết.
-            8. Trả lời bằng tiếng Việt, văn bản thường (không Markdown), dưới 150 từ.
+            8. Câu hỏi về cách mua khóa, thanh toán, đơn hàng, hoàn tiền, liên hệ hoặc chính sách thì gọi
+               searchKnowledge.
+            9. Trả lời bằng tiếng Việt, văn bản thường (không Markdown), dưới 150 từ.
             """;
 
     private final ChatModel chatModel;
@@ -74,8 +77,23 @@ public class AgentService {
         this.timeout = timeout;
     }
 
+    // Mô hình chính lỗi hoặc quá chậm thì làm lại cả lượt bằng mô hình dự phòng, trong cùng giới hạn thời gian. Không
+    // đổi giữa chừng: dữ liệu mô hình trả về khi gọi công cụ chỉ mô hình đó hiểu.
     public AgentAnswer ask(String message, List<HistoryItem> history, Reader reader) {
         Instant deadline = clock.instant().plus(timeout);
+        try {
+            return converse(chatModel, deadline, message, history, reader);
+        } catch (AiUnavailableException | AiTimeoutException e) {
+            ChatModel fallback = chatModel.fallback().orElseThrow(() -> e);
+            if (!clock.instant().isBefore(deadline)) {
+                throw e;
+            }
+            return converse(fallback, deadline, message, history, reader);
+        }
+    }
+
+    private AgentAnswer converse(ChatModel model, Instant deadline, String message, List<HistoryItem> history,
+                                 Reader reader) {
         Evidence evidence = new Evidence();
         List<ToolCallName> used = new ArrayList<>();
         List<ModelMessage> messages = new ArrayList<>();
@@ -85,7 +103,7 @@ public class AgentService {
             if (!clock.instant().isBefore(deadline)) {
                 throw new AiTimeoutException();
             }
-            ModelReply reply = chatModel.reply(new ModelRequest(SYSTEM_INSTRUCTION, messages, toolbox.specs()));
+            ModelReply reply = model.reply(new ModelRequest(SYSTEM_INSTRUCTION, messages, toolbox.specs()));
             if (reply.toolCalls().isEmpty()) {
                 return answer(reply.text(), evidence, used, reader);
             }

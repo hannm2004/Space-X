@@ -94,6 +94,13 @@ function LessonArticle({ lesson }: { lesson: Lesson }) {
     headingRef.current?.focus({ preventScroll: true })
   }, [])
 
+  // Liên kết tới một mục ("#muc-..."): nội dung tải sau nên trình duyệt không tự cuộn được. Phải đứng sau effect trên.
+  // Theo cả key để bấm lại cùng một trích dẫn vẫn cuộn.
+  const { hash, key } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.()
+  }, [hash, key])
+
   return (
     <article className="mx-auto max-w-2xl">
       <Breadcrumb lesson={lesson} />
