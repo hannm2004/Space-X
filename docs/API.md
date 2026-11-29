@@ -366,6 +366,12 @@ Tạo và sửa dùng cùng một body:
 - **Xóa:** xóa một ảnh bằng `DELETE /api/admin/images/{id}`; xóa bài kéo theo toàn bộ ảnh của bài (`ON DELETE CASCADE`). Chưa có giới hạn số ảnh mỗi bài.
 - Chỉ `ADMIN` được tải lên, liệt kê, xóa (khách → `401`, học sinh → `403`, thiếu CSRF → `403`).
 
+## Trang thông tin
+
+| Method | Đường dẫn | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/api/site/pages/{slug}` | Công khai | Trang `huong-dan-thanh-toan`, `lien-he` hoặc `chinh-sach` (tóm tắt, cho chatbot): `{ slug, title, path, contentMd }`. Slug khác → `404`. Nội dung nằm trong ứng dụng, chatbot trả lời từ cùng nội dung đó |
+
 ## Hệ thống
 
 | Method | Đường dẫn | Quyền | Mô tả |

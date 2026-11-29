@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { askAssistant, type ChatAnswer, type ChatTurn } from './agentApi'
-import { PRIMARY, SECONDARY } from './buttons'
-import { loadChat, saveChat, type ChatMessage } from './chatStorage'
+import { SECONDARY } from './buttons'
+import { clearChat, loadChat, saveChat, type ChatMessage } from './chatStorage'
 import { ApiError } from './client'
+import CourseCover from './CourseCover'
 import { formatVnd } from './courseLabels'
 import { errorMessages } from './formErrors'
+import { BotAvatar, CloseIcon, SendIcon, TrashIcon } from './icons'
 import { useAuth } from './useAuth'
 
 const MAX_LENGTH = 500
@@ -13,7 +15,7 @@ const UNREACHABLE = 'Không kết nối được trợ lý, bạn thử lại nh
 const SUGGESTIONS = [
   'Khóa nào cho người mới bắt đầu?',
   'Có khóa miễn phí nào không?',
-  'Tôi muốn học Excel thì chọn khóa nào?',
+  'Thanh toán khóa học thế nào?',
   'Mạng LAN là gì?',
 ]
 
@@ -43,41 +45,74 @@ function toFailure(error: unknown, question: string): Failure {
 // có ở danh sách nguồn và thẻ khóa do máy chủ dựng.
 function Answer({ answer, onNavigate }: { answer: ChatAnswer; onNavigate: () => void }) {
   return (
-    <div className="mr-6 rounded-xl border border-line bg-paper p-3">
-      <p className="whitespace-pre-line break-words">{answer.answer}</p>
-      {answer.citations.length > 0 && (
-        <ul aria-label="Nguồn" className="mt-2 space-y-1 text-sm">
-          {answer.citations.map((citation) => (
-            <li key={citation.n}>
-              <Link to={citation.path} onClick={onNavigate} className="link">
-                [{citation.n}] {citation.title}
-              </Link>
-            </li>
+    <div className="flex items-start gap-2">
+      <BotAvatar className="mt-1 size-7 shrink-0" />
+      <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-line bg-surface p-3 shadow-card">
+        <p className="whitespace-pre-line break-words">{answer.answer}</p>
+        {answer.citations.length > 0 && (
+          <div className="mt-3 border-t border-line pt-2">
+            <p aria-hidden="true" className="text-xs font-bold uppercase tracking-wide text-muted">
+              Nguồn
+            </p>
+            <ul aria-label="Nguồn" className="mt-1.5 space-y-1.5 text-sm">
+              {answer.citations.map((citation) => (
+                <li key={citation.n}>
+                  <Link
+                    to={citation.path}
+                    onClick={onNavigate}
+                    className="flex items-start gap-2 rounded-lg bg-sunken px-2.5 py-1.5 text-accent hover:underline"
+                  >
+                    <span className="font-bold">[{citation.n}]</span> <span>{citation.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {answer.cards.length > 0 && (
+          <ul aria-label="Khóa học liên quan" className="mt-3 space-y-2">
+            {answer.cards.map((card) => (
+              <li key={card.slug}>
+                <Link
+                  to={card.path}
+                  onClick={onNavigate}
+                  className="flex items-center gap-3 rounded-xl border border-line bg-surface p-2 hover:border-accent hover:shadow-card"
+                >
+                  <CourseCover slug={card.slug} className="w-20 shrink-0 rounded-lg" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{card.title}</span>
+                    <span
+                      className={`block text-sm font-bold tabular-nums ${card.accessType === 'FREE' ? 'text-success' : 'text-highlight'}`}
+                    >
+                      {card.accessType === 'FREE'
+                        ? 'Miễn phí'
+                        : card.tuitionVnd > 0
+                          ? formatVnd(card.tuitionVnd)
+                          : 'Xem trang khóa'}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Typing() {
+  return (
+    <div className="flex items-center gap-2">
+      <BotAvatar className="size-7 shrink-0" />
+      <p className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-line bg-surface px-3 py-2 text-sm text-muted">
+        <span aria-hidden="true" className="flex gap-1">
+          {[0, 150, 300].map((delay) => (
+            <span key={delay} className="size-1.5 animate-bounce rounded-full bg-accent" style={{ animationDelay: `${delay}ms` }} />
           ))}
-        </ul>
-      )}
-      {answer.cards.length > 0 && (
-        <ul aria-label="Khóa học liên quan" className="mt-3 space-y-2">
-          {answer.cards.map((card) => (
-            <li key={card.slug}>
-              <Link
-                to={card.path}
-                onClick={onNavigate}
-                className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2 hover:border-accent"
-              >
-                <span className="font-semibold">{card.title}</span>
-                <span className="shrink-0 text-sm font-bold tabular-nums">
-                  {card.accessType === 'FREE'
-                    ? 'Miễn phí'
-                    : card.tuitionVnd > 0
-                      ? formatVnd(card.tuitionVnd)
-                      : 'Xem trang khóa'}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+        </span>
+        <span>Đang trả lời...</span>
+      </p>
     </div>
   )
 }
@@ -125,6 +160,13 @@ function ChatSession({ owner }: { owner: string }) {
     void ask(question, messages)
   }
 
+  function reset() {
+    setMessages([])
+    setFailure(null)
+    clearChat()
+    inputRef.current?.focus()
+  }
+
   function close() {
     setOpen(false)
     toggleRef.current?.focus()
@@ -141,8 +183,9 @@ function ChatSession({ owner }: { owner: string }) {
         type="button"
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`${PRIMARY} fixed bottom-4 right-4 z-40 rounded-full shadow-lift`}
+        className="btn btn-highlight chat-toggle fixed bottom-4 right-4 z-40"
       >
+        <BotAvatar className="size-10" />
         Hỏi trợ lý
       </button>
       {open && (
@@ -150,17 +193,36 @@ function ChatSession({ owner }: { owner: string }) {
           role="dialog"
           aria-label="Trợ lý SPACE-X"
           onKeyDown={handleKeyDown}
-          className="fixed bottom-20 right-4 z-40 flex max-h-[min(36rem,calc(100dvh-7rem))] w-[min(24rem,calc(100vw-2rem))] flex-col rounded-xl border border-line bg-surface shadow-lift"
+          className="fixed bottom-20 right-4 z-40 flex h-[min(40rem,calc(100dvh-6.5rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-lift"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-            <p className="font-bold">Trợ lý SPACE-X</p>
-            <button type="button" onClick={close} aria-label="Đóng khung chat" className={SECONDARY}>
-              Đóng
+          <div className="brand-surface flex items-center gap-3 px-4 py-3">
+            <BotAvatar className="size-11 shrink-0 rounded-full ring-2 ring-white/40" />
+            <div className="min-w-0 flex-1">
+              <p className="font-bold">Trợ lý SPACE-X</p>
+              <p className="flex items-center gap-1.5 text-xs text-on-brand-muted">
+                <span aria-hidden="true" className="size-2 rounded-full bg-[#53d58a]" />
+                Trả lời kèm nguồn trích dẫn
+              </p>
+            </div>
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={reset}
+                disabled={pending}
+                aria-label="Xóa hội thoại"
+                title="Xóa hội thoại"
+                className="btn btn-on-brand btn-sm"
+              >
+                <TrashIcon />
+              </button>
+            )}
+            <button type="button" onClick={close} aria-label="Đóng khung chat" title="Đóng" className="btn btn-on-brand btn-sm">
+              <CloseIcon />
             </button>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
-            <p className="text-sm text-muted">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper px-3 py-3">
+            <p className="rounded-lg bg-sunken px-3 py-2 text-xs text-muted">
               Trợ lý AI có thể sai. Đừng nhập thông tin cá nhân. Học phí trên thẻ lấy trực tiếp từ hệ thống.
             </p>
             {owner === '' && (
@@ -171,27 +233,33 @@ function ChatSession({ owner }: { owner: string }) {
               </p>
             )}
             {messages.length === 0 && (
-              <ul aria-label="Câu hỏi gợi ý" className="mt-3 flex flex-col items-start gap-2">
-                {SUGGESTIONS.map((suggestion) => (
-                  <li key={suggestion}>
-                    <button type="button" onClick={() => void ask(suggestion, [])} className={SECONDARY}>
-                      {suggestion}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-4 text-center">
+                <BotAvatar className="mx-auto size-16" />
+                <p className="mt-2 font-semibold">Xin chào! Bạn muốn hỏi gì?</p>
+                <ul aria-label="Câu hỏi gợi ý" className="mt-3 flex flex-wrap justify-center gap-2">
+                  {SUGGESTIONS.map((suggestion) => (
+                    <li key={suggestion}>
+                      <button type="button" onClick={() => void ask(suggestion, [])} className="btn btn-pill btn-sm">
+                        {suggestion}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
             <div role="log" aria-label="Hội thoại" className="mt-3 space-y-3">
               {messages.map((message, index) =>
                 message.role === 'user' ? (
-                  <p key={index} className="ml-6 whitespace-pre-line break-words rounded-xl bg-accent-soft p-3">
-                    {message.text}
-                  </p>
+                  <div key={index} className="flex justify-end">
+                    <p className="max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-br-sm bg-accent px-3 py-2 text-on-accent">
+                      {message.text}
+                    </p>
+                  </div>
                 ) : (
                   <Answer key={index} answer={message.answer} onNavigate={() => setOpen(false)} />
                 ),
               )}
-              {pending && <p className="text-sm text-muted">Đang trả lời...</p>}
+              {pending && <Typing />}
             </div>
             {failure && (
               <div role="alert" className="mt-3 rounded-lg border border-danger/40 bg-danger-soft px-3 py-2 text-danger">
@@ -210,22 +278,23 @@ function ChatSession({ owner }: { owner: string }) {
             <div ref={endRef} />
           </div>
 
-          <form onSubmit={submit} className="border-t border-line px-4 py-3">
+          <form onSubmit={submit} className="border-t border-line bg-surface px-3 py-3">
             <label htmlFor="chat-question" className="sr-only">
               Câu hỏi của bạn
             </label>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               <input
                 ref={inputRef}
                 id="chat-question"
                 value={draft}
                 maxLength={MAX_LENGTH}
                 placeholder="Nhập câu hỏi"
+                autoComplete="off"
                 onChange={(event) => setDraft(event.target.value)}
                 className="field min-w-0 flex-1"
               />
-              <button type="submit" disabled={pending} className={PRIMARY}>
-                Gửi
+              <button type="submit" disabled={pending} aria-label="Gửi" title="Gửi" className="btn btn-primary">
+                <SendIcon />
               </button>
             </div>
             <p className="mt-1 text-right text-xs text-muted">

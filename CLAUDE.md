@@ -8,9 +8,11 @@ Space-X là website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu
 Nội dung chia: nhóm chương trình (một cấp, 9 lĩnh vực) → khóa học → module (tùy chọn) → bài. Loại khóa là `courses.access_type` (`FREE` hoặc `PAID`), đặt tường minh, **không suy ra từ giá 0**. Bài chưa gắn module thì hiển thị phẳng. Các khóa chứa 31 bài Tin học cũ chuyển thành `FREE`, gom vào nhóm "Tin học phổ thông". Làm kỹ 4–6 khóa có nội dung thật. Mô tả khóa và bài học do người dùng tự viết, không sao chép sách giáo khoa hay website khác.
 Vai trò: Khách (chưa đăng nhập), Học viên `LEARNER`, Quản trị `ADMIN`. Không có `TEACHER`.
 Phạm vi đích (phần đã có xem bảng tính năng trong `README.md`): danh mục và danh sách khóa có bộ lọc, trang khóa (đề cương và giá công khai), "Học miễn phí", mua khóa (phải đăng nhập; khách đăng ký nhanh bằng Google), thanh toán thử nghiệm (VietQR, VNPay sandbox), email, "Khóa học của tôi", tài khoản (email + Google), trang quản trị (dashboard, nhóm, khóa, module, bài, ảnh, đơn, ghi danh, người dùng), chatbot (RAG trả lời kèm trích dẫn và AI Agent chỉ đọc, dùng chung một khung chat).
-**Đã bỏ hẳn (D40):** lịch khai giảng, lớp, giữ chỗ, chương trình đào tạo, blog, mega menu phức tạp, MoMo, ZaloPay, chứng nhận, mã giảm giá.
+**Đã bỏ hẳn (D40):** lịch khai giảng, lớp, giữ chỗ, chương trình đào tạo, mega menu phức tạp, MoMo, ZaloPay, chứng nhận, mã giảm giá.
+**Thêm theo D42:** giỏ hàng ở trình duyệt (mỗi khóa một đơn), tin tức là bài cố định trong mã (không có blog quản trị), trang hướng dẫn thanh toán và liên hệ (chỉ thông tin hư cấu, không có form), menu đầu trang xổ danh mục.
+**9 lĩnh vực (D42):** Tin học văn phòng; Lập trình; Thiết kế web; Đồ họa đa phương tiện; Phân tích dữ liệu; Trí tuệ nhân tạo ứng dụng; Mạng máy tính và hệ thống; Kiểm thử phần mềm; Tin học phổ thông.
 Thứ tự làm (D40 mục 4, **chờ thầy duyệt**): bản chạy được mọi luồng ở mức tối thiểu trước 29/11; Tuần 8–10 làm kỹ lại và bổ sung phần hoãn (email, module, hoàn tiền, hết hạn đơn định kỳ, doanh thu trên dashboard, VNPay nếu chưa có mã sandbox); Tuần 11 chỉ kiểm thử, rà bảo mật và viết báo cáo. **Không bao giờ cắt:** quy tắc quyền, RAG có trích dẫn.
-**Chưa quyết, phải hỏi người dùng, không tự suy ra:** danh sách 9 lĩnh vực; thanh toán tại quầy, ưu đãi học phí, tra cứu điểm, form để lại số điện thoại.
+**Chưa quyết, phải hỏi người dùng, không tự suy ra:** thanh toán tại quầy, ưu đãi học phí, tra cứu điểm.
 Space-X là tên dự án, không liên quan SpaceX/vũ trụ. Quyết định chuyển hướng: D38, được D40 thay một phần (`docs/DECISIONS.md`).
 
 ## Cách làm việc với AI (không vibe coding)

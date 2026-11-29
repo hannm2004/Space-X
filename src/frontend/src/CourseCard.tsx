@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { useCart } from './cartStore'
 import type { CatalogCourse } from './catalogApi'
 import CourseCover from './CourseCover'
 import { formatVnd, LEVEL_LABELS } from './courseLabels'
+import { CartIcon } from './icons'
 import type { CourseProgress } from './learningApi'
 import ProgressBar from './ProgressBar'
 
@@ -41,8 +43,23 @@ const LEVEL_ICON = 'M5 19v-4 M12 19v-9 M19 19V5'
 
 // Thẻ một khóa, dùng ở trang chủ và trang danh sách: cả thẻ là một liên kết tới trang khóa.
 export default function CourseCard({ course, mine, heading: Heading }: Props) {
+  const cart = useCart()
+  const forSale = course.accessType === 'PAID' && course.tuitionVnd > 0
+  const inCart = cart.has(course.id)
   return (
-    <li>
+    <li className="relative">
+      {/* Nút nằm ngoài liên kết: không lồng phần tử bấm được vào nhau. */}
+      {forSale && (
+        <button
+          type="button"
+          aria-label={inCart ? `Bỏ ${course.title} khỏi giỏ` : `Thêm ${course.title} vào giỏ`}
+          title={inCart ? 'Bỏ khỏi giỏ' : 'Thêm vào giỏ'}
+          onClick={() => (inCart ? cart.remove(course.id) : cart.add(course.id))}
+          className={`btn-icon btn-cart absolute right-2 top-2 z-10 ${inCart ? 'is-in-cart' : ''}`}
+        >
+          <CartIcon />
+        </button>
+      )}
       <Link
         to={`/khoa-hoc/${encodeURIComponent(course.slug)}`}
         className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition hover:-translate-y-1 hover:border-accent hover:shadow-lift"

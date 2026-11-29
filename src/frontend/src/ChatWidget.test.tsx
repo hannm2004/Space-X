@@ -217,6 +217,20 @@ describe('ChatWidget — hỏi và trả lời', () => {
 })
 
 describe('ChatWidget — lịch sử chỉ ở trình duyệt', () => {
+  it('"Xóa hội thoại" làm trống khung và bộ nhớ trình duyệt, hiện lại câu gợi ý', async () => {
+    renderChat(AN)
+    const khung = mo()
+    expect(khung.queryByRole('button', { name: 'Xóa hội thoại' })).toBeNull()
+    hoi(khung, 'Câu một')
+    await khung.findByText('Có khóa Excel [1].')
+
+    fireEvent.click(khung.getByRole('button', { name: 'Xóa hội thoại' }))
+
+    expect(khung.queryByText('Câu một')).toBeNull()
+    expect(sessionStorage.getItem('spacex-chat')).toBeNull()
+    expect(khung.getByRole('button', { name: 'Có khóa miễn phí nào không?' })).not.toBeNull()
+  })
+
   it('giữ hội thoại sau khi tải lại trang trong cùng thẻ', async () => {
     renderChat(AN)
     hoi(mo(), 'Câu một')

@@ -137,6 +137,22 @@ describe('HomePage', () => {
   })
 
   // Loại khóa quyết định chữ trên thẻ, không phải học phí: khóa miễn phí còn học phí cũ vẫn ghi "Miễn phí".
+  it('thẻ khóa trả phí có nút thêm vào giỏ nằm ngoài liên kết; bấm lần nữa thì bỏ ra', async () => {
+    localStorage.clear()
+    renderHome()
+    await theKhoa('Excel nâng cao')
+
+    const nut = screen.getByRole('button', { name: 'Thêm Excel nâng cao vào giỏ' })
+    expect(nut.closest('a')).toBeNull()
+    fireEvent.click(nut)
+
+    expect(localStorage.getItem('spacex-cart')).toBe('[3]')
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ Excel nâng cao khỏi giỏ' }))
+    expect(localStorage.getItem('spacex-cart')).toBe('[]')
+    // Khóa chưa có học phí không bỏ giỏ được.
+    expect(screen.queryByRole('button', { name: 'Thêm Tin học 10 vào giỏ' })).toBeNull()
+  })
+
   it('thẻ khóa miễn phí ghi "Miễn phí" thay cho học phí', async () => {
     fetchCatalogMock.mockResolvedValue([khoa(1, 'a', 'Khóa mở', { accessType: 'FREE', tuitionVnd: 900000 })])
 

@@ -9,6 +9,8 @@ import AdminLessonEditPage from './pages/AdminLessonEditPage'
 import AdminLessonsPage from './pages/AdminLessonsPage'
 import AdminOrdersPage from './pages/AdminOrdersPage'
 import AdminUsersPage from './pages/AdminUsersPage'
+import ArticlePage from './pages/ArticlePage'
+import CartPage from './pages/CartPage'
 import ChangePasswordPage from './pages/ChangePasswordPage'
 import CourseListPage from './pages/CourseListPage'
 import CoursePage from './pages/CoursePage'
@@ -17,12 +19,14 @@ import LessonPage from './pages/LessonPage'
 import LoginPage from './pages/LoginPage'
 import MyCoursesPage from './pages/MyCoursesPage'
 import MyOrdersPage from './pages/MyOrdersPage'
+import NewsPage from './pages/NewsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import OrderPage from './pages/OrderPage'
 import { CopyrightPage, PrivacyPage, TermsPage } from './pages/PolicyPages'
 import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 import SearchPage from './pages/SearchPage'
+import SitePage from './pages/SitePage'
 
 function App() {
   return (
@@ -36,6 +40,11 @@ function App() {
           <Route path="khoa-hoc-cua-toi" element={<MyCoursesPage />} />
           <Route path="don-hang" element={<MyOrdersPage />} />
           <Route path="don-hang/:orderCode" element={<OrderPage />} />
+          <Route path="gio-hang" element={<CartPage />} />
+          <Route path="tin-tuc" element={<NewsPage />} />
+          <Route path="tin-tuc/:articleSlug" element={<ArticlePage />} />
+          <Route path="huong-dan-thanh-toan" element={<SitePage key="thanh-toan" slug="huong-dan-thanh-toan" />} />
+          <Route path="lien-he" element={<SitePage key="lien-he" slug="lien-he" />} />
           <Route path="tim-kiem" element={<SearchPage />} />
           <Route path="dang-nhap" element={<LoginPage />} />
           <Route path="dang-ky" element={<RegisterPage />} />

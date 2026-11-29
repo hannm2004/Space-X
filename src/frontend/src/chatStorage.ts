@@ -32,6 +32,14 @@ export function loadChat(owner: string): ChatMessage[] {
   return []
 }
 
+export function clearChat() {
+  try {
+    sessionStorage.removeItem(KEY)
+  } catch {
+    // Trình duyệt chặn lưu trữ thì cũng không có gì được lưu.
+  }
+}
+
 export function saveChat(owner: string, messages: ChatMessage[]) {
   if (messages.length === 0) return
   try {

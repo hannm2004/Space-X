@@ -2,7 +2,10 @@ import { useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { SECONDARY } from './buttons'
 import { fetchCategories } from './catalogApi'
+import { useCart } from './cartStore'
 import ChatWidget from './ChatWidget'
+import CourseMenu from './CourseMenu'
+import { CartIcon, HomeIcon } from './icons'
 import { useLoad } from './useLoad'
 import HealthStatus from './HealthStatus'
 import HeaderSearch from './HeaderSearch'
@@ -26,28 +29,56 @@ function PrimaryNav({ isSignedIn, isAdmin }: { isSignedIn: boolean; isAdmin: boo
   // Danh sách, trang khóa và trang bài đều thuộc mục "Khóa học".
   const inCourses =
     pathname === '/danh-sach-khoa-hoc' || pathname.startsWith('/khoa-hoc/') || pathname.startsWith('/bai/')
-  const inMine = pathname === '/khoa-hoc-cua-toi' || pathname.startsWith('/don-hang')
-  const inAdmin = pathname.startsWith('/quan-tri')
+  const current = (active: boolean) => (active ? 'page' : undefined)
+
+  const links: { to: string; label: string; active: boolean }[] = [
+    ...(isSignedIn
+      ? [{ to: '/khoa-hoc-cua-toi', label: 'Khóa học của tôi', active: pathname === '/khoa-hoc-cua-toi' || pathname.startsWith('/don-hang') }]
+      : []),
+    { to: '/tin-tuc', label: 'Tin tức', active: pathname.startsWith('/tin-tuc') },
+    { to: '/huong-dan-thanh-toan', label: 'Hướng dẫn thanh toán', active: pathname === '/huong-dan-thanh-toan' },
+    { to: '/lien-he', label: 'Liên hệ', active: pathname === '/lien-he' },
+    { to: '/#hoi-dap', label: 'Hỏi đáp', active: false },
+  ]
 
   return (
-    <nav aria-label="Chính" className="flex items-center gap-1">
-      <Link to="/danh-sach-khoa-hoc" className={NAV_LINK} aria-current={inCourses ? 'page' : undefined}>
-        Khóa học
+    <nav aria-label="Chính" className="flex flex-wrap items-center gap-x-1">
+      <Link to="/" aria-label="Trang chủ" title="Trang chủ" className={`${NAV_LINK} flex items-center`} aria-current={current(pathname === '/')}>
+        <HomeIcon />
       </Link>
-      {isSignedIn && (
-        <Link to="/khoa-hoc-cua-toi" className={NAV_LINK} aria-current={inMine ? 'page' : undefined}>
-          Khóa học của tôi
+      <CourseMenu active={inCourses} linkClass={NAV_LINK} />
+      {links.map(({ to, label, active }) => (
+        <Link key={to} to={to} className={NAV_LINK} aria-current={current(active)}>
+          {label}
         </Link>
-      )}
-      <Link to="/#hoi-dap" className={NAV_LINK}>
-        Hỏi đáp
-      </Link>
+      ))}
       {isAdmin && (
-        <Link to="/quan-tri" className={NAV_LINK} aria-current={inAdmin ? 'page' : undefined}>
+        <Link to="/quan-tri" className={NAV_LINK} aria-current={current(pathname.startsWith('/quan-tri'))}>
           Quản trị
         </Link>
       )}
     </nav>
+  )
+}
+
+function CartLink() {
+  const { ids } = useCart()
+  const { pathname } = useLocation()
+  return (
+    <Link
+      to="/gio-hang"
+      aria-label={`Giỏ hàng, ${ids.length} khóa`}
+      title="Giỏ hàng"
+      aria-current={pathname === '/gio-hang' ? 'page' : undefined}
+      className="btn-icon relative"
+    >
+      <CartIcon />
+      {ids.length > 0 && (
+        <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-highlight px-1 text-xs font-bold text-on-highlight">
+          {ids.length}
+        </span>
+      )}
+    </Link>
   )
 }
 
@@ -161,7 +192,7 @@ export default function Layout() {
         Môi trường thử nghiệm: đồ án sinh viên, không thu tiền thật.
       </p>
       <header className="site-header relative z-30 shadow-lift md:sticky md:top-0">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo />
             <span className="flex flex-col leading-none">
@@ -174,13 +205,18 @@ export default function Layout() {
               </span>
             </span>
           </Link>
-          <PrimaryNav isSignedIn={isSignedIn} isAdmin={isAdmin} />
           <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
             <div className="flex items-center gap-2">
               <HeaderSearch />
               <ThemeToggle />
+              <CartLink />
             </div>
             <AccountNav />
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className="mx-auto max-w-6xl px-2 py-1 sm:px-4">
+            <PrimaryNav isSignedIn={isSignedIn} isAdmin={isAdmin} />
           </div>
         </div>
       </header>
@@ -201,6 +237,16 @@ export default function Layout() {
           </div>
           <CourseColumn />
           <FooterColumn title="Hỗ trợ">
+            <li>
+              <Link to="/huong-dan-thanh-toan" className={FOOTER_LINK}>
+                Cách mua khóa học
+              </Link>
+            </li>
+            <li>
+              <Link to="/lien-he" className={FOOTER_LINK}>
+                Liên hệ trung tâm
+              </Link>
+            </li>
             <li>
               <Link to="/gioi-thieu" className={FOOTER_LINK}>
                 Giới thiệu

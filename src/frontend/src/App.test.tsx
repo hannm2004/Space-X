@@ -20,6 +20,11 @@ vi.mock('./authApi', () => ({
   updateDisplayName: vi.fn(),
 }))
 vi.mock('./catalogApi', () => ({ fetchCatalog: vi.fn(), fetchCategories: vi.fn() }))
+vi.mock('./siteApi', () => ({
+  fetchSitePage: vi.fn().mockImplementation((slug: string) =>
+    Promise.resolve({ slug, title: slug === 'lien-he' ? 'Liên hệ' : 'Hướng dẫn thanh toán', contentMd: '## Mục' }),
+  ),
+}))
 vi.mock('./orderApi', () => ({
   fetchMyCourses: vi.fn(),
   fetchMyOrders: vi.fn(),
@@ -620,3 +625,38 @@ describe('App — mua khóa và khóa học của tôi', () => {
   })
 })
 
+describe('App — menu đầu trang, tin tức, trang thông tin và giỏ hàng', () => {
+  it('menu chính có Trang chủ, Khóa học, Tin tức, Hướng dẫn thanh toán, Liên hệ', async () => {
+    renderAt('/khong-co-trang-nay')
+
+    const nav = within(await screen.findByRole('banner')).getByRole('navigation', { name: 'Chính' })
+    const href = (name: string) => within(nav).getByRole('link', { name }).getAttribute('href')
+    expect(href('Trang chủ')).toBe('/')
+    expect(href('Khóa học')).toBe('/danh-sach-khoa-hoc')
+    expect(href('Tin tức')).toBe('/tin-tuc')
+    expect(href('Hướng dẫn thanh toán')).toBe('/huong-dan-thanh-toan')
+    expect(href('Liên hệ')).toBe('/lien-he')
+  })
+
+  it('đầu trang có giỏ hàng kèm số khóa đang có', async () => {
+    localStorage.setItem('spacex-cart', '[1,2]')
+    renderAt('/khong-co-trang-nay')
+
+    const cart = within(await screen.findByRole('banner')).getByRole('link', { name: 'Giỏ hàng, 2 khóa' })
+    expect(cart.getAttribute('href')).toBe('/gio-hang')
+    localStorage.clear()
+  })
+
+  it('/gio-hang, /tin-tuc, /huong-dan-thanh-toan, /lien-he hiện đúng trang', async () => {
+    for (const [path, title] of [
+      ['/gio-hang', 'Giỏ hàng'],
+      ['/tin-tuc', 'Tin tức'],
+      ['/huong-dan-thanh-toan', 'Hướng dẫn thanh toán'],
+      ['/lien-he', 'Liên hệ'],
+    ]) {
+      renderAt(path)
+      expect(await screen.findByRole('heading', { level: 1, name: title })).not.toBeNull()
+      cleanup()
+    }
+  })
+})

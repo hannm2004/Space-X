@@ -215,3 +215,44 @@ describe('CoursePage — "Học miễn phí"', () => {
     expect(vung.getByRole('button', { name: 'Học miễn phí' })).not.toBeNull()
   })
 })
+
+describe('CoursePage — giỏ hàng', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    fetchCatalogMock.mockResolvedValue([khoa('PAID', 1500000)])
+  })
+
+  it('khách thêm khóa trả phí vào giỏ không cần đăng nhập, rồi thấy liên kết tới giỏ', async () => {
+    renderCourse(ANONYMOUS)
+    const vung = await khung()
+
+    fireEvent.click(vung.getByRole('button', { name: 'Thêm vào giỏ' }))
+
+    expect(vung.getByRole('link', { name: 'Đã có trong giỏ hàng' }).getAttribute('href')).toBe('/gio-hang')
+    expect(vung.queryByRole('button', { name: 'Thêm vào giỏ' })).toBeNull()
+    expect(localStorage.getItem('spacex-cart')).toBe('[7]')
+  })
+
+  it('học viên chưa mua có cả "Mua khóa học" và "Thêm vào giỏ"; đã ghi danh thì không có giỏ', async () => {
+    const first = renderCourse(HOC_SINH)
+    const vung = await khung()
+    expect(await vung.findByRole('button', { name: 'Mua khóa học' })).not.toBeNull()
+    expect(vung.getByRole('button', { name: 'Thêm vào giỏ' })).not.toBeNull()
+    first.unmount()
+
+    fetchMyCoursesMock.mockResolvedValue([GHI_DANH])
+    renderCourse(HOC_SINH)
+    const sau = await khung()
+    await sau.findByRole('link', { name: 'Khóa học của tôi' })
+    expect(sau.queryByRole('button', { name: 'Thêm vào giỏ' })).toBeNull()
+  })
+
+  it('khóa miễn phí và khóa chưa mở bán không thêm vào giỏ được', async () => {
+    for (const mon of [khoa('FREE', 0), khoa('PAID', 0)]) {
+      fetchCatalogMock.mockResolvedValue([mon])
+      const view = renderCourse(ANONYMOUS)
+      expect((await khung()).queryByRole('button', { name: 'Thêm vào giỏ' })).toBeNull()
+      view.unmount()
+    }
+  })
+})

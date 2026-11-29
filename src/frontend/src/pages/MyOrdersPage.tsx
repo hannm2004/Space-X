@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { formatVnd } from '../courseLabels'
 import LoadError from '../LoadError'
 import LoginGate from '../LoginGate'
@@ -39,10 +39,23 @@ function OrderList() {
   )
 }
 
+// Giỏ hàng gửi sang đây khi vừa tạo nhiều đơn một lúc.
+function CreatedNotice() {
+  const { state } = useLocation()
+  const created = (state as { created?: unknown } | null)?.created
+  if (typeof created !== 'number') return null
+  return (
+    <p role="status" className="mt-4 rounded-lg border border-success/40 bg-success-soft px-4 py-3 text-success">
+      Đã tạo {created} đơn. Chuyển khoản từng đơn theo mã của đơn đó.
+    </p>
+  )
+}
+
 export default function MyOrdersPage() {
   return (
     <LoginGate>
       <h1 className="text-4xl font-bold leading-tight tracking-tight">Đơn hàng của tôi</h1>
+      <CreatedNotice />
       <OrderList />
     </LoginGate>
   )

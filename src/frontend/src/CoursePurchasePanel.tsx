@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { PRIMARY, SECONDARY } from './buttons'
+import { useCart } from './cartStore'
 import type { CatalogCourse } from './catalogApi'
 import { formatVnd } from './courseLabels'
 import { errorMessages } from './formErrors'
@@ -32,12 +33,26 @@ export default function CoursePurchasePanel({ course, myCourses, onRetry, onEnro
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [messages, setMessages] = useState<string[]>([])
+  const cart = useCart()
 
   if (auth.status === 'loading') return null
 
   const free = course.accessType === 'FREE'
   const forSale = free || course.tuitionVnd > 0
   const notForSale = <p className={MUTED}>Khóa học chưa mở bán.</p>
+  // Chỉ khóa trả phí đang bán mới bỏ giỏ được; thêm vào giỏ không cần đăng nhập.
+  const cartButton =
+    !free && forSale ? (
+      cart.has(course.id) ? (
+        <Link to="/gio-hang" className={`${SECONDARY} w-full`}>
+          Đã có trong giỏ hàng
+        </Link>
+      ) : (
+        <button type="button" onClick={() => cart.add(course.id)} className={`${SECONDARY} w-full`}>
+          Thêm vào giỏ
+        </button>
+      )
+    ) : null
 
   async function run(action: () => Promise<void>, fallback: string) {
     if (busy) return
@@ -76,6 +91,7 @@ export default function CoursePurchasePanel({ course, myCourses, onRetry, onEnro
         >
           {free ? 'Đăng nhập để học miễn phí' : 'Đăng nhập để mua'}
         </Link>
+        {cartButton}
         <GoogleSignIn label="Đăng ký nhanh bằng Google" />
       </>
     ) : (
@@ -115,6 +131,7 @@ export default function CoursePurchasePanel({ course, myCourses, onRetry, onEnro
         <button type="button" disabled={busy} onClick={buy} className={`${PRIMARY} w-full`}>
           Mua khóa học
         </button>
+        {cartButton}
         <p className={MUTED}>Thanh toán thử nghiệm bằng chuyển khoản, không thu tiền thật.</p>
       </>
     )
