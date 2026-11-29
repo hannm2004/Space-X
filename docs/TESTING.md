@@ -7,7 +7,7 @@ Cập nhật: 2026-11-17 (đếm lại bằng lệnh ở mục "Cách đếm l�
 | | Số test | Số lớp/file | Cần Docker? |
 |---|---|---|---|
 | Backend (JUnit 5 + Spring Test) | 564 | 55 lớp | Không |
-| Frontend (Vitest + Testing Library, môi trường jsdom) | 690 | 49 file | Không |
+| Frontend (Vitest + Testing Library, môi trường jsdom) | 693 | 49 file | Không |
 | Test tích hợp với MySQL thật (Testcontainers) | 295 | 26 lớp | Có |
 
 Đếm và chạy ngày 2026-11-29 trên nhánh `feat/orders` (đơn hàng, ghi danh, trợ lý AI). Đợt chạy đủ: 563 test không cần Docker qua (`Tests run: 563, Failures: 0, Errors: 0`); 295 test tích hợp chạy, đỏ 2 vì hai test cũ đếm đúng 10 trường của danh sách khóa trong khi đã thêm `accessType`. Sửa hai test đó, thêm `AgentToolsTest` (lỗi lọc học phí tối đa) rồi chạy lại các lớp bị ảnh hưởng, đều qua. Lệnh đếm `@Test` ra 543 + 295 vì không đếm `@ParameterizedTest` (21 trường hợp thêm ở `PersonalDataMaskerTest` và `CourseOrderTest`). Chạy test tích hợp với `-DargLine="-Dspring.test.context.cache.maxSize=1 -Xmx512m"` giảm từ 46 xuống 22 phút trên máy ít RAM.

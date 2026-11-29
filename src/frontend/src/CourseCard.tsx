@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { CatalogCourse } from './catalogApi'
 import CourseCover from './CourseCover'
@@ -13,40 +14,54 @@ type Props = {
   heading: 'h2' | 'h3'
 }
 
+// Một thông tin ngắn kèm biểu tượng; biểu tượng chỉ trang trí, chữ nói đủ nghĩa.
+function Fact({ icon, children }: { icon: string; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="size-4 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={icon} />
+      </svg>
+      <span>{children}</span>
+    </span>
+  )
+}
+
+const LESSON_ICON = 'M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z M12 6v13.5'
+const CLOCK_ICON = 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M12 8v4l3 2'
+const LEVEL_ICON = 'M5 19v-4 M12 19v-9 M19 19V5'
+
 // Thẻ một khóa, dùng ở trang chủ và trang danh sách: cả thẻ là một liên kết tới trang khóa.
 export default function CourseCard({ course, mine, heading: Heading }: Props) {
   return (
     <li>
       <Link
         to={`/khoa-hoc/${encodeURIComponent(course.slug)}`}
-        className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lift"
+        className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition hover:-translate-y-1 hover:border-accent hover:shadow-lift"
       >
-        {/* Ảnh bìa công khai (khách cũng thấy). Khóa chưa có ảnh thì CourseCover vẽ hình mặc định. */}
-        <CourseCover slug={course.slug} coverImageUrl={course.coverImageUrl} />
-        <span className="flex flex-1 flex-col p-5">
-          <span className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
-              {course.category.name}
-            </span>
+        <span className="relative block">
+          {/* Ảnh bìa công khai (khách cũng thấy). Khóa chưa có ảnh thì CourseCover vẽ hình mặc định. */}
+          <CourseCover slug={course.slug} coverImageUrl={course.coverImageUrl} />
+          <span className="absolute bottom-2 left-2 max-w-[85%] truncate rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-accent shadow-card">
+            {course.category.name}
+          </span>
+        </span>
+        <span className="flex flex-1 flex-col p-4">
+          <Heading className="line-clamp-2 text-base font-bold leading-snug group-hover:text-accent">{course.title}</Heading>
+          {course.description && <span className="mt-1.5 line-clamp-2 text-sm text-muted">{course.description}</span>}
+          <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
             {/* Số bài đã đăng; khóa chưa có bài ghi "Sắp có bài" thay vì "0 bài" để không giống một lỗi. */}
-            <span className="ml-auto text-xs font-medium text-muted">
-              {course.lessonCount > 0 ? `${course.lessonCount} bài` : 'Sắp có bài'}
-            </span>
-          </span>
-          <Heading className="text-lg font-bold tracking-tight group-hover:text-accent">{course.title}</Heading>
-          {course.description && <span className="mt-2 block text-sm text-muted">{course.description}</span>}
-          <span className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
-            <span>{LEVEL_LABELS[course.level]}</span>
-            {course.totalHours > 0 && <span>{`${course.totalHours} giờ`}</span>}
-          </span>
-          <span className="mt-auto block pt-4">
-            {course.accessType === 'FREE' ? (
-              <span className="text-lg font-bold text-success">Miễn phí</span>
-            ) : course.tuitionVnd > 0 ? (
-              <span className="text-lg font-bold tabular-nums">{formatVnd(course.tuitionVnd)}</span>
-            ) : (
-              <span className="text-sm font-medium text-muted">Học phí đang cập nhật</span>
-            )}
+            <Fact icon={LESSON_ICON}>{course.lessonCount > 0 ? `${course.lessonCount} bài` : 'Sắp có bài'}</Fact>
+            {course.totalHours > 0 && <Fact icon={CLOCK_ICON}>{`${course.totalHours} giờ`}</Fact>}
+            <Fact icon={LEVEL_ICON}>{LEVEL_LABELS[course.level]}</Fact>
           </span>
           {mine && mine.totalLessons > 0 && (
             <span className="mt-3 block">
@@ -56,6 +71,29 @@ export default function CourseCard({ course, mine, heading: Heading }: Props) {
               </span>
             </span>
           )}
+          <span className="mt-auto block pt-3">
+            <span className="flex items-center justify-between gap-3 border-t border-line pt-3">
+              {course.accessType === 'FREE' ? (
+                <span className="text-lg font-bold text-success">Miễn phí</span>
+              ) : course.tuitionVnd > 0 ? (
+                <span className="text-lg font-bold tabular-nums text-highlight">{formatVnd(course.tuitionVnd)}</span>
+              ) : (
+                <span className="text-sm font-medium text-muted">Học phí đang cập nhật</span>
+              )}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-5 shrink-0 text-accent transition group-hover:translate-x-1"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12h14 M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </span>
         </span>
       </Link>
     </li>

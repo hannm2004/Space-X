@@ -92,6 +92,15 @@ describe('HomePage', () => {
     expect(screen.getByText('Đang tải danh sách khóa học...')).not.toBeNull()
   })
 
+  it('banner đầu trang có nút tới danh sách khóa ngay bên dưới và hình minh họa chỉ để trang trí', () => {
+    fetchCatalogMock.mockReturnValue(new Promise(() => {}))
+
+    renderHome()
+
+    expect(screen.getByRole('link', { name: 'Xem khóa học' }).getAttribute('href')).toBe('/#khoa-hoc')
+    expect(screen.getByTestId('hero-art').getAttribute('aria-hidden')).toBe('true')
+  })
+
   it('không còn nội dung của đề tài cũ: chọn lớp, lớp 6 đến lớp 12, GDPT, miễn phí', async () => {
     const { container } = renderHome()
     await theKhoa('Tin học 10')

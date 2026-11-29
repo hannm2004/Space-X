@@ -46,6 +46,15 @@ const TEXT_PAIRS: [string, string][] = [
   ['success', 'surface'],
   ['success', 'success-soft'],
   ['warn', 'surface'],
+  // Khối thương hiệu nền navy (đầu trang, banner, chân trang) và nút nổi bật màu cam.
+  ['on-brand', 'brand'],
+  ['on-brand', 'brand-bright'],
+  ['on-brand-muted', 'brand'],
+  ['on-brand-muted', 'brand-bright'],
+  ['on-highlight', 'highlight'],
+  ['on-highlight', 'highlight-strong'],
+  // Học phí trên thẻ khóa.
+  ['highlight', 'surface'],
 ]
 
 function worst(palette: Record<string, string>, pairs: [string, string][]) {

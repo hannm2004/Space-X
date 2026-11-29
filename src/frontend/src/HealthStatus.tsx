@@ -34,7 +34,7 @@ export default function HealthStatus() {
 
   return (
     <div role="status" className="text-sm">
-      {state.kind === 'loading' && <p className="text-muted">Đang kiểm tra hệ thống...</p>}
+      {state.kind === 'loading' && <p>Đang kiểm tra hệ thống...</p>}
       {state.kind === 'ok' && state.status === 'UP' && (
         <p className="flex items-center gap-2">
           <Dot tone="success" />

@@ -158,38 +158,29 @@ describe('App — định tuyến', () => {
     expect(brand.textContent).not.toContain('Space-X')
   })
 
-  it('logo có hai bản, bản nền sáng ẩn khi chế độ tối và ngược lại; cả hai là hình trang trí', () => {
+  it('đầu trang nền navy ở cả hai chế độ nên dùng bản logo cho nền tối, là hình trang trí', () => {
     renderAt('/khong-co-trang-nay')
 
-    const brand = within(screen.getByRole('banner')).getByRole('link', { name: /SPACE-X/ })
-    expect(brand.querySelectorAll('img')).toHaveLength(2)
-    const light = brand.querySelector('img[src="/logo-mark.svg"]')!
-    const dark = brand.querySelector('img[src="/logo-mark-on-dark.svg"]')!
-    expect(light).not.toBeNull()
-    expect(dark).not.toBeNull()
+    const header = screen.getByRole('banner')
+    expect(header.classList.contains('site-header')).toBe(true)
+    const logos = within(header).getByRole('link', { name: /SPACE-X/ }).querySelectorAll('img')
+    expect(logos).toHaveLength(1)
+    expect(logos[0].getAttribute('src')).toBe('/logo-mark-on-dark.svg')
     // Tên đã có bằng chữ ngay bên cạnh nên ảnh để alt rỗng, trình đọc màn hình không đọc hai lần.
-    expect(light.getAttribute('alt')).toBe('')
-    expect(dark.getAttribute('alt')).toBe('')
-    // Đổi sáng/tối bằng class `dark` trên <html> (ThemeToggle), không cần JavaScript thêm.
-    expect(light.classList.contains('dark:hidden')).toBe(true)
-    expect(dark.classList.contains('hidden')).toBe(true)
-    expect(dark.classList.contains('dark:block')).toBe(true)
+    expect(logos[0].getAttribute('alt')).toBe('')
     // Có sẵn width/height để trình duyệt giữ chỗ, trang không nhảy khi ảnh tải xong.
-    for (const img of [light, dark]) {
-      expect(img.getAttribute('width')).toBeTruthy()
-      expect(img.getAttribute('height')).toBeTruthy()
-    }
+    expect(logos[0].getAttribute('width')).toBeTruthy()
+    expect(logos[0].getAttribute('height')).toBeTruthy()
   })
 
-  it('chân trang cũng dùng logo mới và tên SPACE-X, không còn biểu tượng ngoặc nhọn cũ', async () => {
+  it('chân trang nền navy cũng dùng logo nền tối và tên SPACE-X', async () => {
     renderAt('/khong-co-trang-nay')
 
     const footer = await screen.findByRole('contentinfo')
-    expect(footer.querySelector('img[src="/logo-mark.svg"]')).not.toBeNull()
+    expect(footer.classList.contains('site-footer')).toBe(true)
     expect(footer.querySelector('img[src="/logo-mark-on-dark.svg"]')).not.toBeNull()
+    expect(footer.querySelector('img[src="/logo-mark.svg"]')).toBeNull()
     expect(within(footer).getByText('SPACE-X')).not.toBeNull()
-    // Biểu tượng cũ là một <svg> nằm trong khối thương hiệu; logo mới là <img>.
-    expect(footer.querySelector('svg path[d="M9 7l-5 5 5 5M15 7l5 5-5 5"]')).toBeNull()
   })
 
   it('có liên kết "Bỏ qua tới nội dung" là mục đầu tiên để người dùng bàn phím khỏi Tab qua cả thanh đầu trang', () => {

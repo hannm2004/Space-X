@@ -6,7 +6,7 @@ Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền t�
 
 **Bản chạy thật:** https://space-x-47f1.onrender.com — gói Free tự ngủ, lần mở đầu có thể chậm 30–60 giây.
 
-**Hiện tại (2026-11-29):** bản đã deploy có danh mục khóa theo nhóm chương trình (7 khóa, 31 bài). Mua khóa và trợ lý AI đã chạy và kiểm ở máy, **chưa deploy**. Mã nguồn có 859 test backend và 690 test frontend.
+**Hiện tại (2026-11-29):** bản đã deploy có danh mục khóa theo nhóm chương trình (7 khóa, 31 bài). Mua khóa và trợ lý AI đã chạy và kiểm ở máy, **chưa deploy**. Mã nguồn có 859 test backend và 693 test frontend.
 
 ## Tính năng
 

@@ -16,6 +16,15 @@ Mẫu một mục:
 
 ---
 
+## 2026-11-29 — Giao diện kiểu trung tâm đào tạo
+- **Nhánh:** `feat/ui-training-center` (tạo từ `feat/orders` ở `44993c6`).
+- **Lý do:** giao diện cũ còn đơn điệu; tham khảo cách bố cục của trang một trung tâm đào tạo, không lấy nội dung hay ảnh.
+- **Đã làm:** đầu trang và chân trang nền navy (chỉ dùng logo nền tối); banner trang chủ tràn viền với hình minh họa SVG tự vẽ, hai nút, ô tìm và số liệu thật; nút chọn nhóm dạng viên thuốc; thẻ khóa 4 cột, học phí màu nổi bật; hình bìa mặc định nhiều màu có biểu tượng theo chủ đề đoán từ slug; đầu trang khóa có thông tin khóa; trang danh sách có banner và khung bộ lọc. Thêm bảng màu `brand`, `highlight` cho cả chế độ sáng và tối, có test tương phản. Đầu trang chỉ dính từ màn hình rộng 768 px.
+- **Kiểm tra:** test viết trước, chạy đỏ 7 chỗ rồi viết giao diện; `npx vitest run` 49 file, 693 test qua; lint và build sạch. Xem bằng Chrome ở máy: trang chủ, danh sách khóa, trang khóa, đăng nhập (1366 px, sáng) và trang chủ ở 375 px chế độ tối, không tràn ngang.
+- **Lỗi gặp và cách sửa:** tiêu đề banner ngắt giữa "Tin học" và số liệu xuống dòng (chỉnh bố cục); đầu trang cao 167 px trên điện thoại mà dính (bỏ dính ở màn hẹp).
+- **Học được:** (điền theo ý bạn)
+- **Chưa kiểm:** chưa chạy lại test backend (không đổi mã Java); chưa xem lại các trang quản trị, trang bài, đơn hàng sau khi đổi giao diện; chưa deploy.
+
 ## 2026-11-29 — B2, B3, B4: đơn hàng, giao diện mua khóa, trợ lý AI
 - **Nhánh:** `feat/orders` (tạo từ `main` ở `5f0f3be`, sau khi PR #61 gộp).
 - **Đã làm:**

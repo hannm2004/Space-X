@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../client'
@@ -118,6 +118,20 @@ describe('CoursePage', () => {
     const second = screen.getByRole('link', { name: /Mạng máy tính/ })
     expect(second.getAttribute('href')).toBe('/bai/mang-may-tinh')
     expect(fetchLessonsMock).toHaveBeenCalledWith('tin-hoc-10')
+  })
+
+  it('đầu trang khóa ghi nhóm, trình độ và số bài', async () => {
+    fetchLessonsMock.mockResolvedValue([])
+
+    renderCourse()
+
+    await screen.findByRole('heading', { level: 1, name: 'Tin học 10' })
+    const thongTin = within(screen.getByRole('list', { name: 'Thông tin khóa học' }))
+    expect(thongTin.getByText('Khóa cho thiếu niên')).not.toBeNull()
+    expect(thongTin.getByText('Cơ bản')).not.toBeNull()
+    expect(thongTin.getByText('2 bài')).not.toBeNull()
+    // Chưa nhập số giờ thì không ghi "0 giờ".
+    expect(thongTin.queryByText('0 giờ')).toBeNull()
   })
 
   it('có liên kết quay về danh sách khóa', async () => {

@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
-import { PRIMARY, SECONDARY } from '../buttons'
 import { fetchCatalog, type CatalogCourse, type Category } from '../catalogApi'
 import CourseCard from '../CourseCard'
+import HeroArt from '../HeroArt'
 import LoadError from '../LoadError'
 import SearchForm from '../SearchForm'
 import { useAuth } from '../useAuth'
@@ -16,52 +16,67 @@ function categoriesOf(courses: CatalogCourse[]): Category[] {
   return [...new Map(courses.map((course) => [course.category.id, course.category])).values()]
 }
 
-// Tiêu đề một mục lớn của trang chủ: tiêu đề và một dòng mô tả ngắn bên dưới.
+// Tiêu đề một mục lớn của trang chủ: tiêu đề căn giữa, vạch màu ngắn và một dòng mô tả.
 function SectionHeading({ id, title, subtitle }: { id: string; title: string; subtitle?: string }) {
   return (
-    <div>
-      <h2 id={id} className="text-2xl font-bold tracking-tight sm:text-3xl">
+    <div className="text-center">
+      <h2 id={id} className="text-2xl font-extrabold tracking-tight sm:text-3xl">
         {title}
       </h2>
-      {subtitle && <p className="mt-2 max-w-2xl text-muted">{subtitle}</p>}
+      <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-highlight" />
+      {subtitle && <p className="mx-auto mt-3 max-w-2xl text-muted">{subtitle}</p>}
     </div>
   )
 }
 
+// Banner đầu trang, tràn hết chiều ngang: lời giới thiệu, hai nút, ô tìm bài, số liệu thật và hình minh họa.
 function Hero({ courses }: { courses: CatalogCourse[] | null }) {
   return (
-    <section className="max-w-3xl">
-      <p className="inline-flex rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent">
-        Trung tâm Tin học SPACE-X
-      </p>
-      <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-        Khóa học Tin học tại SPACE-X
-      </h1>
-      <p className="mt-4 max-w-xl text-lg text-muted">
-        Xem chương trình, học phí và thời lượng từng khóa. Học viên đọc học liệu trực tuyến và theo dõi tiến độ của
-        mình.
-      </p>
-      <section aria-labelledby="search-title" className="mt-7 max-w-xl">
-        <h2 id="search-title" className="sr-only">
-          Tìm bài học
-        </h2>
-        <SearchForm />
-      </section>
-      {courses && (
-        <dl className="mt-8 grid max-w-xl grid-cols-3 gap-x-6 gap-y-4">
-          {[
-            [`${courses.length} khóa học`, 'đang mở'],
-            [`${categoriesOf(courses).length} nhóm chương trình`, 'chọn theo nhu cầu'],
-            [`${courses.reduce((sum, course) => sum + course.lessonCount, 0)} bài học`, 'học liệu đã đăng'],
-          ].map(([value, label]) => (
-            // Đọc theo thứ tự thuật ngữ rồi định nghĩa (dt trước dd); flex-col-reverse đảo lại để số nổi bật ở trên.
-            <div key={label} className="flex flex-col-reverse border-l-2 border-accent pl-3">
-              <dt className="text-xs text-muted">{label}</dt>
-              <dd className="font-bold">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+    <section className="full-bleed brand-surface -mt-8 py-8 sm:-mt-10 sm:py-10">
+      <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
+        <div>
+          <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
+            Trung tâm Tin học SPACE-X
+          </p>
+          <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            Khóa học Tin học <span className="block text-[#ffb27a]">tại SPACE-X</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-lg text-on-brand-muted">
+            Xem chương trình, học phí và thời lượng từng khóa. Học viên đọc học liệu trực tuyến và theo dõi tiến độ của
+            mình.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link to="/#khoa-hoc" className="btn btn-highlight">
+              Xem khóa học
+            </Link>
+            <Link to="/danh-sach-khoa-hoc" className="btn btn-on-brand">
+              Lọc theo nhu cầu
+            </Link>
+          </div>
+          <section aria-labelledby="search-title" className="mt-5 max-w-xl">
+            <h2 id="search-title" className="sr-only">
+              Tìm bài học
+            </h2>
+            <SearchForm onBrand />
+          </section>
+          {courses && (
+            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
+              {[
+                [`${courses.length} khóa học`, 'đang mở'],
+                [`${categoriesOf(courses).length} nhóm chương trình`, 'chọn theo nhu cầu'],
+                [`${courses.reduce((sum, course) => sum + course.lessonCount, 0)} bài học`, 'học liệu đã đăng'],
+              ].map(([value, label]) => (
+                // Đọc theo thứ tự thuật ngữ rồi định nghĩa (dt trước dd); flex-col-reverse đảo lại để số nổi bật ở trên.
+                <div key={label} className="flex flex-col-reverse border-l-4 border-highlight pl-3">
+                  <dt className="text-xs text-on-brand-muted">{label}</dt>
+                  <dd className="whitespace-nowrap text-lg font-bold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        <HeroArt className="mx-auto hidden w-full max-w-lg lg:block" />
+      </div>
     </section>
   )
 }
@@ -76,31 +91,31 @@ function Courses({ courses, status, onReload }: { courses: CatalogCourse[] | nul
   const listPath = selected ? `/danh-sach-khoa-hoc?nhom=${encodeURIComponent(selected.slug)}` : '/danh-sach-khoa-hoc'
 
   return (
-    <section id="khoa-hoc" aria-labelledby="courses-title" className="mt-16 scroll-mt-20 sm:mt-20">
+    <section id="khoa-hoc" aria-labelledby="courses-title" className="mt-12 scroll-mt-24 sm:mt-16">
       <SectionHeading id="courses-title" title="Khóa học" subtitle="Chọn nhóm chương trình để xem các khóa đang mở." />
       {status === 'loading' && <p className="mt-4 text-muted">Đang tải danh sách khóa học...</p>}
       {status === 'error' && <LoadError message="Không tải được danh sách khóa học." onRetry={onReload} />}
       {status === 'ok' && courses?.length === 0 && <p className="mt-4 text-muted">Chưa có khóa học nào.</p>}
       {status === 'ok' && courses !== null && courses.length > 0 && (
         <>
-          <div role="group" aria-label="Chọn nhóm chương trình" className="mt-6 flex flex-wrap gap-2">
+          <div role="group" aria-label="Chọn nhóm chương trình" className="mt-7 flex flex-wrap justify-center gap-2.5">
             {[null, ...categoriesOf(courses)].map((category) => {
               const pressed = (selected?.id ?? null) === (category?.id ?? null)
               return (
-                // Nút đang chọn dùng kiểu nút chính, còn lại kiểu nút phụ; aria-pressed báo cho trình đọc màn hình.
+                // Nút đang chọn được tô theo aria-pressed (index.css), đồng thời trình đọc màn hình biết nút nào đang bật.
                 <button
                   key={category?.id ?? 0}
                   type="button"
                   aria-pressed={pressed}
                   onClick={() => setSelected(category)}
-                  className={pressed ? `${PRIMARY} btn-sm` : SECONDARY}
+                  className="btn btn-pill"
                 >
                   {category?.name ?? 'Tất cả'}
                 </button>
               )
             })}
           </div>
-          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {shown.map((course) => (
               <CourseCard
                 key={course.id}
@@ -110,8 +125,8 @@ function Courses({ courses, status, onReload }: { courses: CatalogCourse[] | nul
               />
             ))}
           </ul>
-          <p className="mt-6">
-            <Link to={listPath} className="link font-semibold">
+          <p className="mt-8 text-center">
+            <Link to={listPath} className="btn btn-primary">
               Lọc và so sánh khóa học
             </Link>
           </p>
@@ -144,10 +159,10 @@ function Features() {
   return (
     <section aria-labelledby="features-title" className="mt-16 sm:mt-20">
       <SectionHeading id="features-title" title="Học liệu trực tuyến" subtitle="Ôn lại bài bất cứ lúc nào." />
-      <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+      <ul className="mt-8 grid gap-5 sm:grid-cols-3">
         {FEATURES.map(({ title, text, icon }) => (
-          <li key={title} className="rounded-xl border border-line bg-surface p-5 shadow-card">
-            <span aria-hidden="true" className="grid size-11 place-items-center rounded-lg bg-accent-soft text-accent">
+          <li key={title} className="rounded-xl border border-line bg-surface p-6 text-center shadow-card">
+            <span aria-hidden="true" className="brand-surface mx-auto grid size-14 place-items-center rounded-2xl">
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 {icon}
               </svg>
@@ -194,7 +209,7 @@ function Faq() {
   return (
     <section id="hoi-dap" aria-labelledby="faq-title" className="mt-16 scroll-mt-20 sm:mt-20">
       <SectionHeading id="faq-title" title="Câu hỏi thường gặp" />
-      <div className="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+      <div className="mx-auto mt-8 max-w-3xl divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-card">
         {items.map(([question, answer]) => (
           <details key={question} className="group px-5 py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
@@ -226,7 +241,7 @@ function SignUpBand() {
   return (
     <section
       aria-labelledby="cta-title"
-      className="mt-16 rounded-2xl bg-accent px-6 py-10 text-on-accent sm:mt-20 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10"
+      className="brand-surface mt-16 rounded-2xl px-6 py-10 shadow-lift sm:mt-20 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10"
     >
       <div>
         <h2 id="cta-title" className="text-2xl font-bold tracking-tight">
@@ -235,7 +250,7 @@ function SignUpBand() {
         <p className="mt-1">Một phút là xong, dùng để đọc bài và lưu tiến độ.</p>
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-4 sm:mt-0">
-        <Link to="/dang-ky" className="btn btn-light">
+        <Link to="/dang-ky" className="btn btn-highlight">
           Tạo tài khoản
         </Link>
         <Link to="/dang-nhap" className="text-sm font-semibold underline underline-offset-4">

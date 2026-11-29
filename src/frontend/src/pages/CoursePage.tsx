@@ -3,6 +3,7 @@ import { SECONDARY } from '../buttons'
 import { fetchCatalog } from '../catalogApi'
 import { ApiError } from '../client'
 import CourseCover from '../CourseCover'
+import { LEVEL_LABELS } from '../courseLabels'
 import CoursePurchasePanel from '../CoursePurchasePanel'
 import CourseProgressPanel from '../CourseProgressPanel'
 import LessonThumb from '../LessonThumb'
@@ -56,22 +57,39 @@ export default function CoursePage() {
 
   return (
     <>
-      <Link to="/" className={SECONDARY}>
-        <span aria-hidden="true">← </span>Tất cả khóa học
-      </Link>
-      {/* Đầu trang: tên và mô tả bên trái, ảnh bìa bên phải (xếp dọc ở màn hẹp). Ảnh bìa khóa công khai, khách cũng thấy. */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-center">
-        <div>
-          <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{title}</h1>
-          {course?.description && <p className="mt-4 max-w-2xl text-lg text-muted">{course.description}</p>}
+      {/* Đầu trang tràn viền: tên, mô tả và thông tin khóa bên trái, ảnh bìa bên phải (xếp dọc ở màn hẹp). Ảnh bìa khóa
+          công khai, khách cũng thấy. */}
+      <div className="full-bleed brand-surface -mt-8 py-8 sm:-mt-10 sm:py-10">
+        <Link to="/" className={SECONDARY}>
+          <span aria-hidden="true">← </span>Tất cả khóa học
+        </Link>
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-center">
+          <div>
+            <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{title}</h1>
+            {course?.description && <p className="mt-4 max-w-2xl text-lg text-on-brand-muted">{course.description}</p>}
+            {course && (
+              <ul aria-label="Thông tin khóa học" className="mt-5 flex flex-wrap gap-2.5 text-sm font-semibold">
+                {[
+                  course.category.name,
+                  LEVEL_LABELS[course.level],
+                  course.lessonCount > 0 ? `${course.lessonCount} bài` : 'Sắp có bài',
+                  ...(course.totalHours > 0 ? [`${course.totalHours} giờ`] : []),
+                ].map((fact) => (
+                  <li key={fact} className="rounded-full bg-white/15 px-3 py-1">
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <CourseCover slug={courseSlug} coverImageUrl={course?.coverImageUrl} className="rounded-xl shadow-lift" priority />
         </div>
-        <CourseCover slug={courseSlug} coverImageUrl={course?.coverImageUrl} className="rounded-xl border border-line" priority />
       </div>
 
       {/* Hai cột ở màn rộng: mục lục bài bên trái, tiến độ bên phải. Ở màn hẹp tiến độ lên trước danh sách. */}
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_19rem]">
         <div className="lg:col-start-2 lg:row-start-1">
-          <div className="space-y-4 lg:sticky lg:top-6">
+          <div className="space-y-4 lg:sticky lg:top-24">
             {course && (
               <CoursePurchasePanel
                 course={course}
