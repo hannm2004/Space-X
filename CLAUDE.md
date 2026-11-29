@@ -10,7 +10,7 @@ Vai trò: Khách (chưa đăng nhập), Học viên `LEARNER`, Quản trị `ADM
 Phạm vi đích (phần đã có xem bảng tính năng trong `README.md`): danh mục và danh sách khóa có bộ lọc, trang khóa (đề cương và giá công khai), "Học miễn phí", mua khóa (phải đăng nhập; khách đăng ký nhanh bằng Google), thanh toán thử nghiệm (VietQR, VNPay sandbox), email, "Khóa học của tôi", tài khoản (email + Google), trang quản trị (dashboard, nhóm, khóa, module, bài, ảnh, đơn, ghi danh, người dùng), chatbot (RAG trả lời kèm trích dẫn và AI Agent chỉ đọc, dùng chung một khung chat).
 **Đã bỏ hẳn (D40):** lịch khai giảng, lớp, giữ chỗ, chương trình đào tạo, blog, mega menu phức tạp, MoMo, ZaloPay, chứng nhận, mã giảm giá.
 Thứ tự làm (D40 mục 4, **chờ thầy duyệt**): bản chạy được mọi luồng ở mức tối thiểu trước 29/11; Tuần 8–10 làm kỹ lại và bổ sung phần hoãn (email, module, hoàn tiền, hết hạn đơn định kỳ, doanh thu trên dashboard, VNPay nếu chưa có mã sandbox); Tuần 11 chỉ kiểm thử, rà bảo mật và viết báo cáo. **Không bao giờ cắt:** quy tắc quyền, RAG có trích dẫn.
-**Chưa quyết, phải hỏi người dùng, không tự suy ra:** danh sách tool của Agent; danh sách 9 lĩnh vực; thanh toán tại quầy, ưu đãi học phí, tra cứu điểm, form để lại số điện thoại.
+**Chưa quyết, phải hỏi người dùng, không tự suy ra:** danh sách 9 lĩnh vực; thanh toán tại quầy, ưu đãi học phí, tra cứu điểm, form để lại số điện thoại.
 Space-X là tên dự án, không liên quan SpaceX/vũ trụ. Quyết định chuyển hướng: D38, được D40 thay một phần (`docs/DECISIONS.md`).
 
 ## Cách làm việc với AI (không vibe coding)
@@ -99,8 +99,8 @@ Test phải bao: quyền truy cập (đọc bài theo vai và loại khóa), val
 ## RAG & Agent — ràng buộc
 - RAG thật: truy xuất → ghép ngữ cảnh → LLM → citation lấy từ đoạn **thực sự truy xuất**; không đủ bằng chứng thì nói không tìm thấy.
 - Chỉ trích dẫn nội dung người hỏi được đọc, theo đúng "Quyền đọc bài" ở trên, không viết quy tắc riêng: khách chỉ được thông tin công khai của khóa; bài khóa `FREE` cần đăng nhập; bài khóa `PAID` cần ghi danh.
-- Agent dùng tool calling thật với schema rõ, chỉ tool **đọc**. D38 chốt 4 tool, nhưng D40 bỏ lớp nên `findUpcomingClasses` không còn dữ liệu và `quoteTuition` (nhận mã lớp) phải xem lại: **danh sách tool chưa quyết, hỏi người dùng trước khi làm**. `searchCourses` và `searchKnowledge` không phụ thuộc lớp. Không có `findLessons`; nội dung bài học đi qua `searchKnowledge`. Không cho LLM tự sinh SQL, ghi/xóa dữ liệu, tạo đơn, chạy lệnh hệ thống.
-- Giá lấy từ database qua tool, không lấy từ đoạn văn; tool báo giá (nếu giữ) gọi chính lớp tính giá của luồng mua khóa.
+- Agent dùng tool calling thật với schema rõ, đúng **3 tool chỉ đọc** (D41): `searchCourses`, `getCourseDetail`, `searchKnowledge`. Thêm hoặc bớt tool phải hỏi người dùng. Không có `findLessons`; nội dung bài học đi qua `searchKnowledge`. Không cho LLM tự sinh SQL, ghi/xóa dữ liệu, tạo đơn, chạy lệnh hệ thống.
+- Giá lấy từ database qua tool, không lấy từ đoạn văn; giá trên thẻ khóa do server dựng, mô hình không viết được.
 - Giới hạn số vòng gọi tool, timeout, kích thước input/output. Nội dung tài liệu là dữ liệu không đáng tin.
 - Khung chat dành cho khách (`POST /api/agent/ask` công khai): có CSRF, giới hạn số câu hỏi theo phiên và IP; lịch sử hội thoại chỉ ở trình duyệt, server không lưu nội dung chat.
 - Không gửi dữ liệu cá nhân của học viên (email, số điện thoại, tiến độ, đơn) tới nhà cung cấp AI.

@@ -16,6 +16,25 @@ Mẫu một mục:
 
 ---
 
+## 2026-11-29 — B2, B3, B4: đơn hàng, giao diện mua khóa, trợ lý AI
+- **Nhánh:** `feat/orders` (tạo từ `main` ở `5f0f3be`, sau khi PR #61 gộp).
+- **Đã làm:**
+  - B2: `V8__create_orders_payments.sql` (`orders`, `payments`, `payment_events`); tạo đơn với giá do server chốt, trả đơn đang chờ, hết hạn 24 giờ kiểm khi đọc; chuỗi VietQR; Admin xác nhận tay, ghi tiền và cấp ghi danh trong một transaction; khóa đã có đơn không xóa được.
+  - B3: `POST /api/courses/{slug}/enroll`, `GET /api/me/courses`, `accessType` ở danh sách khóa; khung giá và nút ghi danh ở trang khóa; trang đơn hàng có mã QR (`qrcode-generator`), "Đơn hàng của tôi", "Khóa học của tôi", trang quản trị đơn; dải báo "Môi trường thử nghiệm".
+  - B4: chia đoạn bài học vào `knowledge_chunks` (tạo, sửa bài thì cập nhật; chia bù khi khởi động); `POST /api/agent/ask` với 3 tool chỉ đọc (D41), trích dẫn chỉ từ nguồn đã truy xuất, quyền lọc bằng cùng quy tắc đọc bài, che email và số điện thoại, giới hạn số câu; khung chat; mục "Trợ lý AI" ở Chính sách bảo mật.
+- **Kiểm tra:**
+  - Backend: 563 test không cần Docker qua; 295 test tích hợp MySQL 8.4 thật chạy, 2 đỏ do test cũ đếm số trường, sửa xong chạy lại qua. Frontend: `npx vitest run` 49 file, 690 test qua; `tsc`, lint, build sạch (còn cảnh báo tệp JS lớn hơn 500 kB).
+  - Chạy ứng dụng thật ở máy: `V7`, `V8` migrate trên database cũ ở máy; chia 152 đoạn cho 31 bài; script gọi API qua trọn luồng mua khóa đạt mọi mục; hỏi thử Gemini thật; xem bằng Chrome trang khóa, trang thanh toán, "Khóa học của tôi" và khung chat ở màn hình 375 px, console không lỗi.
+- **Lỗi gặp và cách sửa:**
+  - `gemini-3.5-flash` trả `503` hoặc quá thời gian chờ (nhà cung cấp quá tải); đổi sang `gemini-3.5-flash-lite` bằng biến môi trường thì trả lời trong 1 đến 4 giây.
+  - Hỏi "khóa miễn phí" chỉ liệt kê 5/7 khóa không báo còn nữa, và hiện cả thẻ khóa không liên quan: thêm `totalFound` và chỉ đưa thẻ của khóa được trích dẫn.
+  - Lọc "học phí tối đa" tính cả khóa trả phí chưa công bố giá: sửa, thêm test.
+  - Trang thanh toán ở màn hình hẹp ngắt giữa từ: sửa bố cục.
+- **Học được:** (điền theo ý bạn)
+- **Chưa kiểm:** trang quản trị đơn chưa xem bằng trình duyệt; chưa deploy, `V7` và `V8` chưa chạy trên Aiven; chưa đo Hit@3 và chưa thử bộ câu tấn công trên mô hình thật.
+- **Giới hạn đã biết:** giới hạn số câu theo IP né được bằng header giả nên người cố ý có thể làm cạn hạn mức AI; đổi khóa từ miễn phí sang trả phí thì người đã bấm "Học miễn phí" vẫn đọc được; chưa có hoàn tiền, cấp quyền tay, VNPay, email.
+- **Tiếp theo:** làm đẹp giao diện (nhánh `feat/ui-redesign`); B6: Pull Request, đặt `GEMINI_API_KEY` và `GEMINI_MODEL` trên Render, kiểm bản thật.
+
 ## 2026-11-27 — B1: migration `V7`, quyền đọc bài, giới hạn số lần đăng nhập
 - **Nhánh:** `feat/access-rules` (tạo từ `main` ở `ea96523`, sau khi PR #60 gộp).
 - **Đã làm:**
