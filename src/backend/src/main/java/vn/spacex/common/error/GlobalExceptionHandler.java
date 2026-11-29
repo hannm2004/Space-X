@@ -20,6 +20,10 @@ import vn.spacex.common.security.SecurityConfig;
 import vn.spacex.course.CategoryNotFoundException;
 import vn.spacex.course.InvalidCourseFilterException;
 import vn.spacex.course.CourseHasEnrollmentsException;
+import vn.spacex.course.CourseHasOrdersException;
+import vn.spacex.enrollment.CourseRequiresPurchaseException;
+import vn.spacex.order.OrderConflictException;
+import vn.spacex.order.OrderNotFoundException;
 import vn.spacex.course.CourseHasLessonsException;
 import vn.spacex.course.CourseNotFoundException;
 import vn.spacex.course.CourseSlugAlreadyExistsException;
@@ -80,6 +84,28 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail xuLyKhoaHocConHocVien() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "Không xóa được khóa học đã có học viên ghi danh");
+    }
+
+    @ExceptionHandler(CourseHasOrdersException.class)
+    ProblemDetail xuLyKhoaHocDaCoDon() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Không xóa được khóa học đã có đơn hàng");
+    }
+
+    @ExceptionHandler(CourseRequiresPurchaseException.class)
+    ProblemDetail xuLyKhoaCanMua() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Khóa học này cần mua trước khi học");
+    }
+
+    // Đơn của người khác và mã không tồn tại cùng một câu.
+    @ExceptionHandler(OrderNotFoundException.class)
+    ProblemDetail xuLyKhongTimThayDon() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Không tìm thấy đơn hàng");
+    }
+
+    // Thông báo là câu cố định do OrderConflictException tạo.
+    @ExceptionHandler(OrderConflictException.class)
+    ProblemDetail xuLyDonKhongThucHienDuoc(OrderConflictException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     @ExceptionHandler(LessonSlugAlreadyExistsException.class)

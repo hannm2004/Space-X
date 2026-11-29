@@ -80,6 +80,9 @@ public class AdminCourseService {
         if (courseRepository.countEnrollments(id) > 0) {
             throw new CourseHasEnrollmentsException();
         }
+        if (courseRepository.countOrders(id) > 0) {
+            throw new CourseHasOrdersException();
+        }
         courseRepository.delete(course);
         try {
             // flush để khóa ngoại RESTRICT báo lỗi ngay tại đây (không đợi đến lúc commit).

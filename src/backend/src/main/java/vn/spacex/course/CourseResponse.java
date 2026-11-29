@@ -5,11 +5,11 @@ package vn.spacex.course;
 // tuitionVnd = 0 là chưa có học phí (khóa chưa mở đăng ký).
 public record CourseResponse(Long id, String slug, String title, String description, String coverImageUrl,
                              int lessonCount, CategoryResponse category, CourseLevel level, int totalHours,
-                             long tuitionVnd) {
+                             long tuitionVnd, CourseAccessType accessType) {
 
     static CourseResponse from(Course course, String coverImageUrl, int lessonCount, CategoryResponse category) {
         return new CourseResponse(course.getId(), course.getSlug(), course.getTitle(), course.getDescription(),
                 coverImageUrl, lessonCount, category, course.getLevel(), course.getTotalHours(),
-                course.getTuitionVnd());
+                course.getTuitionVnd(), course.getAccessType());
     }
 }

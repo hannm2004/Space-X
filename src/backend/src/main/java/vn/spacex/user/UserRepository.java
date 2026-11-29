@@ -2,7 +2,9 @@ package vn.spacex.user;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -25,7 +27,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     // Dashboard: số tài khoản tạo từ mốc thời gian trở đi (bao gồm đúng mốc).
     long countByCreatedAtGreaterThanEqual(LocalDateTime since);
 
-    // Tìm cho Admin: pattern null nghĩa là không lọc. Người gọi đã thoát \ % _ và bọc % hai đầu (AdminUserService).
+    // Khóa dòng đến hết transaction để các thao tác tiền của cùng một người xếp hàng (AdminOrderService).
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.id = :id")
+    Optional<User> findForUpdate(@Param("id") Long id);
+
+    // Tìm cho Admin: pattern null nghĩa là không lọc. Người gọi đã thoát \ % _ và bọc % hai đầu (LikePatterns).
     // Collation utf8mb4_0900_ai_ci của MySQL nên không phân biệt hoa thường và dấu.
     @Query("""
             select u from User u

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.spacex.common.api.LikePatterns;
 import vn.spacex.common.api.PageResponse;
 
 // actorId luôn do controller lấy từ session, không bao giờ từ dữ liệu trình duyệt gửi lên.
@@ -30,7 +31,7 @@ public class AdminUserService {
     @Transactional(readOnly = true)
     public PageResponse<AdminUserResponse> list(String q, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, LIST_ORDER);
-        return PageResponse.of(userRepository.search(toLikePattern(q), pageable), AdminUserResponse::from);
+        return PageResponse.of(userRepository.search(LikePatterns.contains(q), pageable), AdminUserResponse::from);
     }
 
     // Không gọi save: User đang được quản lý trong transaction nên thay đổi tự ghi xuống database khi commit.
@@ -65,15 +66,6 @@ public class AdminUserService {
         String temporaryPassword = temporaryPasswordGenerator.generate();
         user.changePasswordHash(passwordEncoder.encode(temporaryPassword));
         return new ResetPasswordResponse(user.getId(), user.getEmail(), temporaryPassword);
-    }
-
-    // null nghĩa là không lọc. Thoát \ % _ để từ khóa người gõ chỉ là chữ thường, không phải ký tự đại diện của LIKE.
-    private static String toLikePattern(String q) {
-        if (q == null || q.isBlank()) {
-            return null;
-        }
-        String escaped = q.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        return "%" + escaped + "%";
     }
 
     private User find(Long id) {

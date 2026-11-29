@@ -173,11 +173,13 @@ class CourseIntegrationTest {
     }
 
     @Test
-    void moiKhoaCoMuoiTruongVaMoTaVaAnhBiaDeTrongThiLaNull() throws Exception {
+    void moiKhoaCoMuoiMotTruongVaMoTaVaAnhBiaDeTrongThiLaNull() throws Exception {
         long id = themKhoa("tin-hoc-10", null, 1);
 
         mockMvc.perform(get("/api/courses"))
-                .andExpect(jsonPath("$[0].*", hasSize(10)))
+                .andExpect(jsonPath("$[0].*", hasSize(11)))
+                // CourseRows chèn khóa miễn phí.
+                .andExpect(jsonPath("$[0].accessType").value("FREE"))
                 .andExpect(jsonPath("$[0].coverImageUrl").value(nullValue()))
                 .andExpect(jsonPath("$[0].id").value(id))
                 .andExpect(jsonPath("$[0].slug").value("tin-hoc-10"))
