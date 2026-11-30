@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import AdminGate from '../AdminGate'
-import { PRIMARY, SECONDARY } from '../buttons'
+import { DANGER, PRIMARY, SECONDARY } from '../buttons'
 import { formatVnd } from '../courseLabels'
 import { errorMessages } from '../formErrors'
 import { ErrorAlert } from '../FormParts'
@@ -9,6 +9,7 @@ import LoadError from '../LoadError'
 import {
   confirmOrder,
   fetchAdminOrders,
+  refundOrder,
   type AdminOrder,
   type AdminOrderFilter,
   type OrderStatus,
@@ -92,6 +93,81 @@ function FilterForm({ initial }: { initial: AdminOrderFilter }) {
       <button type="submit" className={PRIMARY}>
         Lọc
       </button>
+    </form>
+  )
+}
+
+// Hoàn tiền: Admin tự chuyển trả rồi ghi lại ở đây, hệ thống không gọi ngân hàng.
+function Refund({ order, onRefunded }: { order: AdminOrder; onRefunded: (order: AdminOrder) => void }) {
+  const [open, setOpen] = useState(false)
+  const [reference, setReference] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [messages, setMessages] = useState<string[]>([])
+  const inputId = `refund-${order.id}`
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    const value = reference.trim()
+    if (busy || value === '') return
+    setBusy(true)
+    setMessages([])
+    try {
+      onRefunded(await refundOrder(order.id, value))
+    } catch (error) {
+      setMessages(errorMessages(error, 'Không hoàn tiền được đơn. Hãy thử lại.'))
+      setBusy(false)
+    }
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        aria-label={`Hoàn tiền đơn ${order.code}`}
+        onClick={() => setOpen(true)}
+        className={`${SECONDARY} mt-3`}
+      >
+        Hoàn tiền
+      </button>
+    )
+  }
+  return (
+    <form onSubmit={submit} className="mt-3 rounded-lg border border-line bg-paper p-3">
+      <p className="text-sm">
+        Chỉ bấm sau khi đã chuyển trả {formatVnd(order.amountVnd)} cho người mua. Quyền học khóa này sẽ bị thu hồi nếu
+        họ không còn đơn đã trả nào khác của khóa; tiến độ học được giữ lại.
+      </p>
+      <label htmlFor={inputId} className="mt-3 block text-sm font-semibold">
+        Mã giao dịch hoàn tiền
+      </label>
+      <input
+        id={inputId}
+        value={reference}
+        maxLength={100}
+        onChange={(event) => setReference(event.target.value)}
+        className="field mt-1"
+      />
+      <div className="mt-3 flex gap-3">
+        <button type="submit" disabled={busy || reference.trim() === ''} className={`${DANGER} btn-sm`}>
+          Đã trả lại tiền
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            setOpen(false)
+            setMessages([])
+          }}
+          className={SECONDARY}
+        >
+          Hủy
+        </button>
+      </div>
+      {messages.length > 0 && (
+        <div className="mt-3">
+          <ErrorAlert messages={messages} />
+        </div>
+      )}
     </form>
   )
 }
@@ -187,6 +263,7 @@ function OrderRow({ initial }: { initial: AdminOrder }) {
           </div>
         </form>
       )}
+      {order.status === 'PAID' && <Refund order={order} onRefunded={setOrder} />}
       {messages.length > 0 && (
         <div className="mt-3">
           <ErrorAlert messages={messages} />

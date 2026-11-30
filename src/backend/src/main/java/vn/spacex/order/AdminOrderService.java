@@ -84,4 +84,22 @@ public class AdminOrderService {
         AdminOrderRow row = orderRepository.findAdminRow(order.getId()).orElseThrow(OrderNotFoundException::new);
         return AdminOrderResponse.of(row, alreadyEnrolled);
     }
+
+    // Hoàn tiền do Admin chuyển tay, không gọi API của cổng. Quyền học mua bằng đơn chỉ bị thu hồi khi người mua
+    // không còn đơn đã trả nào khác của khóa đó; tiến độ học giữ nguyên.
+    @Transactional
+    public AdminOrderResponse refund(long adminId, long orderId, String reference) {
+        CourseOrder order = orderRepository.findForUpdate(orderId).orElseThrow(OrderNotFoundException::new);
+        userRepository.findForUpdate(order.getUserId());
+        order.markRefunded();
+        if (!orderRepository.existsByUserIdAndCourseIdAndStatus(
+                order.getUserId(), order.getCourseId(), OrderStatus.PAID)) {
+            enrollmentRepository.revokeOrderGrant(order.getUserId(), order.getCourseId());
+        }
+        paymentEventRepository.save(
+                PaymentEvent.adminRefunded(order.getId(), order.getAmountVnd(), reference.trim(), adminId));
+
+        AdminOrderRow row = orderRepository.findAdminRow(order.getId()).orElseThrow(OrderNotFoundException::new);
+        return AdminOrderResponse.of(row, false);
+    }
 }

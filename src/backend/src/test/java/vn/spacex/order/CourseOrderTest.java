@@ -54,4 +54,26 @@ class CourseOrderTest {
         assertThat(don.getStatus()).isEqualTo(truoc);
         assertThat(don.getPaidAt()).isNull();
     }
+
+    @Test
+    void donDaThanhToanChuyenSangDaHoanTienVaGiuThoiDiemThanhToan() {
+        CourseOrder don = donMoi();
+        don.markPaid(TAO.plusHours(1));
+
+        don.markRefunded();
+
+        assertThat(don.getStatus()).isEqualTo(OrderStatus.REFUNDED);
+        assertThat(don.getPaidAt()).isEqualTo(TAO.plusHours(1));
+    }
+
+    @ParameterizedTest
+    @EnumSource(names = {"PENDING_PAYMENT", "EXPIRED", "REFUNDED"})
+    void donChuaThanhToanHoacDaHoanThiKhongHoanDuoc(OrderStatus truoc) {
+        CourseOrder don = donMoi();
+        ReflectionTestUtils.setField(don, "status", truoc);
+
+        assertThatThrownBy(don::markRefunded).isInstanceOf(OrderConflictException.class);
+
+        assertThat(don.getStatus()).isEqualTo(truoc);
+    }
 }

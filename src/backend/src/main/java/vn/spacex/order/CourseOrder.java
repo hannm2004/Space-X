@@ -73,6 +73,14 @@ public class CourseOrder {
         paidAt = now;
     }
 
+    // Admin đã chuyển tiền trả lại. paidAt giữ nguyên vì là lịch sử.
+    void markRefunded() {
+        if (status != OrderStatus.PAID) {
+            throw OrderConflictException.notRefundable();
+        }
+        status = OrderStatus.REFUNDED;
+    }
+
     public Long getId() {
         return id;
     }

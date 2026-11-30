@@ -2,14 +2,15 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../client'
-import { confirmOrder, fetchAdminOrders, type AdminOrder } from '../orderApi'
+import { confirmOrder, fetchAdminOrders, refundOrder, type AdminOrder } from '../orderApi'
 import { AuthContext, type AuthState } from '../useAuth'
 import AdminOrdersPage from './AdminOrdersPage'
 
-vi.mock('../orderApi', () => ({ fetchAdminOrders: vi.fn(), confirmOrder: vi.fn() }))
+vi.mock('../orderApi', () => ({ fetchAdminOrders: vi.fn(), confirmOrder: vi.fn(), refundOrder: vi.fn() }))
 
 const fetchMock = vi.mocked(fetchAdminOrders)
 const confirmMock = vi.mocked(confirmOrder)
+const refundMock = vi.mocked(refundOrder)
 
 const QUAN_TRI: AuthState = {
   status: 'authenticated',
@@ -51,6 +52,7 @@ function renderPage(path = '/quan-tri/don-hang', auth: AuthState = QUAN_TRI) {
 beforeEach(() => {
   fetchMock.mockReset()
   confirmMock.mockReset()
+  refundMock.mockReset()
   fetchMock.mockResolvedValue(trang([DON]))
 })
 
@@ -183,5 +185,48 @@ describe('AdminOrdersPage — xác nhận tiền', () => {
 
     expect(screen.queryByLabelText('Mã giao dịch trên sao kê')).toBeNull()
     expect(confirmMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('AdminOrdersPage — hoàn tiền', () => {
+  const DA_TRA: AdminOrder = { ...DON, status: 'PAID', paidAt: '2026-11-29T02:00:00Z' }
+
+  it('chỉ đơn đã thanh toán có nút hoàn tiền', async () => {
+    renderPage()
+
+    const dong = within(await screen.findByRole('listitem'))
+    expect(dong.queryByRole('button', { name: /Hoàn tiền/ })).toBeNull()
+  })
+
+  it('phải nhập mã giao dịch hoàn tiền rồi mới gửi; xong thì đơn đổi trạng thái', async () => {
+    fetchMock.mockResolvedValue(trang([DA_TRA]))
+    refundMock.mockResolvedValue({ ...DA_TRA, status: 'REFUNDED' })
+    renderPage()
+    const dong = within(await screen.findByRole('listitem'))
+
+    fireEvent.click(dong.getByRole('button', { name: 'Hoàn tiền đơn SXABCDEFGH' }))
+    expect(dong.getByText(/Quyền học khóa này sẽ bị thu hồi/)).not.toBeNull()
+    const gui = dong.getByRole('button', { name: 'Đã trả lại tiền' })
+    expect((gui as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.change(dong.getByLabelText('Mã giao dịch hoàn tiền'), { target: { value: ' HT1 ' } })
+    fireEvent.click(gui)
+
+    expect(await dong.findByText('Đã hoàn tiền')).not.toBeNull()
+    expect(refundMock).toHaveBeenCalledWith(3, 'HT1')
+    expect(dong.queryByRole('button', { name: /Hoàn tiền đơn/ })).toBeNull()
+  })
+
+  it('lỗi hoàn tiền hiện lý do và đơn giữ nguyên', async () => {
+    fetchMock.mockResolvedValue(trang([DA_TRA]))
+    refundMock.mockRejectedValue(new ApiError(409, 'Chỉ hoàn tiền được đơn đã thanh toán', { detail: 'Chỉ hoàn tiền được đơn đã thanh toán' }))
+    renderPage()
+    const dong = within(await screen.findByRole('listitem'))
+
+    fireEvent.click(dong.getByRole('button', { name: 'Hoàn tiền đơn SXABCDEFGH' }))
+    fireEvent.change(dong.getByLabelText('Mã giao dịch hoàn tiền'), { target: { value: 'HT1' } })
+    fireEvent.click(dong.getByRole('button', { name: 'Đã trả lại tiền' }))
+
+    expect(await dong.findByText('Chỉ hoàn tiền được đơn đã thanh toán')).not.toBeNull()
+    expect(dong.getByText('Đã thanh toán')).not.toBeNull()
   })
 })

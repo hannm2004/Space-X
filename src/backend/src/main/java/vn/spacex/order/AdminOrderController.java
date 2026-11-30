@@ -41,4 +41,11 @@ public class AdminOrderController {
                                @Valid @RequestBody ConfirmPaymentRequest request) {
         return adminOrderService.confirm(me.id(), id, request.reference());
     }
+
+    // Admin đã chuyển tiền trả lại người mua.
+    @PostMapping("/{id}/refund")
+    AdminOrderResponse refund(@AuthenticationPrincipal AppUserDetails me, @PathVariable Long id,
+                              @Valid @RequestBody RefundRequest request) {
+        return adminOrderService.refund(me.id(), id, request.reference());
+    }
 }

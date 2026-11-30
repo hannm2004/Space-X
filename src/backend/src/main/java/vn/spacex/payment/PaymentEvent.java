@@ -49,4 +49,10 @@ public class PaymentEvent {
         event.actorId = adminId;
         return event;
     }
+
+    public static PaymentEvent adminRefunded(long orderId, long amountVnd, String reference, long adminId) {
+        PaymentEvent event = adminConfirmed(orderId, amountVnd, reference, adminId);
+        event.result = "REFUNDED";
+        return event;
+    }
 }

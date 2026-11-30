@@ -24,6 +24,10 @@ public class OrderConflictException extends RuntimeException {
         return new OrderConflictException("Đơn hàng không ở trạng thái xác nhận được");
     }
 
+    static OrderConflictException notRefundable() {
+        return new OrderConflictException("Chỉ hoàn tiền được đơn đã thanh toán");
+    }
+
     static OrderConflictException duplicateReference() {
         return new OrderConflictException("Mã giao dịch này đã được ghi nhận");
     }

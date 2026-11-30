@@ -8,6 +8,7 @@ import {
   fetchMyCourses,
   fetchMyOrders,
   fetchOrder,
+  refundOrder,
 } from './orderApi'
 
 vi.mock('./client', async (original) => ({ ...(await original<typeof import('./client')>()), apiRequest: vi.fn() }))
@@ -163,5 +164,28 @@ describe('đơn hàng phía quản trị', () => {
     await expect(confirmOrder(3, 'FT123')).resolves.toEqual(DON_QUAN_TRI)
 
     expect(apiRequestMock).toHaveBeenCalledWith('POST', '/api/admin/orders/3/confirm', { reference: 'FT123' })
+  })
+})
+
+describe('refundOrder', () => {
+  it('gửi mã giao dịch hoàn tiền, không gửi số tiền', async () => {
+    apiRequestMock.mockResolvedValue({
+      id: 3,
+      code: 'SXABCDEFGH',
+      status: 'REFUNDED',
+      amountVnd: 1500000,
+      courseId: 7,
+      courseTitle: 'Excel',
+      userEmail: 'an@example.com',
+      userDisplayName: 'An',
+      createdAt: '2026-11-29T01:00:00Z',
+      expiresAt: '2026-11-30T01:00:00Z',
+      paidAt: '2026-11-29T02:00:00Z',
+      needsRefund: false,
+    })
+
+    await expect(refundOrder(3, 'HT123')).resolves.toMatchObject({ status: 'REFUNDED' })
+
+    expect(apiRequestMock).toHaveBeenCalledWith('POST', '/api/admin/orders/3/refund', { reference: 'HT123' })
   })
 })

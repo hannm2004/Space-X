@@ -165,3 +165,8 @@ export async function fetchAdminOrders(filter: AdminOrderFilter, page: number): 
 export async function confirmOrder(id: number, reference: string): Promise<AdminOrder> {
   return parseAdminOrder(await apiRequest('POST', `/api/admin/orders/${id}/confirm`, { reference }))
 }
+
+// Admin đã chuyển tiền trả lại người mua; reference là mã giao dịch đó.
+export async function refundOrder(id: number, reference: string): Promise<AdminOrder> {
+  return parseAdminOrder(await apiRequest('POST', `/api/admin/orders/${id}/refund`, { reference }))
+}

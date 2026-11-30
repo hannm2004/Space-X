@@ -147,6 +147,15 @@ class OrderIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content("{\"reference\":\"" + maGiaoDich + "\"}"));
     }
 
+    private ResultActions hoanTien(long donId, String maGiaoDich) throws Exception {
+        return mockMvc.perform(post("/api/admin/orders/" + donId + "/refund").with(quanTri()).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reference\":\"" + maGiaoDich + "\"}"));
+    }
+
+    private String trangThaiGhiDanh() {
+        return jdbc.queryForObject("SELECT status FROM enrollments", String.class);
+    }
+
     private int ketQuaDocBai(long nguoiDung) throws Exception {
         return mockMvc.perform(get("/api/lessons/ham-vlookup").with(nguoiHoc(nguoiDung)))
                 .andReturn().getResponse().getStatus();
@@ -596,5 +605,96 @@ class OrderIntegrationTest {
         } finally {
             luong.shutdownNow();
         }
+    }
+
+    @Test
+    void hoanTienThuHoiQuyenNhungGiuTienDoVaChoMuaLai() throws Exception {
+        String ma = maDonMoi(hocSinh, khoaTraPhi);
+        xacNhan(idDon(ma), "FT1").andExpect(status().isOk());
+        jdbc.update("INSERT INTO lesson_progress (user_id, lesson_id, status) SELECT ?, id, 'COMPLETED' FROM lessons",
+                hocSinh);
+
+        hoanTien(idDon(ma), "HT1")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("REFUNDED"))
+                .andExpect(jsonPath("$.needsRefund").value(false));
+
+        assertThat(ketQuaDocBai(hocSinh)).isEqualTo(404);
+        assertThat(trangThaiGhiDanh()).isEqualTo("REVOKED");
+        assertThat(dem("lesson_progress")).isEqualTo(1);
+        assertThat(jdbc.queryForMap(
+                "SELECT order_id, source, reference, amount_vnd, actor_id FROM payment_events WHERE result = 'REFUNDED'"))
+                .containsEntry("order_id", idDon(ma)).containsEntry("source", "ADMIN")
+                .containsEntry("reference", "HT1").containsEntry("amount_vnd", HOC_PHI)
+                .containsEntry("actor_id", admin);
+        mockMvc.perform(get("/api/orders/" + ma).with(nguoiHoc(hocSinh)))
+                .andExpect(jsonPath("$.status").value("REFUNDED"));
+        taoDon(hocSinh, khoaTraPhi).andExpect(status().isCreated());
+    }
+
+    @Test
+    void chiHoanDuocDonDaThanhToanVaChiMotLan() throws Exception {
+        String ma = maDonMoi(hocSinh, khoaTraPhi);
+        hoanTien(idDon(ma), "HT0").andExpect(status().isConflict());
+        xacNhan(idDon(ma), "FT1").andExpect(status().isOk());
+        hoanTien(idDon(ma), "HT1").andExpect(status().isOk());
+
+        hoanTien(idDon(ma), "HT2").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Chỉ hoàn tiền được đơn đã thanh toán"));
+
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM payment_events WHERE result = 'REFUNDED'", Integer.class))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void conDonKhacDaTraThiHoanMotDonKhongMatQuyen() throws Exception {
+        String cu = maDonMoi(hocSinh, khoaTraPhi);
+        choQuaHan(cu);
+        String moi = maDonMoi(hocSinh, khoaTraPhi);
+        xacNhan(idDon(moi), "FT-MOI");
+        xacNhan(idDon(cu), "FT-CU").andExpect(jsonPath("$.needsRefund").value(true));
+
+        hoanTien(idDon(cu), "HT1").andExpect(status().isOk()).andExpect(jsonPath("$.needsRefund").value(false));
+
+        assertThat(ketQuaDocBai(hocSinh)).isEqualTo(200);
+        mockMvc.perform(get("/api/admin/orders?needsRefund=true").with(quanTri()))
+                .andExpect(jsonPath("$.totalItems").value(0));
+
+        hoanTien(idDon(moi), "HT2").andExpect(status().isOk());
+
+        assertThat(ketQuaDocBai(hocSinh)).isEqualTo(404);
+    }
+
+    @Test
+    void hoanDonTraThuaKhongThuHoiQuyenDoAdminCap() throws Exception {
+        String ma = maDonMoi(hocSinh, khoaTraPhi);
+        jdbc.update("""
+                INSERT INTO enrollments (user_id, course_id, status, source, granted_by)
+                VALUES (?, ?, 'ACTIVE', 'ADMIN', ?)""", hocSinh, khoaTraPhi, admin);
+        xacNhan(idDon(ma), "FT1").andExpect(jsonPath("$.needsRefund").value(true));
+
+        hoanTien(idDon(ma), "HT1").andExpect(status().isOk());
+
+        assertThat(trangThaiGhiDanh()).isEqualTo("ACTIVE");
+        assertThat(ketQuaDocBai(hocSinh)).isEqualTo(200);
+    }
+
+    @Test
+    void hoanTienChiAdminCanCsrfVaMaGiaoDich() throws Exception {
+        String ma = maDonMoi(hocSinh, khoaTraPhi);
+        xacNhan(idDon(ma), "FT1");
+        String duongDan = "/api/admin/orders/" + idDon(ma) + "/refund";
+        String than = "{\"reference\":\"HT1\"}";
+
+        mockMvc.perform(post(duongDan).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(than))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post(duongDan).with(nguoiHoc(hocSinh)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(than)).andExpect(status().isForbidden());
+        mockMvc.perform(post(duongDan).with(quanTri()).contentType(MediaType.APPLICATION_JSON).content(than))
+                .andExpect(status().isForbidden());
+        hoanTien(idDon(ma), "  ").andExpect(status().isBadRequest());
+        hoanTien(999_999, "HT1").andExpect(status().isNotFound());
+
+        assertThat(trangThaiDon(ma)).isEqualTo("PAID");
     }
 }

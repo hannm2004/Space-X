@@ -27,6 +27,8 @@ public interface CourseOrderRepository extends JpaRepository<CourseOrder, Long> 
 
     Optional<CourseOrder> findByUserIdAndCourseIdAndStatus(Long userId, Long courseId, OrderStatus status);
 
+    boolean existsByUserIdAndCourseIdAndStatus(Long userId, Long courseId, OrderStatus status);
+
     // Khóa dòng đến hết transaction: hai lần xác nhận cùng lúc phải xếp hàng, lần sau thấy đơn đã PAID.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from CourseOrder o where o.id = :id")
@@ -58,7 +60,8 @@ public interface CourseOrderRepository extends JpaRepository<CourseOrder, Long> 
               and (:status is null or o.status = :status)
               and (:pattern is null or o.code like :pattern escape '\\' or u.email like :pattern escape '\\')
               and (:needsRefund = false
-                   or exists (select p.id from Payment p where p.orderId = o.id and p.needsRefund = true))
+                   or o.status <> vn.spacex.order.OrderStatus.REFUNDED
+                      and exists (select p.id from Payment p where p.orderId = o.id and p.needsRefund = true))
             order by o.id desc""",
             countQuery = """
             select count(o) from CourseOrder o, User u
@@ -66,7 +69,43 @@ public interface CourseOrderRepository extends JpaRepository<CourseOrder, Long> 
               and (:status is null or o.status = :status)
               and (:pattern is null or o.code like :pattern escape '\\' or u.email like :pattern escape '\\')
               and (:needsRefund = false
-                   or exists (select p.id from Payment p where p.orderId = o.id and p.needsRefund = true))""")
+                   or o.status <> vn.spacex.order.OrderStatus.REFUNDED
+                      and exists (select p.id from Payment p where p.orderId = o.id and p.needsRefund = true))""")
     Page<AdminOrderRow> search(@Param("status") OrderStatus status, @Param("pattern") String pattern,
                                @Param("needsRefund") boolean needsRefund, Pageable pageable);
+
+    // ---------- Số liệu cho trang tổng quan ----------
+
+    long countByStatus(OrderStatus status);
+
+    @Query("""
+            select coalesce(sum(o.amountVnd), 0) from CourseOrder o
+            where o.status = vn.spacex.order.OrderStatus.PAID""")
+    long totalRevenue();
+
+    @Query("""
+            select new vn.spacex.order.PaidOrderRow(o.paidAt, o.amountVnd) from CourseOrder o
+            where o.status = vn.spacex.order.OrderStatus.PAID and o.paidAt >= :since""")
+    List<PaidOrderRow> paidSince(@Param("since") LocalDateTime since);
+
+    @Query("""
+            select new vn.spacex.order.CourseSales(c.id, c.title, count(o), sum(o.amountVnd))
+            from CourseOrder o, Course c
+            where c.id = o.courseId and o.status = vn.spacex.order.OrderStatus.PAID
+            group by c.id, c.title
+            order by sum(o.amountVnd) desc, c.id""")
+    List<CourseSales> topCourses(Pageable pageable);
+
+    @Query("""
+            select new vn.spacex.order.RecentOrderRow(o.code, c.title, o.amountVnd, o.status, o.createdAt)
+            from CourseOrder o, Course c
+            where c.id = o.courseId
+            order by o.id desc""")
+    List<RecentOrderRow> recent(Pageable pageable);
+
+    @Query("""
+            select count(o) from CourseOrder o
+            where o.status <> vn.spacex.order.OrderStatus.REFUNDED
+              and exists (select p.id from Payment p where p.orderId = o.id and p.needsRefund = true)""")
+    long countNeedingRefund();
 }
