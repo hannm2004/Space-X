@@ -26,19 +26,22 @@ public class DashboardService {
     private final CourseRepository courseRepository;
     private final LessonRepository lessonRepository;
     private final LessonProgressRepository progressRepository;
+    private final SalesStatsService salesStats;
     private final Clock clock;
 
     public DashboardService(UserRepository userRepository, CourseRepository courseRepository,
                             LessonRepository lessonRepository, LessonProgressRepository progressRepository,
-                            Clock clock) {
+                            SalesStatsService salesStats, Clock clock) {
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
         this.lessonRepository = lessonRepository;
         this.progressRepository = progressRepository;
+        this.salesStats = salesStats;
         this.clock = clock;
     }
 
-    @Transactional(readOnly = true)
+    // Không chỉ đọc: phần bán hàng chuyển đơn quá hạn trước khi đếm.
+    @Transactional
     public DashboardResponse summary() {
         LocalDateTime since = LocalDateTime.now(clock).minusDays(NEW_USER_DAYS);
         DashboardResponse.UserStats users = new DashboardResponse.UserStats(
@@ -52,7 +55,8 @@ public class DashboardService {
                 progressRepository.countDistinctUsersByRole(Role.LEARNER),
                 progressRepository.countByStatusAndUserRole(ProgressStatus.COMPLETED, Role.LEARNER));
 
-        return new DashboardResponse(users, lessons, courseStats(), learning);
+        DashboardResponse.SalesStats sales = salesStats.stats();
+        return new DashboardResponse(users, lessons, courseStats(), learning, sales);
     }
 
     // Đi từ danh sách khóa (không phải từ kết quả nhóm) để khóa chưa có bài vẫn xuất hiện, đúng thứ tự hiển thị.

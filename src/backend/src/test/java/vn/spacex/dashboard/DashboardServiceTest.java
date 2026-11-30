@@ -43,13 +43,15 @@ class DashboardServiceTest {
     private LessonRepository lessonRepository;
     @Mock
     private LessonProgressRepository progressRepository;
+    @Mock
+    private SalesStatsService salesStatsService;
 
     private DashboardService service;
 
     @BeforeEach
     void setUp() {
         service = new DashboardService(userRepository, courseRepository, lessonRepository, progressRepository,
-                DONG_HO);
+                salesStatsService, DONG_HO);
     }
 
     private static Course khoa(long id, String slug, String title) {

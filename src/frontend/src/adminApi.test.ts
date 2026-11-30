@@ -184,6 +184,27 @@ const DASHBOARD_JSON = {
   lessons: { total: 7, draft: 2, published: 5 },
   courses: [{ courseId: 1, slug: 'tin-hoc-10', title: 'Tin học 10', draft: 1, published: 3 }],
   learning: { activeLearners: 4, completedLessons: 9 },
+  sales: {
+    revenueVnd: 1300000,
+    revenueLast30DaysVnd: 800000,
+    orders: { pending: 1, paid: 3, expired: 2, refunded: 4 },
+    needsRefund: 1,
+    activeEnrollments: 6,
+    daily: [
+      { date: '2026-11-28', revenueVnd: 0, orders: 0 },
+      { date: '2026-11-29', revenueVnd: 800000, orders: 2 },
+    ],
+    topCourses: [{ courseId: 1, title: 'Excel thực hành', orders: 2, revenueVnd: 1000000 }],
+    recentOrders: [
+      {
+        code: 'SXABCDEFGH',
+        courseTitle: 'Excel thực hành',
+        amountVnd: 500000,
+        status: 'PAID',
+        createdAt: '2026-11-29T01:00:00Z',
+      },
+    ],
+  },
 }
 
 describe('fetchAdminDashboard', () => {
@@ -210,6 +231,13 @@ describe('fetchAdminDashboard', () => {
 
   it('báo lỗi dạng khi một số là chuỗi', async () => {
     apiRequestMock.mockResolvedValue({ ...DASHBOARD_JSON, lessons: { total: '7', draft: 2, published: 5 } })
+
+    await expect(fetchAdminDashboard()).rejects.toThrow('không đúng dạng')
+  })
+
+  it('báo lỗi dạng khi đơn gần đây có trạng thái lạ', async () => {
+    const recentOrders = [{ ...DASHBOARD_JSON.sales.recentOrders[0], status: 'X' }]
+    apiRequestMock.mockResolvedValue({ ...DASHBOARD_JSON, sales: { ...DASHBOARD_JSON.sales, recentOrders } })
 
     await expect(fetchAdminDashboard()).rejects.toThrow('không đúng dạng')
   })
