@@ -152,7 +152,7 @@ class AdminCourseServiceTest {
         assertThat(response.categoryId()).isEqualTo(7L);
         assertThat(response.level()).isEqualTo(CourseLevel.EXPERT);
         assertThat(response.totalHours()).isEqualTo(60);
-        verify(categoryRepository, never()).findBySlug(any());
+        verify(categoryRepository, never()).findAllByOrderBySortOrderAscIdAsc();
     }
 
     @Test
@@ -261,7 +261,7 @@ class AdminCourseServiceTest {
     private void coNhomMacDinh() {
         Category nhom = mock(Category.class);
         when(nhom.getId()).thenReturn(3L);
-        when(categoryRepository.findBySlug("khoa-cho-thieu-nien")).thenReturn(Optional.of(nhom));
+        when(categoryRepository.findAllByOrderBySortOrderAscIdAsc()).thenReturn(List.of(nhom, mock(Category.class)));
     }
 
     @Test
@@ -449,5 +449,15 @@ class AdminCourseServiceTest {
         when(courseRepository.findAllByOrderBySortOrderAscIdAsc()).thenReturn(List.of());
 
         assertThat(service.findAll()).isEmpty();
+    }
+
+    @Test
+    void chuaCoNhomNaoThiKhongTaoDuocKhoa() {
+        when(categoryRepository.findAllByOrderBySortOrderAscIdAsc()).thenReturn(List.of());
+
+        assertThatThrownBy(() -> service.create(request("khoa-moi")))
+                .isInstanceOf(CategoryActionNotAllowedException.class);
+
+        verify(courseRepository, never()).saveAndFlush(any(Course.class));
     }
 }

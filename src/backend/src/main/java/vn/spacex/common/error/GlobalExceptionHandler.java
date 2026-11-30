@@ -14,26 +14,29 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import vn.spacex.auth.EmailAlreadyExistsException;
 import vn.spacex.common.security.SecurityConfig;
+import vn.spacex.course.CategoryActionNotAllowedException;
 import vn.spacex.course.CategoryNotFoundException;
-import vn.spacex.course.InvalidCourseFilterException;
 import vn.spacex.course.CourseHasEnrollmentsException;
-import vn.spacex.course.CourseHasOrdersException;
-import vn.spacex.enrollment.CourseRequiresPurchaseException;
-import vn.spacex.order.OrderConflictException;
-import vn.spacex.order.OrderNotFoundException;
 import vn.spacex.course.CourseHasLessonsException;
+import vn.spacex.course.CourseHasOrdersException;
 import vn.spacex.course.CourseNotFoundException;
 import vn.spacex.course.CourseSlugAlreadyExistsException;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import vn.spacex.course.InvalidCourseFilterException;
+import vn.spacex.enrollment.CourseRequiresPurchaseException;
+import vn.spacex.enrollment.EnrollmentConflictException;
+import vn.spacex.enrollment.EnrollmentNotFoundException;
 import vn.spacex.image.ImageNotFoundException;
 import vn.spacex.image.ImageService;
 import vn.spacex.image.ImageTooLargeException;
 import vn.spacex.image.UnsupportedImageTypeException;
 import vn.spacex.lesson.LessonNotFoundException;
 import vn.spacex.lesson.LessonSlugAlreadyExistsException;
+import vn.spacex.order.OrderConflictException;
+import vn.spacex.order.OrderNotFoundException;
 import vn.spacex.user.NoPasswordAccountException;
 import vn.spacex.user.UserActionNotAllowedException;
 import vn.spacex.user.UserNotFoundException;
@@ -137,6 +140,23 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     // Thông báo là câu cố định do UserActionNotAllowedException tạo, không chứa dữ liệu người gửi nên trả thẳng cho Admin.
+    @ExceptionHandler(EnrollmentNotFoundException.class)
+    ProblemDetail xuLyKhongTimThayGhiDanh() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Không tìm thấy ghi danh");
+    }
+
+    // Thông báo là câu cố định do EnrollmentConflictException tạo.
+    @ExceptionHandler(EnrollmentConflictException.class)
+    ProblemDetail xuLyGhiDanhKhongThucHienDuoc(EnrollmentConflictException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    // Thông báo là câu cố định do CategoryActionNotAllowedException tạo.
+    @ExceptionHandler(CategoryActionNotAllowedException.class)
+    ProblemDetail xuLyNhomKhongThucHienDuoc(CategoryActionNotAllowedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     @ExceptionHandler(UserActionNotAllowedException.class)
     ProblemDetail xuLyThaoTacKhongDuocPhep(UserActionNotAllowedException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());

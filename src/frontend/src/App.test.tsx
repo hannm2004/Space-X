@@ -433,7 +433,7 @@ describe('App — thanh điều hướng theo trạng thái đăng nhập', () =
 describe('App — quản trị nội dung (CP6.4)', () => {
   const USER = { displayName: 'Nguyễn Văn A', email: 'a@example.com', role: 'LEARNER' as const }
 
-  it('Admin ở khu quản trị thấy thanh "Quản trị" với đủ bốn mục, mục đang mở được đánh dấu', async () => {
+  it('Admin ở khu quản trị thấy thanh "Quản trị" với đủ các mục, mục đang mở được đánh dấu', async () => {
     vi.mocked(fetchCurrentUser).mockResolvedValue({ ...USER, role: 'ADMIN' })
 
     renderAt('/quan-tri/khoa-hoc')
@@ -442,6 +442,8 @@ describe('App — quản trị nội dung (CP6.4)', () => {
     const hrefs = (name: string) => within(nav).getByRole('link', { name }).getAttribute('href')
     expect(hrefs('Tổng quan')).toBe('/quan-tri')
     expect(hrefs('Người dùng')).toBe('/quan-tri/nguoi-dung')
+    expect(hrefs('Ghi danh')).toBe('/quan-tri/ghi-danh')
+    expect(hrefs('Nhóm khóa')).toBe('/quan-tri/nhom-khoa')
     expect(hrefs('Khóa học')).toBe('/quan-tri/khoa-hoc')
     expect(hrefs('Bài học')).toBe('/quan-tri/bai-hoc')
     expect(within(nav).getByRole('link', { name: 'Khóa học' }).getAttribute('aria-current')).toBe('page')

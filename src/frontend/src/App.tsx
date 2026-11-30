@@ -8,6 +8,8 @@ import AdminDashboardPage from './pages/AdminDashboardPage'
 import AdminLessonEditPage from './pages/AdminLessonEditPage'
 import AdminLessonsPage from './pages/AdminLessonsPage'
 import AdminOrdersPage from './pages/AdminOrdersPage'
+import AdminCategoriesPage from './pages/AdminCategoriesPage'
+import AdminEnrollmentsPage from './pages/AdminEnrollmentsPage'
 import AdminUsersPage from './pages/AdminUsersPage'
 import ArticlePage from './pages/ArticlePage'
 import CartPage from './pages/CartPage'
@@ -58,6 +60,8 @@ function App() {
             <Route index element={<AdminDashboardPage />} />
             <Route path="nguoi-dung" element={<AdminUsersPage />} />
             <Route path="don-hang" element={<AdminOrdersPage />} />
+            <Route path="ghi-danh" element={<AdminEnrollmentsPage />} />
+            <Route path="nhom-khoa" element={<AdminCategoriesPage />} />
             <Route path="khoa-hoc" element={<AdminCoursesPage />} />
             <Route path="bai-hoc" element={<AdminLessonsPage />} />
             <Route path="bai-hoc/moi" element={<AdminLessonEditPage />} />

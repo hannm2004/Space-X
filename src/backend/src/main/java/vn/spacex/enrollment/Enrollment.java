@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.time.LocalDateTime;
+
 // Ghi danh (bảng của V7): mỗi cặp người dùng và khóa tối đa một dòng. Quyền đọc kiểm trong truy vấn của AccessRules.
 @Entity
 @Table(name = "enrollments")
@@ -36,6 +38,38 @@ public class Enrollment {
     @Column(name = "granted_by")
     private Long grantedBy;
 
+    // Database tự điền (giờ UTC).
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
     protected Enrollment() {
+    }
+
+    void revoke() {
+        status = EnrollmentStatus.REVOKED;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public Long getCourseId() {
+        return courseId;
+    }
+
+    public EnrollmentStatus getStatus() {
+        return status;
+    }
+
+    public EnrollmentSource getSource() {
+        return source;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 }

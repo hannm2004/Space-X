@@ -13,9 +13,6 @@ import java.util.Map;
 @Service
 public class AdminCourseService {
 
-    // Do migration V6 tạo. Khóa tạo mới vào nhóm này cho tới khi form Admin cho chọn nhóm.
-    private static final String DEFAULT_CATEGORY_SLUG = "khoa-cho-thieu-nien";
-
     private final CourseRepository courseRepository;
     private final LessonRepository lessonRepository;
     private final CourseCoverService courseCoverService;
@@ -93,9 +90,11 @@ public class AdminCourseService {
         }
     }
 
+    // Khóa tạo mới không chọn nhóm thì vào nhóm đứng đầu danh sách.
     private Long defaultCategoryId() {
-        return categoryRepository.findBySlug(DEFAULT_CATEGORY_SLUG)
-                .orElseThrow(() -> new IllegalStateException("Thiếu nhóm khóa mặc định"))
+        return categoryRepository.findAllByOrderBySortOrderAscIdAsc().stream()
+                .findFirst()
+                .orElseThrow(CategoryActionNotAllowedException::noCategory)
                 .getId();
     }
 

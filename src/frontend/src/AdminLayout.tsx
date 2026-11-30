@@ -4,7 +4,9 @@ import { useAuth } from './useAuth'
 const ITEMS = [
   { to: '/quan-tri', label: 'Tổng quan', end: true },
   { to: '/quan-tri/don-hang', label: 'Đơn hàng', end: false },
+  { to: '/quan-tri/ghi-danh', label: 'Ghi danh', end: false },
   { to: '/quan-tri/nguoi-dung', label: 'Người dùng', end: false },
+  { to: '/quan-tri/nhom-khoa', label: 'Nhóm khóa', end: false },
   { to: '/quan-tri/khoa-hoc', label: 'Khóa học', end: false },
   { to: '/quan-tri/bai-hoc', label: 'Bài học', end: false },
 ]
