@@ -218,7 +218,7 @@ Mọi endpoint dưới đây cần đăng nhập (khách → `401`); yêu cầu 
                 "content": "SXABCDEFGH", "qrPayload": "000201..." } }
 ```
 
-- Trạng thái: `PENDING_PAYMENT` → `PAID`, hoặc `EXPIRED` sau 24 giờ (kiểm khi đọc hoặc tạo đơn); `EXPIRED` vẫn xác nhận được vì tiền về muộn vẫn cấp quyền. `REFUNDED` chưa có API (Tuần 8).
+- Trạng thái: `PENDING_PAYMENT` → `PAID`, hoặc `EXPIRED` sau 24 giờ (kiểm khi đọc hoặc tạo đơn); `EXPIRED` vẫn xác nhận được vì tiền về muộn vẫn cấp quyền. `REFUNDED` do Admin hoàn tiền (xem "Quản trị").
 - `transfer` chỉ có khi đơn đang chờ. `qrPayload` là chuỗi VietQR do server tạo; giao diện tự vẽ mã QR, không gọi dịch vụ ngoài. Tài khoản nhận mặc định là hư cấu (biến `PAYMENT_*`).
 - Tiền về khi người mua đã có quyền (trả hai lần) được ghi với `needsRefund = true`.
 
@@ -269,7 +269,15 @@ An toàn: tên lạ hoặc tham số sai trả lỗi cho mô hình; tối đa 4 
 
 | Method | Đường dẫn | Mô tả |
 |---|---|---|
-| GET | `/api/admin/dashboard` | Số người dùng (tổng, mới trong 7 ngày), số bài theo trạng thái và theo khóa, số học sinh đang học, số lượt hoàn thành bài |
+| GET | `/api/admin/dashboard` | Số người dùng, bài học, học tập và số liệu bán hàng. Xem "Tổng quan" bên dưới |
+| GET | `/api/admin/categories` | Nhóm chương trình kèm `courseCount`, sắp theo `sortOrder` rồi `id` |
+| POST | `/api/admin/categories` | `{ "slug", "name", "sortOrder" }` (slug cùng quy tắc với slug khóa, tối đa 100; tên tối đa 150; thứ tự không âm). `201`; `400`; `409` slug trùng |
+| PUT | `/api/admin/categories/{id}` | Sửa nhóm. `200`; `400`; `404`; `409` slug trùng nhóm khác |
+| DELETE | `/api/admin/categories/{id}` | `204`; `404`; `409` nhóm còn khóa |
+| GET | `/api/admin/enrollments?courseId=&status=&q=&page=0&size=20` | Ghi danh, mới nhất trước; `q` tìm theo email hoặc tên. Mỗi phần tử: `id`, `userEmail`, `userDisplayName`, `courseId`, `courseTitle`, `status` (`ACTIVE`, `REVOKED`), `source`, `grantedByName`, `createdAt` |
+| POST | `/api/admin/enrollments` | Cấp tay: `{ "email", "courseId" }`. Ghi người cấp từ session, nguồn `ADMIN`, mở lại dòng đã thu hồi. `201`; `404` không có người dùng hoặc khóa; `409` đã có quyền hoặc khóa còn nháp |
+| POST | `/api/admin/enrollments/{id}/revoke` | Thu hồi quyền, giữ tiến độ học. `200`; `404`; `409` đã thu hồi, hoặc quyền mua bằng đơn còn trạng thái đã thanh toán (dùng hoàn tiền) |
+| POST | `/api/admin/orders/{id}/refund` | Admin đã chuyển trả tiền: `{ "reference": "mã giao dịch" }` (bắt buộc, tối đa 100). Đơn `PAID` thành `REFUNDED`, ghi `payment_events`; quyền nguồn `ORDER` bị thu hồi nếu người mua không còn đơn `PAID` nào khác của khóa; tiến độ giữ nguyên; không gọi API ngân hàng. `200`; `400`; `404`; `409` đơn chưa thanh toán hoặc đã hoàn |
 | GET | `/api/admin/courses` | Danh sách khóa cho trang quản trị, sắp theo `sortOrder` rồi `id`. Mỗi khóa: `id`, `slug`, `title`, `description` (`null` nếu để trống), `sortOrder`, `status`, `tuitionVnd`, `categoryId`, `level`, `totalHours`, `accessType`, `coverImageUrl` (`null` nếu chưa có ảnh bìa). Khác `GET /api/courses` (công khai: chỉ khóa đã đăng, không có `sortOrder`). Chưa có khóa nào → `[]`. Xem "Khóa học (Admin)" bên dưới |
 | POST | `/api/admin/courses` | Tạo khóa. `201` kèm khóa vừa tạo; `400` dữ liệu sai (kèm `errors`); `409` slug trùng. Xem "Khóa học (Admin)" bên dưới |
 | PUT | `/api/admin/courses/{id}` | Sửa khóa. `200`; `400`; `404` không có khóa; `409` slug trùng với khóa khác |
@@ -299,9 +307,19 @@ An toàn: tên lạ hoặc tham số sai trả lỗi cho mô hình; tối đa 4 
   "users": { "total": 12, "newLast7Days": 3 },
   "lessons": { "total": 7, "draft": 2, "published": 5 },
   "courses": [{ "courseId": 1, "slug": "tin-hoc-10", "title": "Tin học 10", "draft": 1, "published": 3 }],
-  "learning": { "activeLearners": 4, "completedLessons": 9 }
+  "learning": { "activeLearners": 4, "completedLessons": 9 },
+  "sales": {
+    "revenueVnd": 1300000, "revenueLast30DaysVnd": 800000,
+    "orders": { "pending": 1, "paid": 3, "expired": 2, "refunded": 1 },
+    "needsRefund": 1, "activeEnrollments": 6,
+    "daily": [{ "date": "2026-11-29", "revenueVnd": 800000, "orders": 2 }],
+    "topCourses": [{ "courseId": 1, "title": "Excel thực hành", "orders": 2, "revenueVnd": 1000000 }],
+    "recentOrders": [{ "code": "SXABCDEFGH", "courseTitle": "Excel thực hành", "amountVnd": 500000, "status": "PAID", "createdAt": "2026-11-29T01:00:00Z" }]
+  }
 }
 ```
+
+- `sales`: `revenueVnd` là tổng tiền các đơn **đang** ở trạng thái `PAID` (đơn đã hoàn không tính; đơn trả thừa chờ hoàn vẫn tính tới khi hoàn). `daily` đúng 14 phần tử theo giờ Việt Nam, cũ nhất trước. `topCourses` và `recentOrders` tối đa 5, không kèm thông tin người mua. Trước khi đếm, đơn quá hạn được chuyển `EXPIRED`.
 
 - Chỉ có số tổng hợp, không có email hay tên của ai. `401` chưa đăng nhập, `403` không phải `ADMIN`; chỉ cho `GET`.
 - `users.total`: mọi tài khoản (kể cả Admin và tài khoản bị khóa). `users.newLast7Days`: tài khoản tạo từ đúng 7 ngày trước giờ gọi trở đi.
@@ -320,7 +338,7 @@ An toàn: tên lạ hoặc tham số sai trả lỗi cho mô hình; tối đa 4 
 - `status`: tùy chọn, `DRAFT`, `PUBLISHED` hoặc `ARCHIVED` (gửi bằng tên; gửi số → `400`). `tuitionVnd`: tùy chọn, số nguyên đồng từ 0 đến 1000000000 (có phần lẻ → `400`); 0 là chưa có học phí. **Bỏ trống một trong hai khi sửa thì giữ giá trị cũ**; khi tạo thì là `DRAFT` và 0.
 - Chỉ khóa `PUBLISHED` hiện ở `GET /api/courses` và `GET /api/courses/{slug}/lessons`. `status` cũng quyết định ai đọc được bài (xem "Quyền đọc bài"), nhưng **chưa ảnh hưởng** tới ảnh bìa khóa (trang quản trị dùng chung đường dẫn đó).
 - `accessType`: tùy chọn, `FREE` hoặc `PAID` (gửi bằng tên; gửi số → `400`). Bỏ trống khi sửa thì giữ giá trị cũ; khi tạo thì là `PAID`.
-- `categoryId`, `level` (`BASIC`, `ADVANCED`, `EXPERT`), `totalHours` (0–10000): tùy chọn, cùng quy tắc bỏ trống. Khi tạo mà bỏ trống thì vào nhóm "Khóa cho thiếu niên", `BASIC`, 0 giờ. `categoryId` không tồn tại → `404` "Không tìm thấy nhóm khóa học", khóa không đổi.
+- `categoryId`, `level` (`BASIC`, `ADVANCED`, `EXPERT`), `totalHours` (0–10000): tùy chọn, cùng quy tắc bỏ trống. Khi tạo mà bỏ trống thì vào nhóm đứng đầu danh sách (chưa có nhóm nào → `409`), `BASIC`, 0 giờ. `categoryId` không tồn tại → `404` "Không tìm thấy nhóm khóa học", khóa không đổi.
 
 - `slug`: bắt buộc, tối đa 100 ký tự, chỉ chữ thường không dấu, số và dấu gạch ngang giữa các từ (`tin-hoc-10`; không nhận `Tin-Hoc`, `tin_hoc`, `-tin`, `tin--hoc`).
 - `title`: bắt buộc, tối đa 200 ký tự. `description`: tùy chọn, tối đa 500 ký tự; chỉ có khoảng trắng thì lưu `null`. `sortOrder`: bắt buộc, số nguyên không âm.

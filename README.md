@@ -30,7 +30,10 @@ Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền t�
 | Quản trị | Dashboard thống kê | Deployed |
 | | Quản lý khóa học (trạng thái, nhóm, trình độ, số giờ, học phí), bài học, ảnh và ảnh bìa | Deployed |
 | | Quản lý người dùng: tìm, khóa/mở, đặt lại mật khẩu | Deployed |
-| | Quản lý đơn hàng, xác nhận tiền | Tested |
+| | Quản lý đơn hàng, xác nhận tiền, hoàn tiền | Tested |
+| | Ghi danh: xem, cấp tay, thu hồi | Tested |
+| | Nhóm chương trình: thêm, sửa, xóa | Tested |
+| | Tổng quan bán hàng: doanh thu, đơn theo trạng thái, biểu đồ 14 ngày, khóa bán chạy | Tested |
 | | Dựng lại chỉ mục tri thức (API) | Tested |
 | Hệ thống | Giao diện sáng/tối, kiểm tra sống `GET /api/health` | Deployed |
 
