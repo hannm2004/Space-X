@@ -1,0 +1,105 @@
+package vn.spacex.order;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vn.spacex.common.api.LikePatterns;
+import vn.spacex.common.api.PageResponse;
+import vn.spacex.enrollment.EnrollmentRepository;
+import vn.spacex.enrollment.EnrollmentStatus;
+import vn.spacex.payment.Payment;
+import vn.spacex.payment.PaymentEvent;
+import vn.spacex.payment.PaymentEventRepository;
+import vn.spacex.payment.PaymentMethod;
+import vn.spacex.payment.PaymentRepository;
+import vn.spacex.user.UserRepository;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.Set;
+
+// adminId do controller lấy từ session. Chỉ ADMIN tới được đây (luật "/api/admin/**" trong SecurityConfig).
+@Service
+public class AdminOrderService {
+
+    private final CourseOrderRepository orderRepository;
+    private final PaymentRepository paymentRepository;
+    private final PaymentEventRepository paymentEventRepository;
+    private final EnrollmentRepository enrollmentRepository;
+    private final UserRepository userRepository;
+    private final Clock clock;
+
+    public AdminOrderService(CourseOrderRepository orderRepository, PaymentRepository paymentRepository,
+                             PaymentEventRepository paymentEventRepository,
+                             EnrollmentRepository enrollmentRepository, UserRepository userRepository, Clock clock) {
+        this.orderRepository = orderRepository;
+        this.paymentRepository = paymentRepository;
+        this.paymentEventRepository = paymentEventRepository;
+        this.enrollmentRepository = enrollmentRepository;
+        this.userRepository = userRepository;
+        this.clock = clock;
+    }
+
+    @Transactional
+    public PageResponse<AdminOrderResponse> list(OrderStatus status, String q, boolean needsRefund,
+                                                 int page, int size) {
+        orderRepository.expirePending(OrderTimes.now(clock));
+        Page<AdminOrderRow> rows = orderRepository.search(
+                status, LikePatterns.contains(q), needsRefund, PageRequest.of(page, size));
+        Set<Long> refunds = rows.isEmpty() ? Set.of() : paymentRepository.findOrderIdsNeedingRefund(
+                rows.getContent().stream().map(row -> row.order().getId()).toList());
+        return PageResponse.of(rows,
+                row -> AdminOrderResponse.of(row, refunds.contains(row.order().getId())));
+    }
+
+    // Ghi tiền, đổi trạng thái đơn và cấp quyền trong cùng một transaction: lỗi ở bước nào thì không bước nào còn lại.
+    @Transactional
+    public AdminOrderResponse confirm(long adminId, long orderId, String reference) {
+        CourseOrder order = orderRepository.findForUpdate(orderId).orElseThrow(OrderNotFoundException::new);
+        // Khóa thêm dòng người mua: hai đơn của cùng một người xác nhận cùng lúc phải xếp hàng, nếu không cả hai đều
+        // thấy "chưa có quyền" và lần trả thừa không vào danh sách cần hoàn.
+        userRepository.findForUpdate(order.getUserId());
+        LocalDateTime now = OrderTimes.now(clock);
+        order.markPaid(now);
+
+        String normalized = reference.trim();
+        if (paymentRepository.existsByMethodAndReference(PaymentMethod.VIETQR, normalized)) {
+            throw OrderConflictException.duplicateReference();
+        }
+        boolean alreadyEnrolled = enrollmentRepository.existsByUserIdAndCourseIdAndStatus(
+                order.getUserId(), order.getCourseId(), EnrollmentStatus.ACTIVE);
+        try {
+            paymentRepository.saveAndFlush(Payment.confirmedTransfer(
+                    order.getId(), order.getAmountVnd(), normalized, adminId, alreadyEnrolled, now));
+        } catch (DataIntegrityViolationException e) {
+            // Mã vừa được ghi cho đơn khác giữa lúc kiểm tra và lúc chèn; chỉ mục UNIQUE là chốt cuối.
+            throw OrderConflictException.duplicateReference();
+        }
+        enrollmentRepository.grantFromOrder(order.getUserId(), order.getCourseId());
+        paymentEventRepository.save(
+                PaymentEvent.adminConfirmed(order.getId(), order.getAmountVnd(), normalized, adminId));
+
+        AdminOrderRow row = orderRepository.findAdminRow(order.getId()).orElseThrow(OrderNotFoundException::new);
+        return AdminOrderResponse.of(row, alreadyEnrolled);
+    }
+
+    // Hoàn tiền do Admin chuyển tay, không gọi API của cổng. Quyền học mua bằng đơn chỉ bị thu hồi khi người mua
+    // không còn đơn đã trả nào khác của khóa đó; tiến độ học giữ nguyên.
+    @Transactional
+    public AdminOrderResponse refund(long adminId, long orderId, String reference) {
+        CourseOrder order = orderRepository.findForUpdate(orderId).orElseThrow(OrderNotFoundException::new);
+        userRepository.findForUpdate(order.getUserId());
+        order.markRefunded();
+        if (!orderRepository.existsByUserIdAndCourseIdAndStatus(
+                order.getUserId(), order.getCourseId(), OrderStatus.PAID)) {
+            enrollmentRepository.revokeOrderGrant(order.getUserId(), order.getCourseId());
+        }
+        paymentEventRepository.save(
+                PaymentEvent.adminRefunded(order.getId(), order.getAmountVnd(), reference.trim(), adminId));
+
+        AdminOrderRow row = orderRepository.findAdminRow(order.getId()).orElseThrow(OrderNotFoundException::new);
+        return AdminOrderResponse.of(row, false);
+    }
+}

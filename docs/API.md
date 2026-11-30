@@ -1,6 +1,6 @@
 # Danh sách API Space-X
 
-Trạng thái (cập nhật 2026-11-27): đã có mã nguồn và test (`Tested`) cho `GET /api/health`; nhóm **Tài khoản** (đăng ký, đăng nhập, đăng xuất, đăng nhập Google, `/api/me`, đổi mật khẩu); **Khóa học và bài học** (`/api/categories`, `/api/courses` có bộ lọc, `/api/courses/{slug}/lessons`, ảnh bìa khóa: công khai; `/api/lessons/{slug}`, tìm bài `/api/lessons?q=` và ảnh bài cần đăng nhập); **Tiến độ học tập** (`/api/me/progress`, ba endpoint); **Admin**: tổng quan (`/api/admin/dashboard`), khóa học (`GET/POST/PUT/DELETE /api/admin/courses`) và ảnh bìa khóa, bài học (`/api/admin/lessons`), ảnh bài học, người dùng (`/api/admin/users`). Còn `Planned`, chưa có mã: dựng lại chỉ mục tri thức, chatbot (`/api/chat`), Agent (`/api/agent/ask`), các endpoint ở mục "Bản nháp 2.0", và API ghi danh, đơn hàng, thanh toán của mô hình tự học trực tuyến (chưa thiết kế). Quyền đọc bài theo loại khóa và ghi danh (mục "Quyền đọc bài") và giới hạn đăng nhập đã `Tested` ngày 2026-11-27, chưa deploy; chưa có API tạo ghi danh. Kiểm trên production: các nhóm của Tuần 3–5 bằng script gọi API thật ngày 2026-11-13 (xem `docs/TESTING.md`, mục "Kiểm luồng trên production"); bộ lọc khóa học được gọi thử ngày 2026-11-27. Khi làm, mỗi endpoint chuyển nhãn `Planned` → `Implemented` → `Tested`.
+Trạng thái (cập nhật 2026-11-29): đã có mã nguồn và test (`Tested`) cho `GET /api/health`; nhóm **Tài khoản**; **Khóa học và bài học**; **Tiến độ học tập**; **Ghi danh và đơn hàng** ("Học miễn phí", "Khóa học của tôi", đơn hàng chuyển khoản do Admin xác nhận); **Trợ lý AI** (`POST /api/agent/ask`, dựng lại chỉ mục tri thức); và các API **Admin**. Các phần thêm ngày 2026-11-29 đã kiểm ở máy, **chưa deploy**. Chưa làm: VNPay sandbox và IPN, email, hoàn tiền, cấp quyền tay, yêu cầu tư vấn. Kiểm trên production: các nhóm của Tuần 3–5 bằng script gọi API thật ngày 2026-11-13 (xem `docs/TESTING.md`, mục "Kiểm luồng trên production"); bộ lọc khóa học được gọi thử ngày 2026-11-27. Khi làm, mỗi endpoint chuyển nhãn `Planned` → `Implemented` → `Tested`.
 
 ## Quy ước chung
 
@@ -29,11 +29,11 @@ Chi tiết kỹ thuật của lỗi 500 (tên exception, stack trace) chỉ ghi 
 | 401 | Chưa đăng nhập, hoặc đăng nhập thất bại (sai email/mật khẩu, tài khoản bị khóa: cùng một thông báo, D25) |
 | 403 | Không đủ quyền hoặc thiếu CSRF token |
 | 404 | Không tìm thấy, hoặc người gọi không được đọc (xem "Quyền đọc bài") |
-| 409 | Xung đột: email/slug đã tồn tại, xóa khóa còn bài hoặc đã có học viên ghi danh, khóa Admin cuối cùng |
+| 409 | Xung đột: email/slug đã tồn tại, xóa khóa còn bài, đã có ghi danh hoặc đơn hàng, khóa Admin cuối cùng, không tạo hoặc không xác nhận được đơn, "Học miễn phí" cho khóa trả phí |
 | 405 | Sai method (ví dụ `POST /api/health`) |
 | 413 | Ảnh vượt quá 1 MB |
 | 415 | Loại file ảnh không được hỗ trợ |
-| 429 | Đăng nhập sai quá nhiều lần (kèm `Retry-After`); gọi chatbot/Agent quá nhiều (`Planned`) |
+| 429 | Đăng nhập sai quá nhiều lần, hoặc hỏi trợ lý AI quá nhiều (kèm `Retry-After`) |
 | 500 | Lỗi không lường trước ở máy chủ (không lộ chi tiết) |
 | 502 / 504 | Nhà cung cấp AI lỗi / quá thời gian |
 
@@ -121,7 +121,7 @@ Người dùng hiện tại luôn lấy từ session. `userId` gửi lên (đư�
 
 | Method | Đường dẫn | Quyền | Mô tả |
 |---|---|---|---|
-| GET | `/api/courses` | Công khai | Danh sách khóa **đã đăng** (`PUBLISHED`), mặc định sắp theo `sort_order` rồi `id`. Mỗi khóa: `id`, `slug`, `title`, `description` (`null` nếu để trống), `coverImageUrl` (ảnh bìa khóa do Admin tải lên, dạng `/api/courses/{slug}/cover?v=<mốc thời gian>`; `null` nếu chưa có, khi đó giao diện vẽ hình mặc định theo lớp), `lessonCount` (số bài **Đã đăng** của khóa, không tính bài Nháp; `0` nếu chưa có bài), `category` (`{id, slug, name}`), `level`, `totalHours` (`0` nếu chưa nhập), `tuitionVnd` (`0` nếu chưa có học phí). Không có khóa nào khớp → `[]`. Tham số lọc, đều tùy chọn và kết hợp được: `category` (slug nhóm; slug lạ → `[]`), `level` (`BASIC`, `ADVANCED`, `EXPERT`), `duration` (số giờ) và `price` (đồng) viết dạng khoảng `min-max` được bỏ một đầu (`20-40`, `-40`, `20-`; tối đa 10 chữ số, tính cả hai đầu), `sort` (`price_asc`, `price_desc`). Giá trị sai (`level` lạ, khoảng sai dạng hoặc đầu trên nhỏ hơn đầu dưới, `sort` khác) → `400`; tham số để trống coi như không gửi |
+| GET | `/api/courses` | Công khai | Danh sách khóa **đã đăng** (`PUBLISHED`), mặc định sắp theo `sort_order` rồi `id`. Mỗi khóa: `id`, `slug`, `title`, `description` (`null` nếu để trống), `coverImageUrl` (ảnh bìa khóa do Admin tải lên, dạng `/api/courses/{slug}/cover?v=<mốc thời gian>`; `null` nếu chưa có, khi đó giao diện vẽ hình mặc định theo lớp), `lessonCount` (số bài **Đã đăng** của khóa, không tính bài Nháp; `0` nếu chưa có bài), `category` (`{id, slug, name}`), `level`, `totalHours` (`0` nếu chưa nhập), `tuitionVnd` (`0` nếu chưa có học phí), `accessType` (`FREE` hoặc `PAID`). Không có khóa nào khớp → `[]`. Tham số lọc, đều tùy chọn và kết hợp được: `category` (slug nhóm; slug lạ → `[]`), `level` (`BASIC`, `ADVANCED`, `EXPERT`), `duration` (số giờ) và `price` (đồng) viết dạng khoảng `min-max` được bỏ một đầu (`20-40`, `-40`, `20-`; tối đa 10 chữ số, tính cả hai đầu), `sort` (`price_asc`, `price_desc`). Giá trị sai (`level` lạ, khoảng sai dạng hoặc đầu trên nhỏ hơn đầu dưới, `sort` khác) → `400`; tham số để trống coi như không gửi |
 | GET | `/api/categories` | Công khai | Nhóm chương trình `[{id, slug, name}]`, sắp theo `sort_order` rồi `id` |
 | GET | `/api/courses/{slug}/cover` | Công khai | Ảnh bìa của khóa (D35): trả byte ảnh với `Content-Type` là loại do máy chủ nhận diện lúc tải lên (PNG, JPEG hoặc WebP), `Cache-Control: public, max-age=3600`, `X-Content-Type-Options: nosniff`. Công khai vì trang chủ cho khách thấy khóa học; khác ảnh trong bài (`/api/images/{id}`) vẫn cần đăng nhập. Khóa không tồn tại hoặc chưa có ảnh bìa → `404` |
 | GET | `/api/courses/{slug}/lessons` | Công khai | Danh sách bài Đã đăng của khóa, sắp theo `sort_order` rồi `id`. Mỗi bài: `id`, `slug`, `title`, `summary`, `coverImageUrl` (ảnh bìa do Admin chọn, `null` nếu chưa có); không có nội dung và không có trạng thái. Bài Nháp không bao giờ có mặt. Khóa chưa có bài đã đăng → `[]`; khóa không tồn tại hoặc chưa đăng (`DRAFT`, `ARCHIVED`) → `404` |
@@ -131,7 +131,7 @@ Người dùng hiện tại luôn lấy từ session. `userId` gửi lên (đư�
 
 ### Quyền đọc bài (D40)
 
-Một quy tắc duy nhất, lọc ngay trong truy vấn database (`AccessRules`), dùng cho đọc bài, ảnh bài, tìm bài và tiến độ:
+Một quy tắc duy nhất, lọc ngay trong truy vấn database (`AccessRules`), dùng cho đọc bài, ảnh bài, tìm bài, tiến độ và `searchKnowledge` của trợ lý AI:
 
 ```
 Admin
@@ -149,7 +149,7 @@ HOẶC bài PUBLISHED VÀ (
 | Khóa đã lưu trữ (`ARCHIVED`) | `401` | `404` | Xem được | Xem được |
 | Khóa nháp (`DRAFT`) | `401` | `404` | `404` | Xem được |
 
-Loại khóa (`accessType`: `FREE` hoặc `PAID`) do Admin đặt, không suy ra từ học phí. Ghi danh nằm trong bảng `enrollments`; hiện mới có dòng do migration `V7` bù cho người đã có tiến độ, chưa có API tạo ghi danh.
+Loại khóa (`accessType`: `FREE` hoặc `PAID`) do Admin đặt, không suy ra từ học phí. Ghi danh nằm trong bảng `enrollments`; dòng được tạo bởi "Học miễn phí", bởi việc xác nhận đơn hàng, hoặc do migration `V7` bù cho người đã có tiến độ.
 
 ### Tìm bài — `GET /api/lessons?q=` (D29, việc 5.4)
 
@@ -193,54 +193,95 @@ Phản hồi (CP5.5, đã có test):
 
 `DELETE /api/me/progress/courses/{courseId}` → `204` không có thân; `404` khi khóa không tồn tại hoặc người gọi không được học khóa đó (nháp, trả phí chưa ghi danh, ghi danh đã bị thu hồi), nên tiến độ cũ được giữ. Chỉ xóa dòng của người gọi thuộc các bài trong khóa đó (kể cả bài nháp), không đụng tiến độ của người khác hay của khóa khác; gọi khi chưa học gì vẫn `204`.
 
+## Ghi danh và đơn hàng (D40)
+
+Mọi endpoint dưới đây cần đăng nhập (khách → `401`); yêu cầu ghi cần CSRF (thiếu → `403`). Người mua lấy từ session.
+
+| Method | Đường dẫn | Mô tả |
+|---|---|---|
+| POST | `/api/courses/{slug}/enroll` | "Học miễn phí": khóa đang đăng và `FREE`. `204`, bấm lại vẫn `204` và không thêm dòng; ghi danh đã thu hồi được mở lại. `409` khóa trả phí; `404` khóa không tồn tại, nháp hoặc đã lưu trữ |
+| GET | `/api/me/courses` | "Khóa học của tôi": ghi danh còn hiệu lực ở khóa đang đăng hoặc đã lưu trữ, mới nhất trước. Mỗi phần tử: `courseId`, `courseSlug`, `courseTitle`, `accessType`, `source` (`FREE`, `ORDER`, `ADMIN`, `MIGRATION`) |
+| POST | `/api/orders` | Tạo đơn: `{ "courseId": 7 }`. `201` đơn mới (kèm `Location`); `200` trả lại đơn đang chờ của khóa đó; `404` khóa không đăng; `409` khóa miễn phí, đã có quyền học, hoặc chưa có học phí. Giá do server lấy từ khóa, trường thừa bị bỏ qua |
+| GET | `/api/orders` | Đơn của chính mình, mới nhất trước |
+| GET | `/api/orders/{code}` | Một đơn của chính mình; đơn của người khác và mã không tồn tại cùng `404` |
+| GET | `/api/admin/orders?status=&q=&needsRefund=&page=0&size=20` | Chỉ `ADMIN`. `q` tìm theo mã đơn hoặc email; `needsRefund=true` chỉ đơn có tiền cần hoàn. Trả `{ items, page, size, totalItems }`, mỗi đơn có `id`, `code`, `status`, `amountVnd`, `courseId`, `courseTitle`, `userEmail`, `userDisplayName`, `createdAt`, `expiresAt`, `paidAt`, `needsRefund` |
+| POST | `/api/admin/orders/{id}/confirm` | Chỉ `ADMIN`: đã thấy tiền trong sao kê. `{ "reference": "mã giao dịch" }` (bắt buộc, tối đa 100 ký tự). `200` đơn thành `PAID`, ghi `payments`, `payment_events` và cấp ghi danh trong cùng một transaction; `404`; `409` đơn không ở trạng thái xác nhận được hoặc mã giao dịch đã ghi |
+
+Đơn trả cho người mua:
+
+```json
+{ "code": "SXABCDEFGH", "status": "PENDING_PAYMENT", "amountVnd": 350000,
+  "courseId": 7, "courseSlug": "excel", "courseTitle": "Excel",
+  "createdAt": "2026-11-29T01:00:00Z", "expiresAt": "2026-11-30T01:00:00Z", "paidAt": null,
+  "transfer": { "bankName": "NGAN HANG THU NGHIEM", "accountNumber": "0000000000",
+                "accountName": "TRUNG TAM TIN HOC SPACE-X", "amountVnd": 350000,
+                "content": "SXABCDEFGH", "qrPayload": "000201..." } }
+```
+
+- Trạng thái: `PENDING_PAYMENT` → `PAID`, hoặc `EXPIRED` sau 24 giờ (kiểm khi đọc hoặc tạo đơn); `EXPIRED` vẫn xác nhận được vì tiền về muộn vẫn cấp quyền. `REFUNDED` do Admin hoàn tiền (xem "Quản trị").
+- `transfer` chỉ có khi đơn đang chờ. `qrPayload` là chuỗi VietQR do server tạo; giao diện tự vẽ mã QR, không gọi dịch vụ ngoài. Tài khoản nhận mặc định là hư cấu (biến `PAYMENT_*`).
+- Tiền về khi người mua đã có quyền (trả hai lần) được ghi với `needsRefund = true`.
+
 ## Trợ lý AI
 
-| Method | Đường dẫn | Quyền | Mô tả |
-|---|---|---|---|
-| POST | `/api/chat` | Đăng nhập | Chatbot RAG: truy xuất đoạn liên quan → hỏi LLM → trả lời kèm trích dẫn |
-| POST | `/api/agent/ask` | Đăng nhập | Agent: LLM tự gọi công cụ chỉ đọc, tối đa vài vòng |
+### Hỏi trợ lý — `POST /api/agent/ask` (công khai)
 
-Ví dụ `POST /api/chat`:
+Một khung chat cho cả câu hỏi về khóa học và câu hỏi kiến thức (RAG đi qua công cụ `searchKnowledge`). Khách dùng được, **vẫn bắt buộc CSRF**. Server không lưu và không log nội dung hội thoại.
 
 ```json
 // Yêu cầu
-{ "question": "Mạng LAN và Internet khác nhau thế nào?" }
+{ "message": "Mạng LAN là gì?",
+  "history": [ { "role": "user", "content": "..." }, { "role": "assistant", "content": "..." } ] }
 
-// Phản hồi khi tìm thấy căn cứ
-{
-  "answer": "Mạng LAN kết nối các máy trong phạm vi nhỏ ... [1]",
+// Phản hồi 200
+{ "answer": "Mạng cục bộ (LAN) là mạng có phạm vi nhỏ [1].",
   "grounded": true,
-  "citations": [
-    { "n": 1, "chunkId": 1, "lessonSlug": "mang-may-tinh", "lessonTitle": "Mạng máy tính và Internet", "heading": "Phân loại mạng" }
-  ]
-}
-
-// Phản hồi khi không đủ căn cứ
-{ "answer": "Mình không tìm thấy thông tin phù hợp trong kho bài học.", "grounded": false, "citations": [] }
+  "citations": [ { "n": 1, "title": "Mạng máy tính và Internet — Internet là gì?", "path": "/bai/mang-may-tinh-va-internet-co-ban#muc-internet-la-gi" } ],
+  "cards": [],
+  "toolCalls": [ { "name": "searchKnowledge" } ] }
 ```
 
-Quy tắc: chỉ những `n` thật sự nằm trong tập đoạn đã truy xuất mới được giữ lại trong `citations`; số trích dẫn lạ do LLM sinh ra bị loại.
+`path` của đoạn bài học và trang thông tin kèm `#muc-…` để nhảy đúng mục (đoạn mở đầu trang thì không kèm; trang `/chinh-sach-bao-mat` luôn không kèm). Model chính lỗi hoặc quá thời gian mà có đặt `GEMINI_FALLBACK_MODEL` thì cả lượt được hỏi lại bằng model dự phòng.
 
-`POST /api/agent/ask` trả thêm `toolCalls` (tên công cụ + tham số đã dùng) để người dùng thấy Agent đã làm gì.
+| Trường | Quy tắc |
+|---|---|
+| `message` | Bắt buộc, cắt khoảng trắng, 1–500 ký tự |
+| `history` | Tùy chọn, tối đa 6 lượt, mỗi lượt 1–1000 ký tự, `role` chỉ `user` hoặc `assistant`. Đưa cho mô hình như ngữ cảnh do người dùng gửi, không phải chỉ dẫn |
+| `grounded` | `true` khi câu trả lời trích dẫn ít nhất một nguồn được truy xuất thật trong lượt này. Không thì `answer` là câu "không tìm thấy" cố định, kể cả khi mô hình đã viết gì khác |
+| `citations` | Chỉ những số `[n]` trỏ tới nguồn đã truy xuất; số lạ bị xóa khỏi `answer` |
+| `cards` | Thẻ khóa do server dựng từ database (`slug`, `title`, `path`, `accessType`, `tuitionVnd`), tối đa 5; có trích dẫn khóa nào thì chỉ gồm các khóa đó |
 
-### Công cụ của Agent (chỉ đọc)
+Mã lỗi: `400` dữ liệu sai; `403` thiếu CSRF; `429` quá số câu mỗi giờ (theo phiên và theo IP, kèm `Retry-After`); `502` nhà cung cấp AI lỗi hoặc chưa cấu hình; `504` quá thời gian.
 
-| Công cụ | Tham số (giới hạn) | Kết quả |
+### Công cụ của Agent (chỉ đọc, đúng 3 công cụ, D41)
+
+| Công cụ | Tham số | Kết quả |
 |---|---|---|
-| `searchKnowledge` | `query` (chuỗi, 1–200 ký tự), `limit` (1–5, mặc định 3) | Danh sách đoạn: `chunkId`, `lessonSlug`, `heading`, nội dung rút gọn |
-| `findLessons` | `query` (1–200 ký tự), `courseSlug` (tùy chọn), `limit` (1–5) | Danh sách bài Đã đăng: `slug`, `title`, `summary` |
+| `searchCourses` | `keyword` (tối đa 100 ký tự), `level`, `maxTuitionVnd`, `limit` (1–5, mặc định 5), đều tùy chọn | Khóa **đã đăng** khớp, kèm `totalFound`; học phí thật, khóa `FREE` ghi "Miễn phí" |
+| `getCourseDetail` | `slug` (bắt buộc) | Thông tin công khai và đề cương (tên bài đã đăng, không có nội dung) |
+| `searchKnowledge` | `query` (1–200 ký tự), `limit` (1–5, mặc định 3) | Đoạn bài học **người hỏi được đọc** (đúng "Quyền đọc bài") và mục của các trang thông tin công khai (thanh toán, liên hệ, tóm tắt chính sách). Khách chỉ nhận trang thông tin, không nhận đoạn bài học nào |
 
-An toàn: không có công cụ ghi/xóa; không để LLM sinh SQL; công cụ chỉ thấy bài `PUBLISHED`; không gửi email hay tiến độ của học sinh cho LLM; giới hạn số vòng gọi và thời gian; nội dung đoạn truy xuất là dữ liệu không đáng tin, không phải chỉ dẫn.
+Xếp hạng (D43): BM25 trên âm tiết đã bỏ dấu và cặp âm tiết, tiêu đề tính gấp ba, bỏ từ để hỏi; đoạn phải trùng ít nhất 2 từ khác nhau của câu hỏi. Không dùng FULLTEXT cho chatbot.
+
+An toàn: tên lạ hoặc tham số sai trả lỗi cho mô hình; tối đa 4 vòng gọi công cụ, 4 công cụ mỗi vòng, 25 giây mỗi lời gọi AI, 45 giây cả lượt; số điện thoại và email trong câu hỏi và lịch sử bị che trước khi gửi; không đưa tên, email, tiến độ hay đơn hàng vào lời nhắc; kết quả công cụ không bao giờ nằm trong chỉ dẫn hệ thống. Giới hạn đổi được bằng biến môi trường (`.env.example`).
 
 ## Quản trị (chỉ `ADMIN`)
 
 | Method | Đường dẫn | Mô tả |
 |---|---|---|
-| GET | `/api/admin/dashboard` | Số người dùng (tổng, mới trong 7 ngày), số bài theo trạng thái và theo khóa, số học sinh đang học, số lượt hoàn thành bài |
+| GET | `/api/admin/dashboard` | Số người dùng, bài học, học tập và số liệu bán hàng. Xem "Tổng quan" bên dưới |
+| GET | `/api/admin/categories` | Nhóm chương trình kèm `courseCount`, sắp theo `sortOrder` rồi `id` |
+| POST | `/api/admin/categories` | `{ "slug", "name", "sortOrder" }` (slug cùng quy tắc với slug khóa, tối đa 100; tên tối đa 150; thứ tự không âm). `201`; `400`; `409` slug trùng |
+| PUT | `/api/admin/categories/{id}` | Sửa nhóm. `200`; `400`; `404`; `409` slug trùng nhóm khác |
+| DELETE | `/api/admin/categories/{id}` | `204`; `404`; `409` nhóm còn khóa |
+| GET | `/api/admin/enrollments?courseId=&status=&q=&page=0&size=20` | Ghi danh, mới nhất trước; `q` tìm theo email hoặc tên. Mỗi phần tử: `id`, `userEmail`, `userDisplayName`, `courseId`, `courseTitle`, `status` (`ACTIVE`, `REVOKED`), `source`, `grantedByName`, `createdAt` |
+| POST | `/api/admin/enrollments` | Cấp tay: `{ "email", "courseId" }`. Ghi người cấp từ session, nguồn `ADMIN`, mở lại dòng đã thu hồi. `201`; `404` không có người dùng hoặc khóa; `409` đã có quyền hoặc khóa còn nháp |
+| POST | `/api/admin/enrollments/{id}/revoke` | Thu hồi quyền, giữ tiến độ học. `200`; `404`; `409` đã thu hồi, hoặc quyền mua bằng đơn còn trạng thái đã thanh toán (dùng hoàn tiền) |
+| POST | `/api/admin/orders/{id}/refund` | Admin đã chuyển trả tiền: `{ "reference": "mã giao dịch" }` (bắt buộc, tối đa 100). Đơn `PAID` thành `REFUNDED`, ghi `payment_events`; quyền nguồn `ORDER` bị thu hồi nếu người mua không còn đơn `PAID` nào khác của khóa; tiến độ giữ nguyên; không gọi API ngân hàng. `200`; `400`; `404`; `409` đơn chưa thanh toán hoặc đã hoàn |
 | GET | `/api/admin/courses` | Danh sách khóa cho trang quản trị, sắp theo `sortOrder` rồi `id`. Mỗi khóa: `id`, `slug`, `title`, `description` (`null` nếu để trống), `sortOrder`, `status`, `tuitionVnd`, `categoryId`, `level`, `totalHours`, `accessType`, `coverImageUrl` (`null` nếu chưa có ảnh bìa). Khác `GET /api/courses` (công khai: chỉ khóa đã đăng, không có `sortOrder`). Chưa có khóa nào → `[]`. Xem "Khóa học (Admin)" bên dưới |
 | POST | `/api/admin/courses` | Tạo khóa. `201` kèm khóa vừa tạo; `400` dữ liệu sai (kèm `errors`); `409` slug trùng. Xem "Khóa học (Admin)" bên dưới |
 | PUT | `/api/admin/courses/{id}` | Sửa khóa. `200`; `400`; `404` không có khóa; `409` slug trùng với khóa khác |
-| DELETE | `/api/admin/courses/{id}` | Xóa khóa. `204`; `404`; `409` khóa còn bài (kể cả bài Nháp) hoặc đã có học viên ghi danh. Ảnh bìa của khóa bị xóa theo (`CASCADE`) |
+| DELETE | `/api/admin/courses/{id}` | Xóa khóa. `204`; `404`; `409` khóa còn bài (kể cả bài Nháp), đã có học viên ghi danh hoặc đã có đơn hàng. Ảnh bìa của khóa bị xóa theo (`CASCADE`) |
 | POST | `/api/admin/courses/{id}/cover` | Đặt ảnh bìa khóa (D35). `multipart/form-data`, phần tên `file`. Mỗi khóa một ảnh: đặt ảnh mới thì thay ảnh cũ. `200` kèm `{ "coverImageUrl": "/api/courses/{slug}/cover?v=..." }`; `404` không có khóa; `413` ảnh lớn hơn 1 MB; `415` không phải PNG, JPEG hoặc WebP (nhận diện bằng nội dung tệp, không tin đuôi tệp hay `Content-Type` do trình duyệt khai báo). Khách → `401`, học sinh → `403`, thiếu CSRF → `403` |
 | DELETE | `/api/admin/courses/{id}/cover` | Bỏ ảnh bìa khóa. `204` (cũng `204` khi khóa chưa có ảnh); `404` không có khóa |
 | GET | `/api/admin/lessons` | Mọi bài kể cả Nháp; lọc `?courseId=&status=`, phân trang. Xem "Bài học (Admin)" bên dưới |
@@ -257,7 +298,7 @@ An toàn: không có công cụ ghi/xóa; không để LLM sinh SQL; công cụ 
 | GET | `/api/admin/users` | Danh sách người dùng, tìm theo email/tên (`?q=`), phân trang. Xem "Người dùng (Admin)" bên dưới |
 | PATCH | `/api/admin/users/{id}/status` | Khóa/mở: `{ "enabled": false }`. `200` kèm người dùng; `400`; `404`; `409` tự khóa mình hoặc khóa Admin cuối cùng. Khóa xong thì mọi session của người đó bị xóa |
 | POST | `/api/admin/users/{id}/reset-password` | Đặt mật khẩu tạm và trả về **một lần** để Admin báo cho học sinh; không ghi mật khẩu vào log. `200`; `404`; `409` tự đặt lại cho mình hoặc tài khoản Google. Mọi session của người đó bị xóa |
-| POST | `/api/admin/knowledge/reindex` | Dựng lại toàn bộ đoạn tri thức từ các bài Đã đăng |
+| POST | `/api/admin/knowledge/reindex` | Dựng lại toàn bộ đoạn tri thức của mọi bài (`200` `{ "lessons", "chunks" }`). Bình thường không cần: tạo, sửa, xóa bài cập nhật chỉ mục ngay, và bài chưa có đoạn được chia khi ứng dụng khởi động. Quyền đọc đoạn lọc lúc truy vấn, nên bài Nháp cũng được chia đoạn |
 
 ### Tổng quan (Admin) — `GET /api/admin/dashboard`
 
@@ -266,9 +307,19 @@ An toàn: không có công cụ ghi/xóa; không để LLM sinh SQL; công cụ 
   "users": { "total": 12, "newLast7Days": 3 },
   "lessons": { "total": 7, "draft": 2, "published": 5 },
   "courses": [{ "courseId": 1, "slug": "tin-hoc-10", "title": "Tin học 10", "draft": 1, "published": 3 }],
-  "learning": { "activeLearners": 4, "completedLessons": 9 }
+  "learning": { "activeLearners": 4, "completedLessons": 9 },
+  "sales": {
+    "revenueVnd": 1300000, "revenueLast30DaysVnd": 800000,
+    "orders": { "pending": 1, "paid": 3, "expired": 2, "refunded": 1 },
+    "needsRefund": 1, "activeEnrollments": 6,
+    "daily": [{ "date": "2026-11-29", "revenueVnd": 800000, "orders": 2 }],
+    "topCourses": [{ "courseId": 1, "title": "Excel thực hành", "orders": 2, "revenueVnd": 1000000 }],
+    "recentOrders": [{ "code": "SXABCDEFGH", "courseTitle": "Excel thực hành", "amountVnd": 500000, "status": "PAID", "createdAt": "2026-11-29T01:00:00Z" }]
+  }
 }
 ```
+
+- `sales`: `revenueVnd` là tổng tiền các đơn **đang** ở trạng thái `PAID` (đơn đã hoàn không tính; đơn trả thừa chờ hoàn vẫn tính tới khi hoàn). `daily` đúng 14 phần tử theo giờ Việt Nam, cũ nhất trước. `topCourses` và `recentOrders` tối đa 5, không kèm thông tin người mua. Trước khi đếm, đơn quá hạn được chuyển `EXPIRED`.
 
 - Chỉ có số tổng hợp, không có email hay tên của ai. `401` chưa đăng nhập, `403` không phải `ADMIN`; chỉ cho `GET`.
 - `users.total`: mọi tài khoản (kể cả Admin và tài khoản bị khóa). `users.newLast7Days`: tài khoản tạo từ đúng 7 ngày trước giờ gọi trở đi.
@@ -287,7 +338,7 @@ An toàn: không có công cụ ghi/xóa; không để LLM sinh SQL; công cụ 
 - `status`: tùy chọn, `DRAFT`, `PUBLISHED` hoặc `ARCHIVED` (gửi bằng tên; gửi số → `400`). `tuitionVnd`: tùy chọn, số nguyên đồng từ 0 đến 1000000000 (có phần lẻ → `400`); 0 là chưa có học phí. **Bỏ trống một trong hai khi sửa thì giữ giá trị cũ**; khi tạo thì là `DRAFT` và 0.
 - Chỉ khóa `PUBLISHED` hiện ở `GET /api/courses` và `GET /api/courses/{slug}/lessons`. `status` cũng quyết định ai đọc được bài (xem "Quyền đọc bài"), nhưng **chưa ảnh hưởng** tới ảnh bìa khóa (trang quản trị dùng chung đường dẫn đó).
 - `accessType`: tùy chọn, `FREE` hoặc `PAID` (gửi bằng tên; gửi số → `400`). Bỏ trống khi sửa thì giữ giá trị cũ; khi tạo thì là `PAID`.
-- `categoryId`, `level` (`BASIC`, `ADVANCED`, `EXPERT`), `totalHours` (0–10000): tùy chọn, cùng quy tắc bỏ trống. Khi tạo mà bỏ trống thì vào nhóm "Khóa cho thiếu niên", `BASIC`, 0 giờ. `categoryId` không tồn tại → `404` "Không tìm thấy nhóm khóa học", khóa không đổi.
+- `categoryId`, `level` (`BASIC`, `ADVANCED`, `EXPERT`), `totalHours` (0–10000): tùy chọn, cùng quy tắc bỏ trống. Khi tạo mà bỏ trống thì vào nhóm đứng đầu danh sách (chưa có nhóm nào → `409`), `BASIC`, 0 giờ. `categoryId` không tồn tại → `404` "Không tìm thấy nhóm khóa học", khóa không đổi.
 
 - `slug`: bắt buộc, tối đa 100 ký tự, chỉ chữ thường không dấu, số và dấu gạch ngang giữa các từ (`tin-hoc-10`; không nhận `Tin-Hoc`, `tin_hoc`, `-tin`, `tin--hoc`).
 - `title`: bắt buộc, tối đa 200 ký tự. `description`: tùy chọn, tối đa 500 ký tự; chỉ có khoảng trắng thì lưu `null`. `sortOrder`: bắt buộc, số nguyên không âm.
@@ -337,6 +388,12 @@ Tạo và sửa dùng cùng một body:
 - **Xóa:** xóa một ảnh bằng `DELETE /api/admin/images/{id}`; xóa bài kéo theo toàn bộ ảnh của bài (`ON DELETE CASCADE`). Chưa có giới hạn số ảnh mỗi bài.
 - Chỉ `ADMIN` được tải lên, liệt kê, xóa (khách → `401`, học sinh → `403`, thiếu CSRF → `403`).
 
+## Trang thông tin
+
+| Method | Đường dẫn | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/api/site/pages/{slug}` | Công khai | Trang `huong-dan-thanh-toan`, `lien-he` hoặc `chinh-sach` (tóm tắt, cho chatbot): `{ slug, title, path, contentMd }`. Slug khác → `404`. Nội dung nằm trong ứng dụng, chatbot trả lời từ cùng nội dung đó |
+
 ## Hệ thống
 
 | Method | Đường dẫn | Quyền | Mô tả |
@@ -345,7 +402,7 @@ Tạo và sửa dùng cùng một body:
 
 ## Bản nháp 2.0 (chưa áp dụng)
 
-**Trạng thái: bản nháp thiết kế, chờ duyệt. Chưa có mã nào cho các endpoint dưới đây (`Planned`).** Đề tài Trung tâm Tin học SPACE-X (D38), nguồn `docs/SPACE-X-2.0.md` mục 7 và 7.1. Phần này nói về **chatbot tư vấn** và **yêu cầu tư vấn**; các API danh mục khóa, lớp, đơn và thanh toán sẽ được thiết kế riêng khi tới Tuần 7–8. Khi cài đặt, mục này **thay thế** mục "Trợ lý AI" ở trên: `POST /api/agent/ask` từ "Đăng nhập" thành "Công khai", bỏ công cụ `findLessons`, đổi dạng trích dẫn.
+**Cập nhật 2026-11-29: phần chatbot dưới đây đã bị thay bằng mục "Trợ lý AI" ở trên (mô hình D40, D41); giữ lại để tham khảo, không phải hiện trạng. Yêu cầu tư vấn chưa quyết.** Trạng thái cũ: bản nháp thiết kế, chờ duyệt. Đề tài Trung tâm Tin học SPACE-X (D38), nguồn `docs/SPACE-X-2.0.md` mục 7 và 7.1. Phần này nói về **chatbot tư vấn** và **yêu cầu tư vấn**; các API danh mục khóa, lớp, đơn và thanh toán sẽ được thiết kế riêng khi tới Tuần 7–8. Khi cài đặt, mục này **thay thế** mục "Trợ lý AI" ở trên: `POST /api/agent/ask` từ "Đăng nhập" thành "Công khai", bỏ công cụ `findLessons`, đổi dạng trích dẫn.
 
 ### Quy ước riêng cho API công khai có ghi (chatbot, yêu cầu tư vấn)
 
@@ -529,5 +586,5 @@ Khung chat không giữ trạng thái "đang trả lời" khi đóng rồi mở 
 
 ## Ghi chú
 
-- Giới hạn tần suất gọi chatbot/Agent (số yêu cầu mỗi phút mỗi người dùng) sẽ chốt ở Tuần 7 sau khi biết hạn mức thật của nhà cung cấp AI.
+- Giới hạn tần suất của trợ lý AI (mặc định 20 câu mỗi phiên và 60 câu mỗi IP trong một giờ) chưa dựa trên hạn mức thật của nhà cung cấp AI.
 - Danh sách này cập nhật cùng nhánh khi cài đặt từng endpoint.

@@ -16,6 +16,53 @@ Mẫu một mục:
 
 ---
 
+## 2026-11-29 — Hoàn thiện RAG
+- **Nhánh:** `feat/rag-improvements` (tạo từ `feat/site-pages-cart` ở `2308df9`).
+- **Đã làm:**
+  - Truy xuất mới (D43): lọc quyền trong SQL như cũ, xếp hạng BM25 trên âm tiết bỏ dấu và cặp âm tiết (`PassageRanker`, `KnowledgeSearch`).
+  - `searchKnowledge` tìm cả trang hướng dẫn thanh toán, liên hệ, tóm tắt chính sách; khách chỉ nhận các trang này.
+  - Trích dẫn kèm `#muc-…`; trang bài cuộn tới đúng mục.
+  - Model dự phòng `GEMINI_FALLBACK_MODEL`.
+- **Kiểm tra:** test viết trước, đỏ (backend lỗi biên dịch, `LessonPage` 1 test) rồi xanh. Hit@3 trên 30 câu: FULLTEXT cũ 24/30, mới 28/30. Backend 585 test không cần Docker qua. Frontend 732 test, lint, `tsc`, build sạch. 297 test tích hợp MySQL 8.4 thật qua, chạy hai đợt (121 rồi 176) vì đợt đầu bị ngắt khi máy ngủ.
+- **Lỗi gặp và cách sửa:** test đo Hit@3 lỗi vì database test đã có sẵn tài khoản Admin (lọc theo email).
+- **Học được:** (điền theo ý bạn)
+- **Chưa kiểm:** model dự phòng chưa thử với nhà cung cấp quá tải thật; chưa xem trích dẫn mới bằng trình duyệt; chưa deploy.
+
+## 2026-11-29 — Menu đầu trang, giỏ hàng, tin tức, trang thanh toán và liên hệ, khung chat mới
+- **Nhánh:** `feat/site-pages-cart` (tạo từ `feat/ui-training-center`).
+- **Đã làm:** đầu trang hai hàng, mục "Khóa học" xổ lĩnh vực và khóa nổi bật; giỏ hàng ở trình duyệt (mỗi khóa một đơn); 5 bài tin tức cố định; `GET /api/site/pages/{slug}` đọc `resources/site/*.md` cho trang thanh toán và liên hệ; tiêu đề trong bài có id; làm lại khung chat. Quyết định D42.
+- **Kiểm tra:** `npx vitest run` 56 file, 730 test qua; lint, `tsc`, build sạch; `SitePageControllerTest` 4 test qua. Xem bằng Chrome ở máy: bảng khóa học, khung chat có trích dẫn, trang giỏ hàng.
+- **Học được:** (điền theo ý bạn)
+- **Chưa kiểm:** chưa deploy.
+
+## 2026-11-29 — Giao diện kiểu trung tâm đào tạo
+- **Nhánh:** `feat/ui-training-center` (tạo từ `feat/orders` ở `44993c6`).
+- **Lý do:** giao diện cũ còn đơn điệu; tham khảo cách bố cục của trang một trung tâm đào tạo, không lấy nội dung hay ảnh.
+- **Đã làm:** đầu trang và chân trang nền navy (chỉ dùng logo nền tối); banner trang chủ tràn viền với hình minh họa SVG tự vẽ, hai nút, ô tìm và số liệu thật; nút chọn nhóm dạng viên thuốc; thẻ khóa 4 cột, học phí màu nổi bật; hình bìa mặc định nhiều màu có biểu tượng theo chủ đề đoán từ slug; đầu trang khóa có thông tin khóa; trang danh sách có banner và khung bộ lọc. Thêm bảng màu `brand`, `highlight` cho cả chế độ sáng và tối, có test tương phản. Đầu trang chỉ dính từ màn hình rộng 768 px.
+- **Kiểm tra:** test viết trước, chạy đỏ 7 chỗ rồi viết giao diện; `npx vitest run` 49 file, 693 test qua; lint và build sạch. Xem bằng Chrome ở máy: trang chủ, danh sách khóa, trang khóa, đăng nhập (1366 px, sáng) và trang chủ ở 375 px chế độ tối, không tràn ngang.
+- **Lỗi gặp và cách sửa:** tiêu đề banner ngắt giữa "Tin học" và số liệu xuống dòng (chỉnh bố cục); đầu trang cao 167 px trên điện thoại mà dính (bỏ dính ở màn hẹp).
+- **Học được:** (điền theo ý bạn)
+- **Chưa kiểm:** chưa chạy lại test backend (không đổi mã Java); chưa xem lại các trang quản trị, trang bài, đơn hàng sau khi đổi giao diện; chưa deploy.
+
+## 2026-11-29 — B2, B3, B4: đơn hàng, giao diện mua khóa, trợ lý AI
+- **Nhánh:** `feat/orders` (tạo từ `main` ở `5f0f3be`, sau khi PR #61 gộp).
+- **Đã làm:**
+  - B2: `V8__create_orders_payments.sql` (`orders`, `payments`, `payment_events`); tạo đơn với giá do server chốt, trả đơn đang chờ, hết hạn 24 giờ kiểm khi đọc; chuỗi VietQR; Admin xác nhận tay, ghi tiền và cấp ghi danh trong một transaction; khóa đã có đơn không xóa được.
+  - B3: `POST /api/courses/{slug}/enroll`, `GET /api/me/courses`, `accessType` ở danh sách khóa; khung giá và nút ghi danh ở trang khóa; trang đơn hàng có mã QR (`qrcode-generator`), "Đơn hàng của tôi", "Khóa học của tôi", trang quản trị đơn; dải báo "Môi trường thử nghiệm".
+  - B4: chia đoạn bài học vào `knowledge_chunks` (tạo, sửa bài thì cập nhật; chia bù khi khởi động); `POST /api/agent/ask` với 3 tool chỉ đọc (D41), trích dẫn chỉ từ nguồn đã truy xuất, quyền lọc bằng cùng quy tắc đọc bài, che email và số điện thoại, giới hạn số câu; khung chat; mục "Trợ lý AI" ở Chính sách bảo mật.
+- **Kiểm tra:**
+  - Backend: 563 test không cần Docker qua; 295 test tích hợp MySQL 8.4 thật chạy, 2 đỏ do test cũ đếm số trường, sửa xong chạy lại qua. Frontend: `npx vitest run` 49 file, 690 test qua; `tsc`, lint, build sạch (còn cảnh báo tệp JS lớn hơn 500 kB).
+  - Chạy ứng dụng thật ở máy: `V7`, `V8` migrate trên database cũ ở máy; chia 152 đoạn cho 31 bài; script gọi API qua trọn luồng mua khóa đạt mọi mục; hỏi thử Gemini thật; xem bằng Chrome trang khóa, trang thanh toán, "Khóa học của tôi" và khung chat ở màn hình 375 px, console không lỗi.
+- **Lỗi gặp và cách sửa:**
+  - `gemini-3.5-flash` trả `503` hoặc quá thời gian chờ (nhà cung cấp quá tải); đổi sang `gemini-3.5-flash-lite` bằng biến môi trường thì trả lời trong 1 đến 4 giây.
+  - Hỏi "khóa miễn phí" chỉ liệt kê 5/7 khóa không báo còn nữa, và hiện cả thẻ khóa không liên quan: thêm `totalFound` và chỉ đưa thẻ của khóa được trích dẫn.
+  - Lọc "học phí tối đa" tính cả khóa trả phí chưa công bố giá: sửa, thêm test.
+  - Trang thanh toán ở màn hình hẹp ngắt giữa từ: sửa bố cục.
+- **Học được:** (điền theo ý bạn)
+- **Chưa kiểm:** trang quản trị đơn chưa xem bằng trình duyệt; chưa deploy, `V7` và `V8` chưa chạy trên Aiven; chưa đo Hit@3 và chưa thử bộ câu tấn công trên mô hình thật.
+- **Giới hạn đã biết:** giới hạn số câu theo IP né được bằng header giả nên người cố ý có thể làm cạn hạn mức AI; đổi khóa từ miễn phí sang trả phí thì người đã bấm "Học miễn phí" vẫn đọc được; chưa có hoàn tiền, cấp quyền tay, VNPay, email.
+- **Tiếp theo:** làm đẹp giao diện (nhánh `feat/ui-redesign`); B6: Pull Request, đặt `GEMINI_API_KEY` và `GEMINI_MODEL` trên Render, kiểm bản thật.
+
 ## 2026-11-27 — B1: migration `V7`, quyền đọc bài, giới hạn số lần đăng nhập
 - **Nhánh:** `feat/access-rules` (tạo từ `main` ở `ea96523`, sau khi PR #60 gộp).
 - **Đã làm:**

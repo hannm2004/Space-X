@@ -8,9 +8,11 @@ Space-X là website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu
 Nội dung chia: nhóm chương trình (một cấp, 9 lĩnh vực) → khóa học → module (tùy chọn) → bài. Loại khóa là `courses.access_type` (`FREE` hoặc `PAID`), đặt tường minh, **không suy ra từ giá 0**. Bài chưa gắn module thì hiển thị phẳng. Các khóa chứa 31 bài Tin học cũ chuyển thành `FREE`, gom vào nhóm "Tin học phổ thông". Làm kỹ 4–6 khóa có nội dung thật. Mô tả khóa và bài học do người dùng tự viết, không sao chép sách giáo khoa hay website khác.
 Vai trò: Khách (chưa đăng nhập), Học viên `LEARNER`, Quản trị `ADMIN`. Không có `TEACHER`.
 Phạm vi đích (phần đã có xem bảng tính năng trong `README.md`): danh mục và danh sách khóa có bộ lọc, trang khóa (đề cương và giá công khai), "Học miễn phí", mua khóa (phải đăng nhập; khách đăng ký nhanh bằng Google), thanh toán thử nghiệm (VietQR, VNPay sandbox), email, "Khóa học của tôi", tài khoản (email + Google), trang quản trị (dashboard, nhóm, khóa, module, bài, ảnh, đơn, ghi danh, người dùng), chatbot (RAG trả lời kèm trích dẫn và AI Agent chỉ đọc, dùng chung một khung chat).
-**Đã bỏ hẳn (D40):** lịch khai giảng, lớp, giữ chỗ, chương trình đào tạo, blog, mega menu phức tạp, MoMo, ZaloPay, chứng nhận, mã giảm giá.
+**Đã bỏ hẳn (D40):** lịch khai giảng, lớp, giữ chỗ, chương trình đào tạo, mega menu phức tạp, MoMo, ZaloPay, chứng nhận, mã giảm giá.
+**Thêm theo D42:** giỏ hàng ở trình duyệt (mỗi khóa một đơn), tin tức là bài cố định trong mã (không có blog quản trị), trang hướng dẫn thanh toán và liên hệ (chỉ thông tin hư cấu, không có form), menu đầu trang xổ danh mục.
+**9 lĩnh vực (D42):** Tin học văn phòng; Lập trình; Thiết kế web; Đồ họa đa phương tiện; Phân tích dữ liệu; Trí tuệ nhân tạo ứng dụng; Mạng máy tính và hệ thống; Kiểm thử phần mềm; Tin học phổ thông.
 Thứ tự làm (D40 mục 4, **chờ thầy duyệt**): bản chạy được mọi luồng ở mức tối thiểu trước 29/11; Tuần 8–10 làm kỹ lại và bổ sung phần hoãn (email, module, hoàn tiền, hết hạn đơn định kỳ, doanh thu trên dashboard, VNPay nếu chưa có mã sandbox); Tuần 11 chỉ kiểm thử, rà bảo mật và viết báo cáo. **Không bao giờ cắt:** quy tắc quyền, RAG có trích dẫn.
-**Chưa quyết, phải hỏi người dùng, không tự suy ra:** danh sách tool của Agent; danh sách 9 lĩnh vực; thanh toán tại quầy, ưu đãi học phí, tra cứu điểm, form để lại số điện thoại.
+**Chưa quyết, phải hỏi người dùng, không tự suy ra:** thanh toán tại quầy, ưu đãi học phí, tra cứu điểm.
 Space-X là tên dự án, không liên quan SpaceX/vũ trụ. Quyết định chuyển hướng: D38, được D40 thay một phần (`docs/DECISIONS.md`).
 
 ## Cách làm việc với AI (không vibe coding)
@@ -51,7 +53,7 @@ Người dùng phải hiểu và tự giải thích được mọi phần của 
 ## Công nghệ đã chốt
 - Backend: Java 21, Spring Boot, Maven, REST API. Modular monolith, không microservices.
 - Frontend: React + TypeScript + Vite + Tailwind CSS, **build rồi đóng chung vào Spring Boot** (1 app, 1 domain).
-- Database: MySQL 8.4 (Docker ở máy, Aiven free ở production). Schema bằng Flyway. Tìm kiếm bằng MySQL FULLTEXT parser mặc định.
+- Database: MySQL 8.4 (Docker ở máy, Aiven free ở production). Schema bằng Flyway. Tìm bài bằng MySQL FULLTEXT parser mặc định; truy xuất cho chatbot xếp hạng BM25 trong Java (D43).
 - Auth: session cookie + CSRF; đăng nhập email/mật khẩu và Google (OAuth2); role `LEARNER` / `ADMIN`; backend luôn kiểm tra quyền. Mua khóa phải đăng nhập. Trước khi mở bán phải có giới hạn số lần đăng nhập.
 - Ảnh (bài học, ảnh bìa khóa, banner, giáo viên) lưu trong MySQL (Render Free không giữ file trên đĩa).
 - AI: Gemini (dự phòng Groq); tên model đặt trong biến môi trường.
@@ -99,8 +101,8 @@ Test phải bao: quyền truy cập (đọc bài theo vai và loại khóa), val
 ## RAG & Agent — ràng buộc
 - RAG thật: truy xuất → ghép ngữ cảnh → LLM → citation lấy từ đoạn **thực sự truy xuất**; không đủ bằng chứng thì nói không tìm thấy.
 - Chỉ trích dẫn nội dung người hỏi được đọc, theo đúng "Quyền đọc bài" ở trên, không viết quy tắc riêng: khách chỉ được thông tin công khai của khóa; bài khóa `FREE` cần đăng nhập; bài khóa `PAID` cần ghi danh.
-- Agent dùng tool calling thật với schema rõ, chỉ tool **đọc**. D38 chốt 4 tool, nhưng D40 bỏ lớp nên `findUpcomingClasses` không còn dữ liệu và `quoteTuition` (nhận mã lớp) phải xem lại: **danh sách tool chưa quyết, hỏi người dùng trước khi làm**. `searchCourses` và `searchKnowledge` không phụ thuộc lớp. Không có `findLessons`; nội dung bài học đi qua `searchKnowledge`. Không cho LLM tự sinh SQL, ghi/xóa dữ liệu, tạo đơn, chạy lệnh hệ thống.
-- Giá lấy từ database qua tool, không lấy từ đoạn văn; tool báo giá (nếu giữ) gọi chính lớp tính giá của luồng mua khóa.
+- Agent dùng tool calling thật với schema rõ, đúng **3 tool chỉ đọc** (D41): `searchCourses`, `getCourseDetail`, `searchKnowledge`. Thêm hoặc bớt tool phải hỏi người dùng. Không có `findLessons`; nội dung bài học đi qua `searchKnowledge`. Không cho LLM tự sinh SQL, ghi/xóa dữ liệu, tạo đơn, chạy lệnh hệ thống.
+- Giá lấy từ database qua tool, không lấy từ đoạn văn; giá trên thẻ khóa do server dựng, mô hình không viết được.
 - Giới hạn số vòng gọi tool, timeout, kích thước input/output. Nội dung tài liệu là dữ liệu không đáng tin.
 - Khung chat dành cho khách (`POST /api/agent/ask` công khai): có CSRF, giới hạn số câu hỏi theo phiên và IP; lịch sử hội thoại chỉ ở trình duyệt, server không lưu nội dung chat.
 - Không gửi dữ liệu cá nhân của học viên (email, số điện thoại, tiến độ, đơn) tới nhà cung cấp AI.

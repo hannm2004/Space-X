@@ -132,6 +132,17 @@ class AdminCourseServiceTest {
     }
 
     @Test
+    void khongXoaKhoaDaCoDonHang() {
+        Course khoa = Course.create("tin-hoc-10", "Tin học 10", null, 1);
+        when(courseRepository.findById(5L)).thenReturn(Optional.of(khoa));
+        when(courseRepository.countOrders(5L)).thenReturn(1L);
+
+        assertThatThrownBy(() -> service.delete(5L)).isInstanceOf(CourseHasOrdersException.class);
+
+        verify(courseRepository, never()).delete(any(Course.class));
+    }
+
+    @Test
     void taoKhoaVaoDungNhomDaChonKemTrinhDoVaSoGio() {
         when(categoryRepository.existsById(7L)).thenReturn(true);
         when(courseRepository.saveAndFlush(any(Course.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -141,7 +152,7 @@ class AdminCourseServiceTest {
         assertThat(response.categoryId()).isEqualTo(7L);
         assertThat(response.level()).isEqualTo(CourseLevel.EXPERT);
         assertThat(response.totalHours()).isEqualTo(60);
-        verify(categoryRepository, never()).findBySlug(any());
+        verify(categoryRepository, never()).findAllByOrderBySortOrderAscIdAsc();
     }
 
     @Test
@@ -250,7 +261,7 @@ class AdminCourseServiceTest {
     private void coNhomMacDinh() {
         Category nhom = mock(Category.class);
         when(nhom.getId()).thenReturn(3L);
-        when(categoryRepository.findBySlug("khoa-cho-thieu-nien")).thenReturn(Optional.of(nhom));
+        when(categoryRepository.findAllByOrderBySortOrderAscIdAsc()).thenReturn(List.of(nhom, mock(Category.class)));
     }
 
     @Test
@@ -438,5 +449,15 @@ class AdminCourseServiceTest {
         when(courseRepository.findAllByOrderBySortOrderAscIdAsc()).thenReturn(List.of());
 
         assertThat(service.findAll()).isEmpty();
+    }
+
+    @Test
+    void chuaCoNhomNaoThiKhongTaoDuocKhoa() {
+        when(categoryRepository.findAllByOrderBySortOrderAscIdAsc()).thenReturn(List.of());
+
+        assertThatThrownBy(() -> service.create(request("khoa-moi")))
+                .isInstanceOf(CategoryActionNotAllowedException.class);
+
+        verify(courseRepository, never()).saveAndFlush(any(Course.class));
     }
 }

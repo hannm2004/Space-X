@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 
 // Ô tìm bài học dùng ở trang chủ và trang kết quả. Từ khóa nằm trong địa chỉ (?q=) để chia sẻ và tải lại được.
 // 200 ký tự là giới hạn của API; từ khóa trống thì không làm gì (API sẽ trả 400).
-export default function SearchForm({ initialQuery = '' }: { initialQuery?: string }) {
+export default function SearchForm({ initialQuery = '', onBrand = false }: { initialQuery?: string; onBrand?: boolean }) {
   const navigate = useNavigate()
   const [value, setValue] = useState(initialQuery)
 
@@ -28,7 +28,7 @@ export default function SearchForm({ initialQuery = '' }: { initialQuery?: strin
         onChange={(event) => setValue(event.target.value)}
         className="field min-w-0 flex-1 py-2.5"
       />
-      <button type="submit" className="btn btn-primary">
+      <button type="submit" className={onBrand ? 'btn btn-light' : 'btn btn-primary'}>
         Tìm
       </button>
     </form>

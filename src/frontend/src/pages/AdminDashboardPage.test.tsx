@@ -30,6 +30,27 @@ const DASHBOARD: AdminDashboard = {
     { courseId: 2, slug: 'tin-hoc-11', title: 'Tin học 11', draft: 0, published: 0 },
   ],
   learning: { activeLearners: 4, completedLessons: 9 },
+  sales: {
+    revenueVnd: 1300000,
+    revenueLast30DaysVnd: 800000,
+    orders: { pending: 1, paid: 3, expired: 2, refunded: 4 },
+    needsRefund: 1,
+    activeEnrollments: 6,
+    daily: [
+      { date: '2026-11-28', revenueVnd: 0, orders: 0 },
+      { date: '2026-11-29', revenueVnd: 800000, orders: 2 },
+    ],
+    topCourses: [{ courseId: 1, title: 'Excel thực hành', orders: 2, revenueVnd: 1000000 }],
+    recentOrders: [
+      {
+        code: 'SXABCDEFGH',
+        courseTitle: 'Excel thực hành',
+        amountVnd: 500000,
+        status: 'PAID',
+        createdAt: '2026-11-29T01:00:00Z',
+      },
+    ],
+  },
 }
 
 function LoginStub() {
@@ -121,7 +142,7 @@ describe('AdminDashboardPage — số liệu', () => {
     renderPage()
 
     expect(await screen.findByText('Chưa có khóa học nào.')).not.toBeNull()
-    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.queryByRole('table', { name: 'Số bài theo khóa' })).toBeNull()
   })
 
   // Các liên kết sang trang quản lý nằm ở thanh "Quản trị" chung của khu quản trị (App.test.tsx), không lặp ở đây.
@@ -141,5 +162,62 @@ describe('AdminDashboardPage — số liệu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(await screen.findByRole('region', { name: 'Người dùng' })).not.toBeNull()
     expect(fetchAdminDashboardMock).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('AdminDashboardPage — bán hàng', () => {
+  it('hiện doanh thu, số đơn theo trạng thái và số quyền học đang mở', async () => {
+    renderPage()
+
+    const sales = within(await screen.findByRole('region', { name: 'Bán hàng' }))
+    expect(sales.getByText('1.300.000 đ')).not.toBeNull()
+    expect(sales.getByText('800.000 đ')).not.toBeNull()
+    expect(sales.getByText('Đã thanh toán')).not.toBeNull()
+    expect(sales.getByText('Chờ thanh toán')).not.toBeNull()
+    expect(sales.getByText('Quyền học đang mở')).not.toBeNull()
+  })
+
+  it('đơn cần hoàn tiền có liên kết tới đúng bộ lọc', async () => {
+    renderPage()
+
+    const link = await screen.findByRole('link', { name: '1 đơn cần hoàn tiền' })
+    expect(link.getAttribute('href')).toBe('/quan-tri/don-hang?canHoan=1')
+  })
+
+  it('biểu đồ doanh thu theo ngày có cột cho từng ngày và bảng số liệu đi kèm', async () => {
+    renderPage()
+
+    const chart = within(await screen.findByRole('figure', { name: 'Doanh thu 14 ngày gần nhất' }))
+    expect(chart.getAllByTestId('revenue-bar')).toHaveLength(2)
+    const table = within(chart.getByRole('table', { name: 'Doanh thu theo ngày' }))
+    expect(table.getByRole('row', { name: /29\/11\/2026 2 800\.000 đ/ })).not.toBeNull()
+  })
+
+  it('liệt kê khóa bán chạy và đơn mới nhất', async () => {
+    renderPage()
+
+    const top = within(await screen.findByRole('table', { name: 'Khóa bán chạy' }))
+    expect(top.getByRole('row', { name: /Excel thực hành 2 1\.000\.000 đ/ })).not.toBeNull()
+    const recent = within(screen.getByRole('table', { name: 'Đơn mới nhất' }))
+    expect(recent.getByText('SXABCDEFGH')).not.toBeNull()
+  })
+
+  it('chưa bán được gì thì nói rõ thay vì vẽ biểu đồ rỗng', async () => {
+    fetchAdminDashboardMock.mockResolvedValue({
+      ...DASHBOARD,
+      sales: {
+        ...DASHBOARD.sales,
+        daily: [{ date: '2026-11-29', revenueVnd: 0, orders: 0 }],
+        topCourses: [],
+        recentOrders: [],
+        needsRefund: 0,
+      },
+    })
+
+    renderPage()
+
+    expect(await screen.findByText('Chưa có doanh thu trong 14 ngày gần nhất.')).not.toBeNull()
+    expect(screen.getByText('Chưa có đơn hàng nào.')).not.toBeNull()
+    expect(screen.queryByRole('link', { name: /cần hoàn tiền/ })).toBeNull()
   })
 })

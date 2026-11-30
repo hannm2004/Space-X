@@ -88,6 +88,21 @@ describe('CourseCover', () => {
     expect(container.querySelector('img')?.getAttribute('src')).toBe('/api/courses/tin-hoc-10/cover?v=2')
   })
 
+  it('hình mặc định vẽ biểu tượng theo chủ đề đoán từ slug', () => {
+    const chuDe = (slug: string) =>
+      render(<CourseCover slug={slug} />).container.querySelector('[data-topic]')?.getAttribute('data-topic')
+
+    expect(chuDe('excel-nang-cao')).toBe('sheet')
+    expect(chuDe('word-van-phong')).toBe('document')
+    expect(chuDe('mang-may-tinh-co-ban')).toBe('network')
+    expect(chuDe('lap-trinh-python')).toBe('code')
+    expect(chuDe('phan-tich-du-lieu')).toBe('data')
+    expect(chuDe('ai-cho-nguoi-di-lam')).toBe('ai')
+    expect(chuDe('tin-hoc-10')).toBe('computer')
+    // "ai" phải là cả một từ: "hai-bai-tap" không phải khóa trí tuệ nhân tạo.
+    expect(chuDe('hai-bai-tap')).toBe('computer')
+  })
+
   it('nhận className để nơi dùng đặt cỡ và khung', () => {
     const { container } = render(<CourseCover slug="tin-hoc-10" className="w-28 border" />)
 

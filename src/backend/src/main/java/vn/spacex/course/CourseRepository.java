@@ -44,9 +44,13 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             nativeQuery = true)
     long countAccessible(@Param("id") Long id, @Param("userId") long userId, @Param("admin") boolean admin);
 
-    // Chưa có entity Enrollment nên đếm thẳng; tính cả ghi danh đã thu hồi vì dòng đó vẫn là lịch sử.
+    // Tính cả ghi danh đã thu hồi vì dòng đó vẫn là lịch sử.
     @Query(value = "select count(*) from enrollments e where e.course_id = :id", nativeQuery = true)
     long countEnrollments(@Param("id") Long id);
+
+    // Native để package course không phụ thuộc package order (order đã phụ thuộc course).
+    @Query(value = "select count(*) from orders o where o.course_id = :id", nativeQuery = true)
+    long countOrders(@Param("id") Long id);
 
     // Dùng khi sửa: slug hiện tại của chính khóa đó không bị tính là trùng.
     boolean existsBySlugAndIdNot(String slug, Long id);

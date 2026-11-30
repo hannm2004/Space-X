@@ -111,7 +111,7 @@ Bảng lưu session (Spring Session JDBC, từ việc 3.6) và bảng lịch s�
 | `courses` | `UNIQUE(slug)` | Tra theo URL |
 | `lessons` | `UNIQUE(slug)`, `(course_id, status, sort_order)`, `FULLTEXT ft_lessons_title_summary_content (title, summary, content_md)` (`V3`) | Danh sách bài theo khóa; tìm bài `GET /api/lessons?q=` (D29). Độ liên quan tính chung cho cả ba cột |
 | `lesson_progress` | `UNIQUE(user_id, lesson_id)` | Chống trùng; cột đầu là `user_id` nên cũng dùng được khi lấy tiến độ của một học sinh |
-| `knowledge_chunks` | `UNIQUE(lesson_id, chunk_index)`, `FULLTEXT(heading, content)` | Dựng lại đoạn, tìm kiếm |
+| `knowledge_chunks` | `UNIQUE(lesson_id, chunk_index)`, `FULLTEXT(heading, content)` | Dựng lại đoạn. Từ D43 chatbot xếp hạng trong Java nên chỉ mục FULLTEXT này không còn dùng; giữ vì không sửa migration đã chạy |
 
 ## 5. Quy tắc nghiệp vụ gắn với dữ liệu
 
@@ -140,11 +140,13 @@ Bảng lưu session (Spring Session JDBC, từ việc 3.6) và bảng lịch s�
 
 ## 6. Chia đoạn (chunking) và trích dẫn
 
-1. Khi một bài được đăng hoặc sửa, trong **một transaction**: xóa các đoạn cũ của bài đó rồi tạo đoạn mới.
-2. Cắt theo tiêu đề Markdown cấp 2 (`##`). Mục nào quá dài (khoảng trên 1500 ký tự) thì cắt tiếp theo đoạn văn.
-3. Mỗi đoạn lưu `heading` (tiêu đề mục) để hiển thị và liên kết.
-4. **Trích dẫn** gồm: tiêu đề bài, slug của bài, `heading` và `knowledge_chunks.id`, để người dùng mở đúng bài và đúng mục.
-5. Bài chuyển về `DRAFT` hoặc bị xóa thì các đoạn tương ứng biến mất khỏi chỉ mục.
+(Cài đặt ngày 2026-11-29, `Tested`.)
+
+1. Khi một bài được tạo hoặc sửa, trong **một transaction** với việc ghi bài: xóa các đoạn cũ của bài đó rồi tạo đoạn mới. Bài có sẵn chưa có đoạn được chia khi ứng dụng khởi động.
+2. Cắt theo tiêu đề Markdown (`#` đến `######`, bỏ qua dấu `#` trong khối mã). Mục dài hơn 1200 ký tự thì cắt tiếp theo đoạn văn. Ảnh chỉ giữ chú thích.
+3. Mỗi đoạn lưu `heading` (tiêu đề mục; phần mở đầu dùng tên bài) để hiển thị.
+4. **Trích dẫn** gồm tên bài, tên mục và đường dẫn tới bài (chưa nhảy tới đúng mục).
+5. Mọi bài đều được chia đoạn, kể cả bài Nháp. Quyền đọc đoạn lọc ngay trong truy vấn bằng cùng quy tắc đọc bài, nên đổi trạng thái bài hay loại khóa không cần dựng lại chỉ mục. Xóa bài thì đoạn bị xóa theo (`CASCADE`).
 
 ## 6b. Ghi chú về migration V1
 
@@ -181,6 +183,16 @@ File `V7__add_access_rules.sql` (`Tested` 2026-11-27, chưa deploy).
 | Bù quyền | Mỗi cặp người dùng và khóa đã có `lesson_progress` được một dòng `ACTIVE`, `source = 'MIGRATION'` |
 
 Quy tắc quyền đọc dùng bảng này được mô tả ở `docs/API.md`, mục "Quyền đọc bài".
+
+## 7c. Migration `V8`: đơn hàng và thanh toán (D40)
+
+File `V8__create_orders_payments.sql` (`Tested` 2026-11-29, chưa deploy). Thời điểm do ứng dụng ghi theo giờ UTC.
+
+| Bảng | Cột chính | Ràng buộc |
+|---|---|---|
+| `orders` | `code`, `user_id`, `course_id`, `amount_vnd` (giá chốt lúc tạo), `status` (`PENDING_PAYMENT`, `PAID`, `EXPIRED`, `REFUNDED`), `expires_at`, `paid_at` | `code` duy nhất; cột sinh `pending_course_id` cùng chỉ mục duy nhất `(user_id, pending_course_id)` giữ đúng một đơn đang chờ cho mỗi người và khóa; số tiền dương; đơn `PAID`/`REFUNDED` phải có `paid_at`; khóa ngoại chặn xóa người dùng và khóa |
+| `payments` | `order_id`, `method` (`VIETQR`, `VNPAY`), `amount_vnd`, `reference`, `confirmed_by`, `needs_refund`, `paid_at` | `(method, reference)` duy nhất nên một giao dịch chỉ ghi một lần; chuyển khoản phải có người xác nhận |
+| `payment_events` | `order_id` (có thể rỗng), `source` (`ADMIN`, `VNPAY`), `result`, `reference`, `amount_vnd`, `actor_id` | Nhật ký chỉ thêm; sự kiện của Admin phải có `actor_id` |
 
 ## 8. Bản nháp 2.0 (chưa áp dụng)
 

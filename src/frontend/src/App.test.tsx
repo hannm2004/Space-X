@@ -6,6 +6,7 @@ import { fetchHealth } from './api'
 import { fetchCurrentUser, fetchProfile, logout } from './authApi'
 import { fetchCatalog, fetchCategories } from './catalogApi'
 import { ApiError } from './client'
+import { fetchAdminOrders, fetchMyCourses, fetchMyOrders, fetchOrder } from './orderApi'
 import { fetchCourses, fetchLesson, fetchLessons, fetchProgress, recordProgress, searchLessons } from './learningApi'
 
 vi.mock('./api', () => ({ fetchHealth: vi.fn() }))
@@ -19,6 +20,20 @@ vi.mock('./authApi', () => ({
   updateDisplayName: vi.fn(),
 }))
 vi.mock('./catalogApi', () => ({ fetchCatalog: vi.fn(), fetchCategories: vi.fn() }))
+vi.mock('./siteApi', () => ({
+  fetchSitePage: vi.fn().mockImplementation((slug: string) =>
+    Promise.resolve({ slug, title: slug === 'lien-he' ? 'Liên hệ' : 'Hướng dẫn thanh toán', contentMd: '## Mục' }),
+  ),
+}))
+vi.mock('./orderApi', () => ({
+  fetchMyCourses: vi.fn(),
+  fetchMyOrders: vi.fn(),
+  fetchOrder: vi.fn(),
+  fetchAdminOrders: vi.fn(),
+  confirmOrder: vi.fn(),
+  createOrder: vi.fn(),
+  enrollFree: vi.fn(),
+}))
 vi.mock('./learningApi', () => ({
   fetchCourses: vi.fn(),
   fetchLessons: vi.fn(),
@@ -34,7 +49,24 @@ beforeEach(() => {
   vi.mocked(logout).mockReset()
   vi.mocked(logout).mockResolvedValue(undefined)
   vi.mocked(fetchHealth).mockResolvedValue('UP')
-  vi.mocked(fetchCatalog).mockResolvedValue([])
+  vi.mocked(fetchCatalog).mockResolvedValue([
+    {
+      id: 1,
+      slug: 'tin-hoc-10',
+      title: 'Tin học 10',
+      description: null,
+      lessonCount: 1,
+      category: { id: 1, slug: 'thieu-nien', name: 'Khóa cho thiếu niên' },
+      level: 'BASIC',
+      totalHours: 0,
+      tuitionVnd: 0,
+      accessType: 'FREE',
+    },
+  ])
+  vi.mocked(fetchMyCourses).mockResolvedValue([])
+  vi.mocked(fetchMyOrders).mockResolvedValue([])
+  vi.mocked(fetchOrder).mockRejectedValue(new ApiError(404, 'x'))
+  vi.mocked(fetchAdminOrders).mockResolvedValue({ items: [], page: 0, size: 20, totalItems: 0 })
   vi.mocked(fetchCategories).mockResolvedValue([{ id: 4, slug: 'van-phong', name: 'Tin học văn phòng' }])
   vi.mocked(fetchCourses).mockResolvedValue([
     { id: 1, slug: 'tin-hoc-10', title: 'Tin học 10', description: null, lessonCount: 1 },
@@ -93,19 +125,6 @@ describe('App — định tuyến', () => {
   })
 
   it('từ trang chủ vào khóa, vào bài, rồi quay lại đúng khóa đó', async () => {
-    vi.mocked(fetchCatalog).mockResolvedValue([
-      {
-        id: 1,
-        slug: 'tin-hoc-10',
-        title: 'Tin học 10',
-        description: null,
-        lessonCount: 1,
-        category: { id: 1, slug: 'thieu-nien', name: 'Khóa cho thiếu niên' },
-        level: 'BASIC',
-        totalHours: 0,
-        tuitionVnd: 0,
-      },
-    ])
     renderAt('/')
 
     fireEvent.click(await screen.findByRole('link', { name: /Tin học 10/ }))
@@ -144,38 +163,29 @@ describe('App — định tuyến', () => {
     expect(brand.textContent).not.toContain('Space-X')
   })
 
-  it('logo có hai bản, bản nền sáng ẩn khi chế độ tối và ngược lại; cả hai là hình trang trí', () => {
+  it('đầu trang nền navy ở cả hai chế độ nên dùng bản logo cho nền tối, là hình trang trí', () => {
     renderAt('/khong-co-trang-nay')
 
-    const brand = within(screen.getByRole('banner')).getByRole('link', { name: /SPACE-X/ })
-    expect(brand.querySelectorAll('img')).toHaveLength(2)
-    const light = brand.querySelector('img[src="/logo-mark.svg"]')!
-    const dark = brand.querySelector('img[src="/logo-mark-on-dark.svg"]')!
-    expect(light).not.toBeNull()
-    expect(dark).not.toBeNull()
+    const header = screen.getByRole('banner')
+    expect(header.classList.contains('site-header')).toBe(true)
+    const logos = within(header).getByRole('link', { name: /SPACE-X/ }).querySelectorAll('img')
+    expect(logos).toHaveLength(1)
+    expect(logos[0].getAttribute('src')).toBe('/logo-mark-on-dark.svg')
     // Tên đã có bằng chữ ngay bên cạnh nên ảnh để alt rỗng, trình đọc màn hình không đọc hai lần.
-    expect(light.getAttribute('alt')).toBe('')
-    expect(dark.getAttribute('alt')).toBe('')
-    // Đổi sáng/tối bằng class `dark` trên <html> (ThemeToggle), không cần JavaScript thêm.
-    expect(light.classList.contains('dark:hidden')).toBe(true)
-    expect(dark.classList.contains('hidden')).toBe(true)
-    expect(dark.classList.contains('dark:block')).toBe(true)
+    expect(logos[0].getAttribute('alt')).toBe('')
     // Có sẵn width/height để trình duyệt giữ chỗ, trang không nhảy khi ảnh tải xong.
-    for (const img of [light, dark]) {
-      expect(img.getAttribute('width')).toBeTruthy()
-      expect(img.getAttribute('height')).toBeTruthy()
-    }
+    expect(logos[0].getAttribute('width')).toBeTruthy()
+    expect(logos[0].getAttribute('height')).toBeTruthy()
   })
 
-  it('chân trang cũng dùng logo mới và tên SPACE-X, không còn biểu tượng ngoặc nhọn cũ', async () => {
+  it('chân trang nền navy cũng dùng logo nền tối và tên SPACE-X', async () => {
     renderAt('/khong-co-trang-nay')
 
     const footer = await screen.findByRole('contentinfo')
-    expect(footer.querySelector('img[src="/logo-mark.svg"]')).not.toBeNull()
+    expect(footer.classList.contains('site-footer')).toBe(true)
     expect(footer.querySelector('img[src="/logo-mark-on-dark.svg"]')).not.toBeNull()
+    expect(footer.querySelector('img[src="/logo-mark.svg"]')).toBeNull()
     expect(within(footer).getByText('SPACE-X')).not.toBeNull()
-    // Biểu tượng cũ là một <svg> nằm trong khối thương hiệu; logo mới là <img>.
-    expect(footer.querySelector('svg path[d="M9 7l-5 5 5 5M15 7l5 5-5 5"]')).toBeNull()
   })
 
   it('có liên kết "Bỏ qua tới nội dung" là mục đầu tiên để người dùng bàn phím khỏi Tab qua cả thanh đầu trang', () => {
@@ -423,7 +433,7 @@ describe('App — thanh điều hướng theo trạng thái đăng nhập', () =
 describe('App — quản trị nội dung (CP6.4)', () => {
   const USER = { displayName: 'Nguyễn Văn A', email: 'a@example.com', role: 'LEARNER' as const }
 
-  it('Admin ở khu quản trị thấy thanh "Quản trị" với đủ bốn mục, mục đang mở được đánh dấu', async () => {
+  it('Admin ở khu quản trị thấy thanh "Quản trị" với đủ các mục, mục đang mở được đánh dấu', async () => {
     vi.mocked(fetchCurrentUser).mockResolvedValue({ ...USER, role: 'ADMIN' })
 
     renderAt('/quan-tri/khoa-hoc')
@@ -432,6 +442,8 @@ describe('App — quản trị nội dung (CP6.4)', () => {
     const hrefs = (name: string) => within(nav).getByRole('link', { name }).getAttribute('href')
     expect(hrefs('Tổng quan')).toBe('/quan-tri')
     expect(hrefs('Người dùng')).toBe('/quan-tri/nguoi-dung')
+    expect(hrefs('Ghi danh')).toBe('/quan-tri/ghi-danh')
+    expect(hrefs('Nhóm khóa')).toBe('/quan-tri/nhom-khoa')
     expect(hrefs('Khóa học')).toBe('/quan-tri/khoa-hoc')
     expect(hrefs('Bài học')).toBe('/quan-tri/bai-hoc')
     expect(within(nav).getByRole('link', { name: 'Khóa học' }).getAttribute('aria-current')).toBe('page')
@@ -557,5 +569,96 @@ describe('App — chân trang và trang chính sách', () => {
     cleanup()
     renderAt('/ban-quyen')
     expect(await screen.findByRole('heading', { level: 1, name: 'Bản quyền' })).not.toBeNull()
+  })
+})
+
+describe('App — mua khóa và khóa học của tôi', () => {
+  const HOC_SINH = { displayName: 'Học sinh', email: 'hs@example.com', role: 'LEARNER' as const }
+
+  it('mọi trang có dải báo môi trường thử nghiệm', async () => {
+    for (const path of ['/', '/khoa-hoc/tin-hoc-10', '/khong-co-trang-nay']) {
+      renderAt(path)
+
+      expect(await screen.findByText(/Môi trường thử nghiệm/)).not.toBeNull()
+      cleanup()
+    }
+  })
+
+  it('người đã đăng nhập có mục "Khóa học của tôi", khách thì không', async () => {
+    renderAt('/khong-co-trang-nay')
+    await screen.findByRole('link', { name: 'Đăng nhập' })
+    expect(screen.queryByRole('link', { name: 'Khóa học của tôi' })).toBeNull()
+    cleanup()
+
+    vi.mocked(fetchCurrentUser).mockResolvedValue(HOC_SINH)
+    renderAt('/khong-co-trang-nay')
+
+    const link = await screen.findByRole('link', { name: 'Khóa học của tôi' })
+    expect(link.getAttribute('href')).toBe('/khoa-hoc-cua-toi')
+  })
+
+  it('/khoa-hoc-cua-toi và /don-hang hiện đúng trang', async () => {
+    vi.mocked(fetchCurrentUser).mockResolvedValue(HOC_SINH)
+
+    renderAt('/khoa-hoc-cua-toi')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Khóa học của tôi' })).not.toBeNull()
+    cleanup()
+    renderAt('/don-hang')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Đơn hàng của tôi' })).not.toBeNull()
+  })
+
+  it('/don-hang/{mã} hiện trang đơn', async () => {
+    vi.mocked(fetchCurrentUser).mockResolvedValue(HOC_SINH)
+
+    renderAt('/don-hang/SXABCDEFGH')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Không tìm thấy đơn hàng' })).not.toBeNull()
+    expect(fetchOrder).toHaveBeenCalledWith('SXABCDEFGH')
+  })
+
+  it('Admin vào /quan-tri/don-hang từ thanh quản trị', async () => {
+    vi.mocked(fetchCurrentUser).mockResolvedValue({ ...HOC_SINH, role: 'ADMIN' })
+
+    renderAt('/quan-tri/don-hang')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Đơn hàng' })).not.toBeNull()
+    const nav = screen.getByRole('navigation', { name: 'Quản trị' })
+    expect(within(nav).getByRole('link', { name: 'Đơn hàng' }).getAttribute('aria-current')).toBe('page')
+  })
+})
+
+describe('App — menu đầu trang, tin tức, trang thông tin và giỏ hàng', () => {
+  it('menu chính có Trang chủ, Khóa học, Tin tức, Hướng dẫn thanh toán, Liên hệ', async () => {
+    renderAt('/khong-co-trang-nay')
+
+    const nav = within(await screen.findByRole('banner')).getByRole('navigation', { name: 'Chính' })
+    const href = (name: string) => within(nav).getByRole('link', { name }).getAttribute('href')
+    expect(href('Trang chủ')).toBe('/')
+    expect(href('Khóa học')).toBe('/danh-sach-khoa-hoc')
+    expect(href('Tin tức')).toBe('/tin-tuc')
+    expect(href('Hướng dẫn thanh toán')).toBe('/huong-dan-thanh-toan')
+    expect(href('Liên hệ')).toBe('/lien-he')
+  })
+
+  it('đầu trang có giỏ hàng kèm số khóa đang có', async () => {
+    localStorage.setItem('spacex-cart', '[1,2]')
+    renderAt('/khong-co-trang-nay')
+
+    const cart = within(await screen.findByRole('banner')).getByRole('link', { name: 'Giỏ hàng, 2 khóa' })
+    expect(cart.getAttribute('href')).toBe('/gio-hang')
+    localStorage.clear()
+  })
+
+  it('/gio-hang, /tin-tuc, /huong-dan-thanh-toan, /lien-he hiện đúng trang', async () => {
+    for (const [path, title] of [
+      ['/gio-hang', 'Giỏ hàng'],
+      ['/tin-tuc', 'Tin tức'],
+      ['/huong-dan-thanh-toan', 'Hướng dẫn thanh toán'],
+      ['/lien-he', 'Liên hệ'],
+    ]) {
+      renderAt(path)
+      expect(await screen.findByRole('heading', { level: 1, name: title })).not.toBeNull()
+      cleanup()
+    }
   })
 })

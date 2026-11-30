@@ -1,10 +1,12 @@
 import type { Role } from './authApi'
-import { asCourseLevel, type CourseLevel } from './catalogApi'
+import { asCourseAccessType, asCourseLevel, type CourseAccessType, type CourseLevel } from './catalogApi'
 import { apiRequest } from './client'
+import type { OrderStatus } from './orderApi'
+import { ORDER_STATUSES } from './orderLabels'
 import { asBoolean, asList, asNullableString, asNumber, asRecord, asString, BAD_SHAPE } from './parse'
 
 // Trang quản trị dùng chung danh sách nhóm với trang công khai.
-export { fetchCategories, type Category, type CourseLevel } from './catalogApi'
+export { fetchCategories, type Category, type CourseAccessType, type CourseLevel } from './catalogApi'
 
 export type AuthProvider = 'LOCAL' | 'GOOGLE'
 
@@ -28,6 +30,20 @@ export type AdminDashboard = {
   lessons: { total: number; draft: number; published: number }
   courses: { courseId: number; slug: string; title: string; draft: number; published: number }[]
   learning: { activeLearners: number; completedLessons: number }
+  sales: SalesStats
+}
+
+export type SalesStats = {
+  // Tổng tiền các đơn đang ở trạng thái đã thanh toán.
+  revenueVnd: number
+  revenueLast30DaysVnd: number
+  orders: { pending: number; paid: number; expired: number; refunded: number }
+  needsRefund: number
+  activeEnrollments: number
+  // Mỗi phần tử một ngày theo giờ Việt Nam, cũ nhất trước; date dạng yyyy-mm-dd.
+  daily: { date: string; revenueVnd: number; orders: number }[]
+  topCourses: { courseId: number; title: string; orders: number; revenueVnd: number }[]
+  recentOrders: { code: string; courseTitle: string; amountVnd: number; status: OrderStatus; createdAt: string }[]
 }
 
 const USER_PAGE_SIZE = 20
@@ -74,6 +90,48 @@ function parseTemporaryPassword(value: unknown): TemporaryPassword {
   }
 }
 
+function parseSales(value: unknown): SalesStats {
+  const record = asRecord(value)
+  const orders = asRecord(record.orders)
+  return {
+    revenueVnd: asNumber(record.revenueVnd),
+    revenueLast30DaysVnd: asNumber(record.revenueLast30DaysVnd),
+    orders: {
+      pending: asNumber(orders.pending),
+      paid: asNumber(orders.paid),
+      expired: asNumber(orders.expired),
+      refunded: asNumber(orders.refunded),
+    },
+    needsRefund: asNumber(record.needsRefund),
+    activeEnrollments: asNumber(record.activeEnrollments),
+    daily: asList(record.daily, (item) => {
+      const day = asRecord(item)
+      return { date: asString(day.date), revenueVnd: asNumber(day.revenueVnd), orders: asNumber(day.orders) }
+    }),
+    topCourses: asList(record.topCourses, (item) => {
+      const course = asRecord(item)
+      return {
+        courseId: asNumber(course.courseId),
+        title: asString(course.title),
+        orders: asNumber(course.orders),
+        revenueVnd: asNumber(course.revenueVnd),
+      }
+    }),
+    recentOrders: asList(record.recentOrders, (item) => {
+      const order = asRecord(item)
+      const status = ORDER_STATUSES.find((known) => known === order.status)
+      if (!status) throw new Error(BAD_SHAPE)
+      return {
+        code: asString(order.code),
+        courseTitle: asString(order.courseTitle),
+        amountVnd: asNumber(order.amountVnd),
+        status,
+        createdAt: asString(order.createdAt),
+      }
+    }),
+  }
+}
+
 function parseAdminDashboard(value: unknown): AdminDashboard {
   const record = asRecord(value)
   const users = asRecord(record.users)
@@ -100,6 +158,7 @@ function parseAdminDashboard(value: unknown): AdminDashboard {
       activeLearners: asNumber(learning.activeLearners),
       completedLessons: asNumber(learning.completedLessons),
     },
+    sales: parseSales(record.sales),
   }
 }
 
@@ -130,8 +189,6 @@ export async function resetUserPassword(id: number): Promise<TemporaryPassword> 
 
 // DRAFT: đang soạn; PUBLISHED: đang hiển thị; ARCHIVED: ngừng bán.
 export type CourseStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
-// FREE: người đăng nhập đọc được; PAID: cần ghi danh. Không suy ra từ học phí (D40).
-export type CourseAccessType = 'FREE' | 'PAID'
 export type AdminCourse = {
   accessType: CourseAccessType
   categoryId: number
@@ -201,11 +258,6 @@ const LESSON_PAGE_SIZE = 20
 
 function asCourseStatus(value: unknown): CourseStatus {
   if (value !== 'DRAFT' && value !== 'PUBLISHED' && value !== 'ARCHIVED') throw new Error(BAD_SHAPE)
-  return value
-}
-
-function asCourseAccessType(value: unknown): CourseAccessType {
-  if (value !== 'FREE' && value !== 'PAID') throw new Error(BAD_SHAPE)
   return value
 }
 

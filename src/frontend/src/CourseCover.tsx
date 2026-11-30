@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 type Props = {
   slug: string
@@ -12,8 +12,43 @@ type Props = {
 const WIDTH = 320
 const HEIGHT = 180
 
-// Chấm trang trí ở góc dưới phải: cố định nên cùng một khóa luôn ra cùng một hình.
-const DOTS = Array.from({ length: 5 }, (_, row) => Array.from({ length: 6 }, (_, col) => ({ x: 214 + col * 16, y: 112 + row * 16 }))).flat()
+// Cặp màu chuyển sắc của hình mặc định; chữ và hình trắng đọc được trên cả sáu.
+const PALETTES: [string, string][] = [
+  ['#0b3d91', '#1d6fe0'],
+  ['#3b1d8f', '#7c4dff'],
+  ['#064e4a', '#0d8f7e'],
+  ['#8a2c0b', '#e26f12'],
+  ['#831843', '#d6246f'],
+  ['#0f172a', '#2563eb'],
+]
+
+type Topic = 'sheet' | 'document' | 'data' | 'network' | 'code' | 'ai' | 'computer'
+
+// Biểu tượng nét trên lưới 24x24, tự vẽ.
+const ICONS: Record<Topic, ReactNode> = {
+  sheet: <path d="M3 4h18v16H3z M3 9h18 M3 14.5h18 M9 4v16 M15 4v16" />,
+  document: <path d="M6 3h8l5 5v13H6z M14 3v5h5 M9 12h7 M9 15.5h7 M9 8.5h2" />,
+  data: <path d="M4 20h16 M7 20v-6 M12 20V6 M17 20v-9 M5 9l5-5 4 3 5-4" />,
+  network: (
+    <path d="M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M19 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M12 7v5 M12 12l-6 5 M12 12l6 5" />
+  ),
+  code: <path d="M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16" />,
+  ai: <path d="M7 7h10v10H7z M10 10h4v4h-4z M9 3v4 M15 3v4 M9 17v4 M15 17v4 M3 9h4 M3 15h4 M17 9h4 M17 15h4" />,
+  computer: <path d="M4 5h16v11H4z M2 19h20 M9 9l-2 2 2 2 M15 9l2 2-2 2" />,
+}
+
+// Đoán chủ đề từ slug (slug không dấu nên so theo từ).
+function topicOf(slug: string): Topic {
+  const words = new Set(slug.split('-'))
+  const has = (...candidates: string[]) => candidates.some((word) => words.has(word))
+  if (has('excel') || slug.includes('bang-tinh')) return 'sheet'
+  if (has('word') || slug.includes('van-ban')) return 'document'
+  if (has('data', 'sql') || slug.includes('du-lieu') || slug.includes('phan-tich')) return 'data'
+  if (has('mang', 'network')) return 'network'
+  if (has('python', 'java', 'web', 'code') || slug.includes('lap-trinh')) return 'code'
+  if (has('ai') || slug.includes('tri-tue')) return 'ai'
+  return 'computer'
+}
 
 // Chữ tắt của khóa: chữ đầu mỗi từ trong slug, số giữ nguyên ("tin-hoc-10" thành "TH10"), tối đa bốn ký tự.
 function initials(slug: string): string {
@@ -22,38 +57,49 @@ function initials(slug: string): string {
   return text.slice(0, 4).toUpperCase() || '·'
 }
 
-// Tổng mã ký tự của slug quyết định một trong hai kiểu nền, để các thẻ cạnh nhau có nhịp màu.
-function isLight(slug: string): boolean {
-  return [...slug].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 2 === 0
+// Tổng mã ký tự của slug chọn màu, để cùng một khóa luôn ra cùng một hình và các thẻ cạnh nhau khác màu.
+function paletteOf(slug: string): [string, string] {
+  const sum = [...slug].reduce((total, character) => total + character.charCodeAt(0), 0)
+  return PALETTES[sum % PALETTES.length]
 }
 
-// Hình mặc định khi khóa chưa có ảnh bìa: chữ tắt lớn trên khối màu phẳng, đúng bộ màu của trang nên cả hai chế độ sáng
-// và tối đều đọc được. Nhờ vậy mọi khóa đều có ảnh bìa, kể cả khi Admin chưa tải ảnh lên.
+// Hình mặc định khi khóa chưa có ảnh bìa: nền chuyển màu, biểu tượng theo chủ đề và chữ tắt. Nhờ vậy mọi khóa đều có
+// ảnh bìa, kể cả khi Admin chưa tải ảnh lên.
 function GeneratedCover({ slug }: { slug: string }) {
-  const light = isLight(slug)
-  const background = light ? 'fill-accent-soft' : 'fill-accent'
-  const ink = light ? 'fill-accent' : 'fill-on-accent'
+  const [from, to] = paletteOf(slug)
+  const topic = topicOf(slug)
   return (
-    <svg
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      preserveAspectRatio="xMidYMid slice"
-      className="block h-full w-full"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <rect width={WIDTH} height={HEIGHT} className={background} />
-      <circle cx={282} cy={34} r={96} className={ink} opacity={0.12} />
-      <circle cx={236} cy={172} r={58} className={ink} opacity={0.1} />
-      {DOTS.map((dot) => (
-        <circle key={`${dot.x}-${dot.y}`} cx={dot.x} cy={dot.y} r={2} className={ink} opacity={0.3} />
-      ))}
-      <text x={24} y={36} fontSize={12} fontWeight={700} letterSpacing={2} className={ink}>
-        SPACE-X
-      </text>
-      <text x={20} y={148} fontSize={84} fontWeight={800} letterSpacing={-2} className={ink}>
-        {initials(slug)}
-      </text>
-    </svg>
+    <div className="h-full w-full" style={{ backgroundImage: `linear-gradient(135deg, ${from}, ${to})` }}>
+      <svg
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        preserveAspectRatio="xMidYMid slice"
+        className="block h-full w-full"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx={292} cy={16} r={88} fill="#ffffff" opacity={0.08} />
+        <circle cx={40} cy={190} r={74} fill="#ffffff" opacity={0.07} />
+        {/* Ô cửa sổ phía sau biểu tượng. */}
+        <rect x={188} y={34} width={104} height={104} rx={24} fill="#ffffff" opacity={0.16} />
+        <g
+          data-topic={topic}
+          transform="translate(204 50) scale(3)"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {ICONS[topic]}
+        </g>
+        <text x={22} y={36} fontSize={12} fontWeight={700} letterSpacing={2} fill="#ffffff" opacity={0.85}>
+          SPACE-X
+        </text>
+        <text x={20} y={110} fontSize={48} fontWeight={800} letterSpacing={-1} fill="#ffffff">
+          {initials(slug)}
+        </text>
+      </svg>
+    </div>
   )
 }
 

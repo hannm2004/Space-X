@@ -6,6 +6,8 @@ import { asList, asNumber, asRecord, asString, BAD_SHAPE } from './parse'
 
 export type CourseLevel = 'BASIC' | 'ADVANCED' | 'EXPERT'
 export type Category = { id: number; slug: string; name: string }
+// FREE: người đăng nhập đọc được; PAID: cần ghi danh. Không suy ra từ học phí (D40).
+export type CourseAccessType = 'FREE' | 'PAID'
 export type CatalogCourse = Course & {
   category: Category
   level: CourseLevel
@@ -13,6 +15,7 @@ export type CatalogCourse = Course & {
   totalHours: number
   // Đồng Việt Nam; 0 là chưa có học phí.
   tuitionVnd: number
+  accessType: CourseAccessType
 }
 export type CourseSort = 'price_asc' | 'price_desc'
 // duration (số giờ) và price (đồng) là khoảng "min-max" được bỏ một đầu, ví dụ "31-60" hoặc "61-".
@@ -29,6 +32,11 @@ export function asCourseLevel(value: unknown): CourseLevel {
   return value
 }
 
+export function asCourseAccessType(value: unknown): CourseAccessType {
+  if (value !== 'FREE' && value !== 'PAID') throw new Error(BAD_SHAPE)
+  return value
+}
+
 function parseCategory(value: unknown): Category {
   const record = asRecord(value)
   return { id: asNumber(record.id), slug: asString(record.slug), name: asString(record.name) }
@@ -42,6 +50,7 @@ function parseCatalogCourse(value: unknown): CatalogCourse {
     level: asCourseLevel(record.level),
     totalHours: asNumber(record.totalHours),
     tuitionVnd: asNumber(record.tuitionVnd),
+    accessType: asCourseAccessType(record.accessType),
   }
 }
 

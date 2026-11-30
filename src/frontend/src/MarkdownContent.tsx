@@ -1,14 +1,20 @@
 import type { ReactNode } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { rehypeHeadingIds } from './headingId'
 
 // Chỉ nhận ảnh do chính hệ thống lưu (/api/images/{id}). Ảnh từ trang ngoài có thể dùng để theo dõi người học.
 const OWN_IMAGE = /^\/api\/images\/\d+$/
 
 // Tiêu đề của bài là h1 của trang, nên tiêu đề trong nội dung hạ một bậc (# thành h2, ## thành h3...).
 function heading(Tag: 'h2' | 'h3' | 'h4' | 'h5' | 'h6', className: string) {
-  return function Heading({ children }: { children?: ReactNode }) {
-    return <Tag className={className}>{children}</Tag>
+  return function Heading({ children, id }: { children?: ReactNode; id?: string }) {
+    // scroll-mt: cuộn tới mục thì chừa chỗ cho thanh đầu trang dính.
+    return (
+      <Tag id={id} className={`scroll-mt-40 ${className}`}>
+        {children}
+      </Tag>
+    )
   }
 }
 
@@ -68,7 +74,7 @@ const components: Components = {
 // Hiển thị nội dung bài (Markdown) an toàn: HTML nhúng không được dựng thành phần tử, địa chỉ nguy hiểm bị bỏ.
 export default function MarkdownContent({ source }: { source: string }) {
   return (
-    <Markdown remarkPlugins={[remarkGfm]} components={components}>
+    <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHeadingIds]} components={components}>
       {source}
     </Markdown>
   )

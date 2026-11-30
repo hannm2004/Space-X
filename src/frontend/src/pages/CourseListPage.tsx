@@ -153,7 +153,7 @@ function Results({ query }: { query: CatalogQuery }) {
   return (
     <>
       <p role="status" className="mt-6 text-muted">{`${state.data.length} khóa học`}</p>
-      <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {state.data.map((course) => (
           <CourseCard
             key={course.id}
@@ -177,9 +177,13 @@ export default function CourseListPage() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold leading-tight tracking-tight">Danh sách khóa học</h1>
-      <p className="mt-2 max-w-2xl text-muted">Chọn chương trình, trình độ, thời lượng và mức học phí phù hợp.</p>
-      <div className="mt-6">
+      <div className="full-bleed brand-surface -mt-8 py-8 text-center sm:-mt-10 sm:py-10">
+        <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Danh sách khóa học</h1>
+        <p className="mx-auto mt-2 max-w-2xl text-on-brand-muted">
+          Chọn chương trình, trình độ, thời lượng và mức học phí phù hợp.
+        </p>
+      </div>
+      <div className="mt-6 rounded-xl border border-line bg-surface p-4 shadow-card sm:p-5">
         <Filters query={query} categories={categoryList} />
         {filtered && (
           <p className="mt-4">

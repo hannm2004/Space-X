@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { FEEDBACK_URL } from '../links'
 
 const UPDATED = '19/11/2026'
+const PRIVACY_UPDATED = '29/11/2026'
 
 function Feedback({ children }: { children: ReactNode }) {
   return (
@@ -57,6 +58,7 @@ export function PrivacyPage() {
   return (
     <PolicyPage
       title="Chính sách bảo mật"
+      updated={PRIVACY_UPDATED}
       intro="Trang này nói rõ Space-X lưu những dữ liệu nào của bạn, để làm gì và bạn có những quyền gì."
     >
       <Section title="Dữ liệu chúng tôi lưu">
@@ -74,12 +76,16 @@ export function PrivacyPage() {
               <strong>Tiến độ học:</strong> bài bạn đã mở hoặc hoàn thành và thời điểm tương ứng.
             </>,
             <>
+              <strong>Ghi danh và đơn hàng:</strong> khóa bạn đã ghi danh, mã đơn, số tiền, trạng thái và mã giao dịch
+              quản trị viên nhập khi xác nhận. Đây là môi trường thử nghiệm: không thu tiền thật, không hỏi số thẻ.
+            </>,
+            <>
               <strong>Nhật ký kỹ thuật:</strong> nhà cung cấp máy chủ có thể ghi nhật ký truy cập thông thường (địa chỉ
               IP, thời gian, đường dẫn) để vận hành và bảo vệ hệ thống.
             </>,
           ]}
         />
-        <p>Dữ liệu chỉ dùng để đăng nhập, hiển thị tên của bạn, lưu tiến độ học và quản trị tài khoản. Chúng tôi không bán hay chia sẻ dữ liệu cho bên khác để quảng cáo.</p>
+        <p>Dữ liệu chỉ dùng để đăng nhập, hiển thị tên của bạn, lưu tiến độ học, xử lý đơn hàng và quản trị tài khoản. Chúng tôi không bán hay chia sẻ dữ liệu cho bên khác để quảng cáo.</p>
       </Section>
 
       <Section title="Cookie và bộ nhớ trình duyệt">
@@ -94,6 +100,10 @@ export function PrivacyPage() {
             <>
               <code>theme</code> (bộ nhớ trình duyệt): nhớ bạn chọn giao diện sáng hay tối.
             </>,
+            <>
+              <code>spacex-chat</code> (bộ nhớ của thẻ trình duyệt): hội thoại với trợ lý AI, mất khi đóng thẻ hoặc khi
+              đổi người đăng nhập.
+            </>,
           ]}
         />
         <p>Space-X không có quảng cáo và không dùng công cụ phân tích hay theo dõi của bên thứ ba.</p>
@@ -104,6 +114,18 @@ export function PrivacyPage() {
           Khi bạn chọn đăng nhập bằng Google, chúng tôi chỉ nhận tên và email đã xác minh của bạn. Chúng tôi không đọc thư,
           tệp hay dữ liệu nào khác trong tài khoản Google, và không đăng gì thay bạn. Nếu email đó đã đăng ký bằng mật khẩu,
           bạn cần đăng nhập bằng email và mật khẩu để tránh nhầm tài khoản.
+        </p>
+      </Section>
+
+      <Section title="Trợ lý AI">
+        <p>
+          Câu bạn hỏi (kèm tối đa sáu lượt gần nhất) được gửi tới Google Gemini để tạo câu trả lời, cùng thông tin khóa
+          học và các đoạn bài học bạn được quyền đọc. Máy chủ che số điện thoại và email bạn gõ trước khi gửi, nhưng không
+          nhận ra được mọi thông tin cá nhân, nên bạn đừng nhập chúng.
+        </p>
+        <p>
+          Tên, email, tiến độ học và đơn hàng của bạn không được đưa vào câu hỏi gửi đi. Máy chủ không lưu nội dung hội
+          thoại; chỉ đếm số lần hỏi trong bộ nhớ để chống lạm dụng.
         </p>
       </Section>
 

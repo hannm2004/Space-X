@@ -7,7 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-// Nhóm chương trình (menu theo nhóm). Chưa có API tạo hay sửa nhóm: nhóm do migration tạo.
+// Nhóm chương trình (lĩnh vực), dùng cho menu và bộ lọc. Admin thêm, sửa, xóa.
 @Entity
 @Table(name = "categories")
 public class Category {
@@ -26,6 +26,18 @@ public class Category {
     private int sortOrder;
 
     protected Category() {
+    }
+
+    static Category create(String slug, String name, int sortOrder) {
+        Category category = new Category();
+        category.update(slug, name, sortOrder);
+        return category;
+    }
+
+    void update(String slug, String name, int sortOrder) {
+        this.slug = slug;
+        this.name = name;
+        this.sortOrder = sortOrder;
     }
 
     public String getName() {

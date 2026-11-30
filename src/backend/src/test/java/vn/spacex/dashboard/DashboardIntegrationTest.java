@@ -18,6 +18,8 @@ import org.testcontainers.mysql.MySQLContainer;
 import vn.spacex.support.CourseRows;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -63,6 +65,9 @@ class DashboardIntegrationTest {
     // Giữ ADMIN đầu tiên (tạo một lần lúc khởi động); xóa mọi dữ liệu khác theo thứ tự khóa ngoại.
     @BeforeEach
     void donDuLieu() {
+        for (String bang : List.of("payment_events", "payments", "orders", "enrollments")) {
+            jdbc.update("DELETE FROM " + bang);
+        }
         jdbc.update("DELETE FROM lesson_progress");
         jdbc.update("DELETE FROM lessons");
         jdbc.update("DELETE FROM courses");
@@ -103,6 +108,53 @@ class DashboardIntegrationTest {
     private void themTienDo(long userId, long lessonId, String status) {
         jdbc.update("INSERT INTO lesson_progress (user_id, lesson_id, status) VALUES (?, ?, ?)",
                 userId, lessonId, status);
+    }
+
+    private void themDon(String ma, long userId, long courseId, long soTien, String trangThai, int ngayTruoc) {
+        LocalDateTime luc = LocalDateTime.now(ZoneOffset.UTC).minusDays(ngayTruoc);
+        jdbc.update("""
+                INSERT INTO orders (code, user_id, course_id, amount_vnd, status, expires_at, paid_at, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""", ma, userId, courseId, soTien, trangThai, luc.plusDays(1),
+                trangThai.equals("PAID") || trangThai.equals("REFUNDED") ? luc : null, luc);
+    }
+
+    @Test
+    void soLieuBanHangTrenDatabaseThat() throws Exception {
+        long an = dangKy("an@example.com", 1);
+        long binh = dangKy("binh@example.com", 1);
+        long excel = themKhoa("excel", "Excel", 1);
+        long word = themKhoa("word", "Word", 2);
+        themDon("SX01", an, excel, 500_000, "PAID", 0);
+        themDon("SX02", binh, excel, 500_000, "PAID", 40);
+        themDon("SX03", an, word, 300_000, "PAID", 2);
+        themDon("SX04", binh, word, 300_000, "REFUNDED", 1);
+        // Đang chờ nhưng đã quá hạn: phải đếm là hết hạn.
+        themDon("SX05", binh, word, 300_000, "PENDING_PAYMENT", 3);
+        jdbc.update("INSERT INTO enrollments (user_id, course_id, status, source) VALUES (?, ?, 'ACTIVE', 'ORDER')",
+                an, excel);
+        jdbc.update("""
+                INSERT INTO payments (order_id, method, amount_vnd, reference, confirmed_by, needs_refund, paid_at)
+                SELECT id, 'VIETQR', amount_vnd, 'FT3', ?, TRUE, NOW(6) FROM orders WHERE code = 'SX03'""", adminId);
+        Cookie admin = dangNhap(ADMIN_EMAIL, ADMIN_MAT_KHAU);
+
+        mockMvc.perform(get("/api/admin/dashboard").cookie(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sales.revenueVnd").value(1_300_000))
+                .andExpect(jsonPath("$.sales.revenueLast30DaysVnd").value(800_000))
+                .andExpect(jsonPath("$.sales.orders.pending").value(0))
+                .andExpect(jsonPath("$.sales.orders.paid").value(3))
+                .andExpect(jsonPath("$.sales.orders.expired").value(1))
+                .andExpect(jsonPath("$.sales.orders.refunded").value(1))
+                .andExpect(jsonPath("$.sales.needsRefund").value(1))
+                .andExpect(jsonPath("$.sales.activeEnrollments").value(1))
+                .andExpect(jsonPath("$.sales.daily", hasSize(14)))
+                .andExpect(jsonPath("$.sales.topCourses", hasSize(2)))
+                .andExpect(jsonPath("$.sales.topCourses[0].title").value("Excel"))
+                .andExpect(jsonPath("$.sales.topCourses[0].orders").value(2))
+                .andExpect(jsonPath("$.sales.topCourses[0].revenueVnd").value(1_000_000))
+                .andExpect(jsonPath("$.sales.recentOrders", hasSize(5)))
+                .andExpect(jsonPath("$.sales.recentOrders[0].code").value("SX05"))
+                .andExpect(content().string(not(containsString("@"))));
     }
 
     @Test

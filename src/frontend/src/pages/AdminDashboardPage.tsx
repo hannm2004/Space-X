@@ -1,35 +1,15 @@
-import { useId, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { fetchAdminDashboard, type AdminDashboard } from '../adminApi'
+import { Section, Stat } from '../AdminStats'
 import { ApiError } from '../client'
 import LoadError from '../LoadError'
+import RevenueChart from '../RevenueChart'
+import { RecentOrders, SalesOverview, TopCourses } from '../SalesSections'
 import { useAuth } from '../useAuth'
 import { useLoad } from '../useLoad'
 
 const NO_PERMISSION = 'Bạn không có quyền truy cập trang này.'
 const CELL = 'px-3 py-2'
-
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-xl border border-line bg-surface p-5 shadow-card">
-      <dt className="text-sm font-medium text-muted">{label}</dt>
-      <dd className="mt-1 text-4xl font-bold tabular-nums">{value.toLocaleString('vi-VN')}</dd>
-    </div>
-  )
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  // Id sinh tự động: tiêu đề tiếng Việt có dấu cách nên không dùng được làm id cho aria-labelledby.
-  const headingId = useId()
-  return (
-    <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="text-lg font-semibold">
-        {title}
-      </h2>
-      <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">{children}</dl>
-    </section>
-  )
-}
 
 function CourseTable({ courses }: { courses: AdminDashboard['courses'] }) {
   if (courses.length === 0) {
@@ -82,9 +62,13 @@ function DashboardContent() {
     return <LoadError message="Không tải được số liệu tổng quan." onRetry={reload} />
   }
 
-  const { users, lessons, courses, learning } = state.data
+  const { users, lessons, courses, learning, sales } = state.data
   return (
     <div className="mt-8 space-y-10">
+      <SalesOverview sales={sales} />
+      <RevenueChart daily={sales.daily} />
+      <TopCourses courses={sales.topCourses} />
+      <RecentOrders orders={sales.recentOrders} />
       <Section title="Người dùng">
         <Stat label="Tổng số tài khoản" value={users.total} />
         <Stat label="Mới trong 7 ngày" value={users.newLast7Days} />

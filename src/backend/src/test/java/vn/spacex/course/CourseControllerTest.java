@@ -41,8 +41,10 @@ class CourseControllerTest {
         CategoryResponse nhom = new CategoryResponse(3L, "thieu-nien", "Thiếu niên");
         when(courseService.listCourses(any())).thenReturn(List.of(
                 new CourseResponse(1L, "tin-hoc-10", "Tin học 10", "Chương trình lớp 10",
-                        "/api/courses/tin-hoc-10/cover?v=1", 4, nhom, CourseLevel.BASIC, 40, 1_500_000L),
-                new CourseResponse(2L, "tin-hoc-11", "Tin học 11", null, null, 0, nhom, CourseLevel.EXPERT, 0, 0L)));
+                        "/api/courses/tin-hoc-10/cover?v=1", 4, nhom, CourseLevel.BASIC, 40, 1_500_000L,
+                        CourseAccessType.FREE),
+                new CourseResponse(2L, "tin-hoc-11", "Tin học 11", null, null, 0, nhom, CourseLevel.EXPERT, 0, 0L,
+                        CourseAccessType.PAID)));
 
         mockMvc.perform(get("/api/courses"))
                 .andExpect(status().isOk())
@@ -63,7 +65,8 @@ class CourseControllerTest {
                 .andExpect(jsonPath("$[0].level").value("BASIC"))
                 .andExpect(jsonPath("$[0].totalHours").value(40))
                 .andExpect(jsonPath("$[0].tuitionVnd").value(1500000))
-                .andExpect(jsonPath("$[0].*", hasSize(10)));
+                .andExpect(jsonPath("$[0].accessType").value("FREE"))
+                .andExpect(jsonPath("$[0].*", hasSize(11)));
     }
 
     @Test

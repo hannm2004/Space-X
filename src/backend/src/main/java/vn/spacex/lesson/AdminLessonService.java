@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.spacex.common.api.PageResponse;
 import vn.spacex.course.CourseNotFoundException;
 import vn.spacex.course.CourseRepository;
+import vn.spacex.knowledge.KnowledgeIndexer;
 
 @Service
 public class AdminLessonService {
@@ -19,12 +20,14 @@ public class AdminLessonService {
     private final AdminLessonRepository adminLessonRepository;
     private final LessonRepository lessonRepository;
     private final CourseRepository courseRepository;
+    private final KnowledgeIndexer knowledgeIndexer;
 
     public AdminLessonService(AdminLessonRepository adminLessonRepository, LessonRepository lessonRepository,
-                              CourseRepository courseRepository) {
+                              CourseRepository courseRepository, KnowledgeIndexer knowledgeIndexer) {
         this.adminLessonRepository = adminLessonRepository;
         this.lessonRepository = lessonRepository;
         this.courseRepository = courseRepository;
+        this.knowledgeIndexer = knowledgeIndexer;
     }
 
     // Danh sách dùng entity Lesson (không có content_md) nên không tải nội dung của bất kỳ bài nào.
@@ -49,7 +52,7 @@ public class AdminLessonService {
         }
         AdminLesson lesson = AdminLesson.create(request.courseId(), adminId, request.slug(), request.title(),
                 request.summary(), request.contentMd(), request.sortOrder());
-        return saveBySlug(lesson);
+        return saveAndIndex(lesson);
     }
 
     @Transactional
@@ -61,7 +64,7 @@ public class AdminLessonService {
         }
         lesson.update(request.courseId(), request.slug(), request.title(), request.summary(),
                 request.contentMd(), request.sortOrder());
-        return saveBySlug(lesson);
+        return saveAndIndex(lesson);
     }
 
     @Transactional
@@ -82,6 +85,13 @@ public class AdminLessonService {
         if (!courseRepository.existsById(courseId)) {
             throw new CourseNotFoundException();
         }
+    }
+
+    // Đổi trạng thái không cần dựng lại chỉ mục: quyền đọc đoạn được lọc lúc truy vấn.
+    private AdminLessonResponse saveAndIndex(AdminLesson lesson) {
+        AdminLessonResponse saved = saveBySlug(lesson);
+        knowledgeIndexer.index(saved.id(), saved.title(), saved.contentMd());
+        return saved;
     }
 
     private AdminLessonResponse saveBySlug(AdminLesson lesson) {

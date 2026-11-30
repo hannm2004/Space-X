@@ -1,28 +1,46 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../client'
-import { fetchCourses, fetchLessons, fetchProgress, restartCourse } from '../learningApi'
+import { fetchCatalog, type CatalogCourse } from '../catalogApi'
+import { fetchLessons, fetchProgress, restartCourse } from '../learningApi'
+import { fetchMyCourses } from '../orderApi'
 import { AuthContext, type AuthState } from '../useAuth'
 import CoursePage from './CoursePage'
 
+vi.mock('../catalogApi', () => ({ fetchCatalog: vi.fn(), fetchCategories: vi.fn() }))
+vi.mock('../orderApi', () => ({ fetchMyCourses: vi.fn(), createOrder: vi.fn(), enrollFree: vi.fn() }))
 vi.mock('../learningApi', () => ({
-  fetchCourses: vi.fn(),
   fetchLessons: vi.fn(),
   fetchProgress: vi.fn(),
   restartCourse: vi.fn(),
 }))
 
-const fetchCoursesMock = vi.mocked(fetchCourses)
+const fetchCatalogMock = vi.mocked(fetchCatalog)
 const fetchLessonsMock = vi.mocked(fetchLessons)
 const fetchProgressMock = vi.mocked(fetchProgress)
 const restartCourseMock = vi.mocked(restartCourse)
 
 const ANONYMOUS: AuthState = { status: 'anonymous' }
 
+
+// Phần danh mục mà các test ở đây không quan tâm.
+function khoaDanhMuc(them: Partial<CatalogCourse> & Pick<CatalogCourse, 'id' | 'slug' | 'title'>): CatalogCourse {
+  return {
+    description: null,
+    lessonCount: 0,
+    category: { id: 1, slug: 'thieu-nien', name: 'Khóa cho thiếu niên' },
+    level: 'BASIC',
+    totalHours: 0,
+    tuitionVnd: 0,
+    accessType: 'FREE',
+    ...them,
+  }
+}
+
 const COURSES = [
-  { id: 1, slug: 'tin-hoc-10', title: 'Tin học 10', description: 'Khóa học lớp 10', lessonCount: 2 },
-  { id: 2, slug: 'tin-hoc-11', title: 'Tin học 11', description: null, lessonCount: 0 },
+  khoaDanhMuc({ id: 1, slug: 'tin-hoc-10', title: 'Tin học 10', description: 'Khóa học lớp 10', lessonCount: 2 }),
+  khoaDanhMuc({ id: 2, slug: 'tin-hoc-11', title: 'Tin học 11' }),
 ]
 
 function renderCourse(path = '/khoa-hoc/tin-hoc-10', auth: AuthState = ANONYMOUS) {
@@ -38,18 +56,19 @@ function renderCourse(path = '/khoa-hoc/tin-hoc-10', auth: AuthState = ANONYMOUS
 }
 
 beforeEach(() => {
-  fetchCoursesMock.mockReset()
+  vi.mocked(fetchMyCourses).mockResolvedValue([])
+  fetchCatalogMock.mockReset()
   fetchLessonsMock.mockReset()
   fetchProgressMock.mockReset()
   restartCourseMock.mockReset()
-  fetchCoursesMock.mockResolvedValue(COURSES)
+  fetchCatalogMock.mockResolvedValue(COURSES)
   fetchProgressMock.mockResolvedValue([])
   restartCourseMock.mockResolvedValue(undefined)
 })
 
 describe('CoursePage — ảnh bìa khóa học', () => {
   it('đầu trang khóa hiện ảnh bìa của khóa', async () => {
-    fetchCoursesMock.mockResolvedValue([
+    fetchCatalogMock.mockResolvedValue([
       { ...COURSES[0], coverImageUrl: '/api/courses/tin-hoc-10/cover?v=3' },
       COURSES[1],
     ])
@@ -101,6 +120,20 @@ describe('CoursePage', () => {
     expect(fetchLessonsMock).toHaveBeenCalledWith('tin-hoc-10')
   })
 
+  it('đầu trang khóa ghi nhóm, trình độ và số bài', async () => {
+    fetchLessonsMock.mockResolvedValue([])
+
+    renderCourse()
+
+    await screen.findByRole('heading', { level: 1, name: 'Tin học 10' })
+    const thongTin = within(screen.getByRole('list', { name: 'Thông tin khóa học' }))
+    expect(thongTin.getByText('Khóa cho thiếu niên')).not.toBeNull()
+    expect(thongTin.getByText('Cơ bản')).not.toBeNull()
+    expect(thongTin.getByText('2 bài')).not.toBeNull()
+    // Chưa nhập số giờ thì không ghi "0 giờ".
+    expect(thongTin.queryByText('0 giờ')).toBeNull()
+  })
+
   it('có liên kết quay về danh sách khóa', async () => {
     fetchLessonsMock.mockResolvedValue([])
 
@@ -144,7 +177,7 @@ describe('CoursePage', () => {
   })
 
   it('lỗi khi tải danh sách khóa cũng báo lỗi chung, không hiện trang trống', async () => {
-    fetchCoursesMock.mockRejectedValue(new ApiError(0, 'Không kết nối được tới máy chủ'))
+    fetchCatalogMock.mockRejectedValue(new ApiError(0, 'Không kết nối được tới máy chủ'))
     fetchLessonsMock.mockResolvedValue([])
 
     renderCourse()

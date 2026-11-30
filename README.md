@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/hannm2004/Space-X/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hannm2004/Space-X/actions/workflows/ci.yml)
 
-Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền tảng **tự học Tin học trực tuyến** bằng tiếng Việt. Đồ án chuyên ngành 11 tuần: danh mục khóa học, đọc và tìm bài, theo dõi tiến độ, trang quản trị; mua khóa, chatbot RAG và AI Agent chưa có, đang trong kế hoạch. Môi trường thử nghiệm, không thu tiền thật.
+Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền tảng **tự học Tin học trực tuyến** bằng tiếng Việt. Đồ án chuyên ngành 11 tuần: danh mục khóa học, đọc và tìm bài, theo dõi tiến độ, mua khóa (thanh toán thử nghiệm), trợ lý AI trả lời kèm trích dẫn, trang quản trị. Môi trường thử nghiệm, không thu tiền thật.
 
 **Bản chạy thật:** https://space-x-47f1.onrender.com — gói Free tự ngủ, lần mở đầu có thể chậm 30–60 giây.
 
-**Hiện tại (2026-11-27):** bản đã deploy có danh mục khóa theo nhóm chương trình (7 khóa, 31 bài), chưa có mua khóa, chatbot và Agent. Mã nguồn có 727 test backend và 611 test frontend.
+**Hiện tại (2026-11-29):** bản đã deploy có danh mục khóa theo nhóm chương trình (7 khóa, 31 bài). Mua khóa và trợ lý AI đã chạy và kiểm ở máy, **chưa deploy**. Mã nguồn có 882 test backend và 732 test frontend.
 
 ## Tính năng
 
@@ -19,19 +19,25 @@ Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền t�
 | | Đọc bài (Markdown, bảng, ảnh), tìm kiếm bài | Deployed |
 | | Bài trước/sau, đường dẫn, thời gian đọc, số bài của khóa | Tested |
 | | Tiến độ học: hoàn thành bài, phần trăm theo khóa, học tiếp, học lại | Deployed |
-| | Chatbot RAG trả lời kèm trích dẫn | Planned |
-| | AI Agent gọi công cụ chỉ đọc để gợi ý khóa và bài | Planned |
+| | Trợ lý AI: RAG trả lời kèm trích dẫn tới đúng mục, đúng quyền đọc bài; trả lời cả câu hỏi thanh toán, liên hệ, chính sách | Tested |
+| | AI Agent với 3 công cụ chỉ đọc (tìm khóa, chi tiết khóa, tìm trong bài) | Tested |
+| Trang | Menu đầu trang xổ danh mục; tin tức (bài cố định), hướng dẫn thanh toán, liên hệ | Tested |
 | Mua khóa | Khóa miễn phí hoặc trả phí; quyền đọc bài theo loại khóa và ghi danh; giới hạn số lần đăng nhập sai | Tested |
-| | Nút "Học miễn phí", "Khóa học của tôi" | Planned |
-| | Đơn hàng, chuyển khoản VietQR do Admin xác nhận (thử nghiệm) | Planned |
+| | Nút "Học miễn phí", "Khóa học của tôi" | Tested |
+| | Đơn hàng, chuyển khoản VietQR do Admin xác nhận (thử nghiệm) | Tested |
+| | Giỏ hàng lưu ở trình duyệt, mỗi khóa một đơn | Tested |
 | | VNPay sandbox | Planned |
 | Quản trị | Dashboard thống kê | Deployed |
 | | Quản lý khóa học (trạng thái, nhóm, trình độ, số giờ, học phí), bài học, ảnh và ảnh bìa | Deployed |
 | | Quản lý người dùng: tìm, khóa/mở, đặt lại mật khẩu | Deployed |
-| | Dựng lại chỉ mục tìm kiếm | Planned |
+| | Quản lý đơn hàng, xác nhận tiền, hoàn tiền | Tested |
+| | Ghi danh: xem, cấp tay, thu hồi | Tested |
+| | Nhóm chương trình: thêm, sửa, xóa | Tested |
+| | Tổng quan bán hàng: doanh thu, đơn theo trạng thái, biểu đồ 14 ngày, khóa bán chạy | Tested |
+| | Dựng lại chỉ mục tri thức (API) | Tested |
 | Hệ thống | Giao diện sáng/tối, kiểm tra sống `GET /api/health` | Deployed |
 
-Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`. Ngoài phạm vi: lớp học và lịch khai giảng, giữ chỗ, chứng nhận, mã giảm giá, blog, MoMo, ZaloPay, đăng nhập Facebook. Thanh toán chỉ chạy thử nghiệm, không thu tiền thật.
+Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`. Ngoài phạm vi: lớp học và lịch khai giảng, giữ chỗ, chứng nhận, mã giảm giá, trang quản trị bài viết, MoMo, ZaloPay, đăng nhập Facebook. Thanh toán chỉ chạy thử nghiệm, không thu tiền thật.
 
 ## Công nghệ
 
@@ -39,9 +45,9 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`
 |---|---|
 | Backend | Java 21, Spring Boot, Spring Security, Spring Data JPA, Flyway, Maven |
 | Frontend | React, TypeScript, Vite, Tailwind CSS (build rồi đóng chung vào Spring Boot: 1 ứng dụng, 1 địa chỉ) |
-| Database | MySQL 8.4 (Docker ở máy, Aiven ở production); tìm kiếm bằng FULLTEXT |
+| Database | MySQL 8.4 (Docker ở máy, Aiven ở production); tìm bài bằng FULLTEXT |
 | Xác thực | Session cookie + CSRF; email và mật khẩu hoặc Google (OAuth2); vai trò `LEARNER`, `ADMIN` |
-| AI | Gemini API (tool calling) |
+| AI | Gemini API (tool calling); truy xuất đoạn xếp hạng BM25 trong Java |
 | Triển khai | Docker, Render, GitHub Actions (build/test, gitleaks, CodeQL) |
 
 ## Lộ trình
@@ -55,8 +61,8 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`
 | 6 | Dashboard, đăng nhập Google, giao diện quản trị, thiết kế lại giao diện, nội dung lớp 6–12, ảnh bìa | Done |
 | 7 | Chuyển sang Trung tâm Tin học SPACE-X, danh mục khóa; bản chạy được tối thiểu của mua khóa và chatbot (đến 29/11) | In progress |
 | 8 | Làm kỹ ghi danh, đơn hàng, thanh toán thử nghiệm, hoàn tiền, email | Planned |
-| 9 | Module bài học, danh mục và trang khóa, chatbot RAG | Planned |
-| 10 | AI Agent, VNPay sandbox, doanh thu trên dashboard | Planned |
+| 9 | Module bài học, danh mục và trang khóa, làm kỹ chatbot RAG | Planned |
+| 10 | Làm kỹ AI Agent, VNPay sandbox, doanh thu trên dashboard | Planned |
 | 11 | Dừng thêm tính năng: kiểm thử, rà soát bảo mật, báo cáo | Planned |
 
 ## Chạy ở máy
@@ -82,7 +88,7 @@ npm run dev                      # http://localhost:5173
 .\scripts\seed-sample-data.ps1 -FromEnv           # nạp thật
 ```
 
-Đăng nhập Google chỉ bật khi `.env` có `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`. Script nạp chạy lại an toàn (khóa và bài đã có theo `slug` thì bỏ qua); muốn nạp lên bản deploy thì thêm `-BaseUrl https://<địa-chỉ>` và gõ `yes` khi được hỏi.
+Trợ lý AI cần `GEMINI_API_KEY` và `GEMINI_MODEL` trong `.env`; thiếu thì khung chat báo lỗi, phần còn lại chạy bình thường. Ngày 2026-11-29 `gemini-3.5-flash` quá tải (`503`, quá thời gian chờ), `gemini-3.5-flash-lite` trả lời được. Có thể đặt thêm `GEMINI_FALLBACK_MODEL` để dùng khi model chính lỗi hoặc quá chậm. Đăng nhập Google chỉ bật khi `.env` có `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`. Script nạp chạy lại an toàn (khóa và bài đã có theo `slug` thì bỏ qua); muốn nạp lên bản deploy thì thêm `-BaseUrl https://<địa-chỉ>` và gõ `yes` khi được hỏi.
 
 **Kiểm thử**
 
