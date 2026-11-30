@@ -7,8 +7,10 @@ Cập nhật: 2026-11-17 (đếm lại bằng lệnh ở mục "Cách đếm l�
 | | Số test | Số lớp/file | Cần Docker? |
 |---|---|---|---|
 | Backend (JUnit 5 + Spring Test) | 585 | 59 lớp | Không |
-| Frontend (Vitest + Testing Library, môi trường jsdom) | 732 | 56 file | Không |
+| Frontend (Vitest + Testing Library, môi trường jsdom) | 762 | 60 file | Không |
 | Test tích hợp với MySQL thật (Testcontainers) | 297 | 27 lớp | Có |
+
+Frontend ngày 2026-11-30 (nhánh `fix/chat-history-clear`): 762 test qua, chạy đủ ba lượt với giờ UTC. Thêm `chatStorage.test.ts` (2 test) khi sửa lỗi "Xóa hội thoại" có lúc không xóa bộ nhớ trình duyệt; sửa một test giỏ hàng chập chờn vì kiểm trước khi màn hình kịp cập nhật. Số backend ở bảng trên là của lần đếm 2026-11-29, chưa cập nhật.
 
 Đếm và chạy ngày 2026-11-29 trên nhánh `feat/rag-improvements`: 585 test không cần Docker qua; 297 test tích hợp qua, chạy hai đợt (121 rồi 176) vì đợt đầu bị ngắt khi máy ngủ, đợt hai mất khoảng 70 phút khi máy thiếu RAM; 732 test frontend qua.
 

@@ -228,7 +228,8 @@ describe('CoursePage — giỏ hàng', () => {
 
     fireEvent.click(vung.getByRole('button', { name: 'Thêm vào giỏ' }))
 
-    expect(vung.getByRole('link', { name: 'Đã có trong giỏ hàng' }).getAttribute('href')).toBe('/gio-hang')
+    // Chờ chứ không kiểm ngay: bấm trước khi React kịp đăng ký theo dõi giỏ thì màn hình cập nhật trễ một nhịp.
+    expect((await vung.findByRole('link', { name: 'Đã có trong giỏ hàng' })).getAttribute('href')).toBe('/gio-hang')
     expect(vung.queryByRole('button', { name: 'Thêm vào giỏ' })).toBeNull()
     expect(localStorage.getItem('spacex-cart')).toBe('[7]')
   })

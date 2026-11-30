@@ -40,8 +40,13 @@ export function clearChat() {
   }
 }
 
+// Hội thoại rỗng thì xóa khỏi bộ nhớ chứ không bỏ qua: effect lưu của lần dựng trước có thể chạy sau khi người dùng
+// đã bấm "Xóa hội thoại" và ghi lại hội thoại cũ, nên lần lưu cuối (rỗng) phải dọn nó đi.
 export function saveChat(owner: string, messages: ChatMessage[]) {
-  if (messages.length === 0) return
+  if (messages.length === 0) {
+    clearChat()
+    return
+  }
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ owner, messages }))
   } catch {
