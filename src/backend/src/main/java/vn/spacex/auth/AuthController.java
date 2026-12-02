@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import vn.spacex.common.web.ClientIpResolver;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -32,14 +33,16 @@ public class AuthController {
     private final AuthService authService;
     private final AuthenticationManager authenticationManager;
     private final LoginAttemptLimiter loginAttemptLimiter;
+    private final ClientIpResolver clientIp;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
     private final SecurityContextHolderStrategy securityContextHolderStrategy = SecurityContextHolder.getContextHolderStrategy();
 
     public AuthController(AuthService authService, AuthenticationManager authenticationManager,
-                          LoginAttemptLimiter loginAttemptLimiter) {
+                          LoginAttemptLimiter loginAttemptLimiter, ClientIpResolver clientIp) {
         this.authService = authService;
         this.authenticationManager = authenticationManager;
         this.loginAttemptLimiter = loginAttemptLimiter;
+        this.clientIp = clientIp;
     }
 
     // Đăng ký không tự đăng nhập (D24): học sinh phải gọi tiếp /login.
@@ -51,7 +54,7 @@ public class AuthController {
 
     @PostMapping("/login")
     UserResponse login(@Valid @RequestBody LoginRequest body, HttpServletRequest request, HttpServletResponse response) {
-        String ip = request.getRemoteAddr();
+        String ip = clientIp.of(request);
         loginAttemptLimiter.acquire(body.email(), ip);
         // Lỗi hạ tầng (database sập...) là AuthenticationServiceException, không nằm trong handler 401 bên dưới
         // nên rơi xuống GlobalExceptionHandler thành 500: database sập không có nghĩa là người dùng gõ sai mật khẩu.
