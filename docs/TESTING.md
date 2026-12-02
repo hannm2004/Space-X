@@ -6,12 +6,13 @@ Cập nhật: 2026-11-17 (đếm lại bằng lệnh ở mục "Cách đếm l�
 
 | | Số test | Số lớp/file | Cần Docker? |
 |---|---|---|---|
-| Backend (JUnit 5 + Spring Test) | 585 | 59 lớp | Không |
+| Backend (JUnit 5 + Spring Test) | 618 | 62 lớp | Không |
 | Frontend (Vitest + Testing Library, môi trường jsdom) | 762 | 60 file | Không |
-| Test tích hợp với MySQL thật (Testcontainers) | 297 | 27 lớp | Có |
+| Test tích hợp với MySQL thật (Testcontainers) | 321 | 30 lớp | Có |
 
-Frontend ngày 2026-11-30 (nhánh `fix/chat-history-clear`): 762 test qua, chạy đủ ba lượt với giờ UTC. Thêm `chatStorage.test.ts` (2 test) khi sửa lỗi "Xóa hội thoại" có lúc không xóa bộ nhớ trình duyệt; sửa một test giỏ hàng chập chờn vì kiểm trước khi màn hình kịp cập nhật. Số backend ở bảng trên là của lần đếm 2026-11-29, chưa cập nhật.
+Backend ngày 2026-12-02 (nhánh `fix/client-ip-limits`): `mvnw -B verify` 939 test qua, 0 lỗi (618 không cần Docker + 321 tích hợp), mất 35 phút khi máy ít RAM. So với 2026-11-30 thêm 31 test cho địa chỉ người gọi và trần số câu chat.
 
+Frontend ngày 2026-11-30 (nhánh `fix/chat-history-clear`): 762 test qua, chạy đủ ba lượt với giờ UTC. Thêm `chatStorage.test.ts` (2 test) khi sửa lỗi "Xóa hội thoại" có lúc không xóa bộ nhớ trình duyệt; sửa một test giỏ hàng chập chờn vì kiểm trước khi màn hình kịp cập nhật.
 Đếm và chạy ngày 2026-11-29 trên nhánh `feat/rag-improvements`: 585 test không cần Docker qua; 297 test tích hợp qua, chạy hai đợt (121 rồi 176) vì đợt đầu bị ngắt khi máy ngủ, đợt hai mất khoảng 70 phút khi máy thiếu RAM; 732 test frontend qua.
 
 Lần trước, cùng ngày trên nhánh `feat/orders` (đơn hàng, ghi danh, trợ lý AI). Đợt chạy đủ: 563 test không cần Docker qua (`Tests run: 563, Failures: 0, Errors: 0`); 295 test tích hợp chạy, đỏ 2 vì hai test cũ đếm đúng 10 trường của danh sách khóa trong khi đã thêm `accessType`. Sửa hai test đó, thêm `AgentToolsTest` (lỗi lọc học phí tối đa) rồi chạy lại các lớp bị ảnh hưởng, đều qua. Lệnh đếm `@Test` ra 543 + 295 vì không đếm `@ParameterizedTest` (21 trường hợp thêm ở `PersonalDataMaskerTest` và `CourseOrderTest`). Chạy test tích hợp với `-DargLine="-Dspring.test.context.cache.maxSize=1 -Xmx512m"` giảm từ 46 xuống 22 phút trên máy ít RAM.
