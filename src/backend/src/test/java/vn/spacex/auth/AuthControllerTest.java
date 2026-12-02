@@ -17,6 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.spacex.common.error.GlobalExceptionHandler;
 import vn.spacex.common.security.SecurityConfig;
+import vn.spacex.common.web.ClientIpResolver;
 import vn.spacex.user.Role;
 
 import java.util.List;
@@ -35,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(AuthController.class)
-@Import({SecurityConfig.class, GlobalExceptionHandler.class})
+@Import({SecurityConfig.class, GlobalExceptionHandler.class, ClientIpResolver.class})
 class AuthControllerTest {
 
     private static final String DANG_KY_HOP_LE = """

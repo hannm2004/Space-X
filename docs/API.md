@@ -104,7 +104,8 @@ Chi tiết kỹ thuật của lỗi 500 (tên exception, stack trace) chỉ ghi 
 
 - Kết quả: `200` thành công; `400` thiếu trường; `401` đăng nhập thất bại (các trường hợp trên); `403` thiếu CSRF token; `429` vượt giới hạn.
 - **Giới hạn đăng nhập sai (D40):** trong một cửa sổ trượt 15 phút, tối đa 5 lần sai cho mỗi email (đã chuẩn hóa) và 20 lần sai cho mỗi địa chỉ IP. Vượt → `429`, header `Retry-After` (giây), `detail` = "Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau.", **kể cả khi lần đó gõ đúng mật khẩu**. Email có thật và email không tồn tại bị đối xử như nhau. Đăng nhập đúng thì xóa số lần sai của email đó; lỗi máy chủ không bị tính. Ba con số đổi được bằng `LOGIN_MAX_FAILURES_PER_EMAIL`, `LOGIN_MAX_FAILURES_PER_IP`, `LOGIN_FAILURE_WINDOW`.
-- **Giới hạn đã biết:** bộ đếm ở trong bộ nhớ nên khởi động lại thì đếm lại từ đầu; địa chỉ IP lấy từ header `X-Forwarded-For` sau proxy nên người gọi giả được (giới hạn theo email vẫn giữ); người khác có thể cố tình gõ sai để khóa tạm một email trong 15 phút; đăng nhập bằng Google không bị ảnh hưởng.
+- **Địa chỉ IP của người gọi (dùng cho cả giới hạn đăng nhập và chat):** không lấy mục đầu của `X-Forwarded-For`, vì người gọi tự đặt được phần đứng trước của header. Server đọc header từ request gốc và chỉ tin mục thứ N tính từ bên phải (do proxy nối vào), N = `TRUSTED_PROXY_HOPS`, mặc định 1 (đúng với Render). Chạy ở máy không qua proxy thì đặt 0 để bỏ qua header. Header ngắn hơn N, hoặc giá trị không phải địa chỉ IP, thì dùng địa chỉ kết nối trực tiếp.
+- **Giới hạn đã biết:** bộ đếm ở trong bộ nhớ nên khởi động lại thì đếm lại từ đầu; người khác có thể cố tình gõ sai để khóa tạm một email trong 15 phút; đăng nhập bằng Google không bị ảnh hưởng. Đặt `TRUSTED_PROXY_HOPS` thiếu thì mọi người dùng bị tính chung một địa chỉ (của proxy), đặt thừa thì tin phải giá trị giả.
 
 ### Thông tin cá nhân — `/api/me` (việc 3.7)
 
@@ -251,7 +252,9 @@ Một khung chat cho cả câu hỏi về khóa học và câu hỏi kiến th�
 | `citations` | Chỉ những số `[n]` trỏ tới nguồn đã truy xuất; số lạ bị xóa khỏi `answer` |
 | `cards` | Thẻ khóa do server dựng từ database (`slug`, `title`, `path`, `accessType`, `tuitionVnd`), tối đa 5; có trích dẫn khóa nào thì chỉ gồm các khóa đó |
 
-Mã lỗi: `400` dữ liệu sai; `403` thiếu CSRF; `429` quá số câu mỗi giờ (theo phiên và theo IP, kèm `Retry-After`); `502` nhà cung cấp AI lỗi hoặc chưa cấu hình; `504` quá thời gian.
+**Giới hạn số câu (cửa sổ trượt một giờ):** 20 câu mỗi phiên (`CHAT_LIMIT_PER_SESSION_PER_HOUR`), 60 câu mỗi địa chỉ IP (`CHAT_LIMIT_PER_IP_PER_HOUR`) và 300 câu cho cả hệ thống (`CHAT_LIMIT_GLOBAL_PER_HOUR`). Tổng của cả hệ thống là chốt chặn hạn mức nhà cung cấp AI khi giới hạn theo địa chỉ bị né. Khách chưa có phiên chỉ bị tính theo địa chỉ và cả hệ thống, và yêu cầu của khách **không tạo phiên** trong MySQL. Quá giới hạn của riêng mình: "Bạn đã hỏi quá nhiều lần…"; hết lượt của cả hệ thống: "Trợ lý đang có quá nhiều lượt hỏi…". Địa chỉ IP xác định như ở mục đăng nhập (`TRUSTED_PROXY_HOPS`). Lần bị từ chối không được tính.
+
+Mã lỗi: `400` dữ liệu sai; `403` thiếu CSRF; `429` quá số câu mỗi giờ (của phiên, của địa chỉ IP hoặc của cả hệ thống, kèm `Retry-After`); `502` nhà cung cấp AI lỗi hoặc chưa cấu hình; `504` quá thời gian.
 
 ### Công cụ của Agent (chỉ đọc, đúng 3 công cụ, D41)
 
@@ -408,7 +411,7 @@ Tạo và sửa dùng cùng một body:
 
 - Quyền **Công khai** (khách không cần đăng nhập), nhưng vẫn **bắt buộc CSRF** như mọi `POST` (`X-XSRF-TOKEN`; frontend đã tự lấy cookie qua một `GET` trước khi ghi). Thiếu hoặc sai → `403`.
 - **Giới hạn số lần gọi** theo *phiên trình duyệt* (cookie `SESSION` ẩn danh hoặc một mã phiên riêng của khung chat) **và** theo *địa chỉ IP*; vượt giới hạn → `429` `problem+json` kèm header `Retry-After` (giây). Hai con số đặt trong biến môi trường, không hard-code: đề xuất tên `CHAT_LIMIT_PER_SESSION_PER_HOUR`, `CHAT_LIMIT_PER_IP_PER_HOUR`, `CONTACT_LIMIT_PER_IP_PER_HOUR`. Giá trị mặc định đề xuất (chưa kiểm với hạn mức thật của Gemini, vì D8 ghi chưa đo hạn mức miễn phí): 20 câu/phiên/giờ, 60 câu/IP/giờ, 5 yêu cầu tư vấn/IP/giờ. Đếm trong bộ nhớ của ứng dụng (một bản chạy duy nhất trên Render, mất khi khởi động lại; chấp nhận được vì là rào chống lạm dụng chứ không phải số liệu).
-- **Địa chỉ IP** lấy từ `X-Forwarded-For` do proxy của Render đặt (đã bật `server.forward-headers-strategy`, 3.8), không tin giá trị do trình duyệt tự gửi nếu không đi qua proxy.
+- **Địa chỉ IP:** chỉ tin mục thứ N tính từ bên phải của `X-Forwarded-For` (N = `TRUSTED_PROXY_HOPS`, Render là 1), không bao giờ lấy mục đầu vì người gọi tự đặt được (đã sửa theo N3; xem mục "Trợ lý AI" và "Đăng nhập").
 - Mọi nội dung người dùng gõ là **dữ liệu không đáng tin**: kiểm độ dài ở backend, không chỉ ở giao diện.
 - Dữ liệu cá nhân: **không ghi vào log** số điện thoại, email, nội dung câu hỏi (log chỉ có mã trạng thái, thời gian xử lý, số vòng gọi công cụ).
 

@@ -13,7 +13,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ChatRateLimiterTest {
 
     private final MutableClock clock = new MutableClock(Instant.parse("2026-11-29T00:00:00Z"));
-    private final ChatRateLimiter limiter = new ChatRateLimiter(2, 3, clock);
+    // Mỗi phiên 2 câu, mỗi địa chỉ 3 câu, cả hệ thống 100 câu mỗi giờ.
+    private final ChatRateLimiter limiter = new ChatRateLimiter(2, 3, 100, clock);
 
     @Test
     void quaGioiHanCuaPhienThiBiTuChoiKemThoiGianCho() {
@@ -51,9 +52,63 @@ class ChatRateLimiterTest {
         assertThatCode(() -> limiter.acquire("a", "1.1.1.1")).doesNotThrowAnyException();
     }
 
+    // Địa chỉ giả được thì bộ đếm theo địa chỉ không đủ: tổng số câu của cả hệ thống mới là chốt chặn hạn mức AI.
+    @Test
+    void quaTranCuaCaHeThongThiMoiNguoiDeuBiTuChoi() {
+        ChatRateLimiter nho = new ChatRateLimiter(5, 5, 3, clock);
+        nho.acquire("a", "1.1.1.1");
+        nho.acquire("b", "2.2.2.2");
+        nho.acquire("c", "3.3.3.3");
+        clock.advance(Duration.ofMinutes(20));
+
+        assertThatThrownBy(() -> nho.acquire("d", "4.4.4.4"))
+                .isInstanceOfSatisfying(TooManyChatRequestsException.class, e -> {
+                    assertThat(e.systemWide()).isTrue();
+                    assertThat(e.retryAfter()).isEqualTo(Duration.ofMinutes(40));
+                });
+    }
+
+    @Test
+    void quaGioiHanCuaMotNguoiThiKhongPhaiLaLoiCaHeThong() {
+        limiter.acquire("a", "1.1.1.1");
+        limiter.acquire("b", "1.1.1.1");
+        limiter.acquire("c", "1.1.1.1");
+
+        assertThatThrownBy(() -> limiter.acquire("d", "1.1.1.1"))
+                .isInstanceOfSatisfying(TooManyChatRequestsException.class,
+                        e -> assertThat(e.systemWide()).isFalse());
+    }
+
+    @Test
+    void lanBiTuChoiKhongTinhVaoTranCaHeThongVaHetCuaSoThiHoiDuocLai() {
+        ChatRateLimiter nho = new ChatRateLimiter(5, 5, 2, clock);
+        nho.acquire("a", "1.1.1.1");
+        nho.acquire("b", "2.2.2.2");
+        for (int i = 0; i < 4; i++) {
+            assertThatThrownBy(() -> nho.acquire("c", "3.3.3.3")).isInstanceOf(TooManyChatRequestsException.class);
+        }
+
+        clock.advance(Duration.ofHours(1));
+
+        assertThatCode(() -> nho.acquire("c", "3.3.3.3")).doesNotThrowAnyException();
+        assertThatCode(() -> nho.acquire("d", "4.4.4.4")).doesNotThrowAnyException();
+    }
+
+    // Khách chưa có phiên thì không có khóa phiên: chỉ bị tính theo địa chỉ và cả hệ thống.
+    @Test
+    void khongCoPhienThiChiTinhTheoDiaChiVaCaHeThong() {
+        limiter.acquire(null, "1.1.1.1");
+        limiter.acquire(null, "1.1.1.1");
+        limiter.acquire(null, "1.1.1.1");
+
+        assertThatThrownBy(() -> limiter.acquire(null, "1.1.1.1")).isInstanceOf(TooManyChatRequestsException.class);
+        assertThatCode(() -> limiter.acquire(null, "2.2.2.2")).doesNotThrowAnyException();
+    }
+
     @Test
     void gioiHanPhaiLaSoDuong() {
-        assertThatThrownBy(() -> new ChatRateLimiter(0, 1, clock)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new ChatRateLimiter(1, 0, clock)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new ChatRateLimiter(0, 1, 1, clock)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new ChatRateLimiter(1, 0, 1, clock)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new ChatRateLimiter(1, 1, 0, clock)).isInstanceOf(IllegalArgumentException.class);
     }
 }
