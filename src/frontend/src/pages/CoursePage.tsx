@@ -45,7 +45,9 @@ export default function CoursePage() {
   }
 
   const { course, lessons } = state.data
-  const title = course?.title ?? courseSlug
+  // Khóa đã lưu trữ không có trong danh mục công khai nhưng người còn quyền học vẫn mở được: lấy tên từ ghi danh.
+  const mine = myCourses.state.kind === 'ok' ? myCourses.state.data?.find((c) => c.courseSlug === courseSlug) : undefined
+  const title = course?.title ?? mine?.courseTitle ?? courseSlug
   const enrolled =
     myCourses.state.kind === 'ok' && (myCourses.state.data?.some((c) => c.courseId === course?.id) ?? false)
   // Chỉ nhắc "mở sau khi mua" khi đã biết chắc người xem chưa có quyền: khách, hoặc học viên chưa ghi danh.
@@ -66,6 +68,11 @@ export default function CoursePage() {
         <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-center">
           <div>
             <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{title}</h1>
+            {!course && (
+              <p className="mt-4 max-w-2xl text-lg text-on-brand-muted">
+                Khóa học này đã ngừng bán; người còn quyền học vẫn học tiếp được.
+              </p>
+            )}
             {course?.description && <p className="mt-4 max-w-2xl text-lg text-on-brand-muted">{course.description}</p>}
             {course && (
               <ul aria-label="Thông tin khóa học" className="mt-5 flex flex-wrap gap-2.5 text-sm font-semibold">

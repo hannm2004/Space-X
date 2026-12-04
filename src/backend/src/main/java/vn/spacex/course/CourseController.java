@@ -1,10 +1,13 @@
 package vn.spacex.course;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import vn.spacex.access.Reader;
+import vn.spacex.auth.AppUserDetails;
 import vn.spacex.lesson.LessonSummaryResponse;
 
 import java.util.List;
@@ -30,8 +33,9 @@ public class CourseController {
         return courseService.listCourses(CourseFilter.of(category, level, duration, price, sort));
     }
 
+    // Công khai: khách (me == null) chỉ thấy đề cương khóa đang đăng; đã đăng nhập thì thêm khóa lưu trữ mình còn được học.
     @GetMapping("/{slug}/lessons")
-    List<LessonSummaryResponse> lessons(@PathVariable String slug) {
-        return courseService.listPublishedLessons(slug);
+    List<LessonSummaryResponse> lessons(@AuthenticationPrincipal AppUserDetails me, @PathVariable String slug) {
+        return courseService.listPublishedLessons(slug, me == null ? null : Reader.of(me));
     }
 }

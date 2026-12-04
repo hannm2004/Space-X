@@ -216,6 +216,31 @@ describe('CoursePage — "Học miễn phí"', () => {
   })
 })
 
+// Khóa ARCHIVED không có trong danh mục công khai; người đã ghi danh vẫn vào học được (T1).
+describe('CoursePage — khóa đã ngừng bán', () => {
+  it('hiện tên khóa lấy từ ghi danh, báo đã ngừng bán, vẫn mở được bài và không mời mua', async () => {
+    fetchCatalogMock.mockResolvedValue([])
+    fetchMyCoursesMock.mockResolvedValue([GHI_DANH])
+
+    renderCourse(HOC_SINH)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Excel' })).not.toBeNull()
+    expect(screen.getByText(/đã ngừng bán/)).not.toBeNull()
+    expect(screen.getByRole('link', { name: /Bài 1/ }).getAttribute('href')).toBe('/bai/bai-1')
+    expect(screen.queryByRole('region', { name: 'Ghi danh khóa học' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Mua khóa học' })).toBeNull()
+  })
+
+  it('khóa đang bán thì không có dòng báo ngừng bán', async () => {
+    fetchCatalogMock.mockResolvedValue([khoa('PAID', 1500000)])
+
+    renderCourse(HOC_SINH)
+    await khung()
+
+    expect(screen.queryByText(/đã ngừng bán/)).toBeNull()
+  })
+})
+
 describe('CoursePage — giỏ hàng', () => {
   beforeEach(() => {
     localStorage.clear()
