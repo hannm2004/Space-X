@@ -242,7 +242,7 @@ Một khung chat cho cả câu hỏi về khóa học và câu hỏi kiến th�
   "toolCalls": [ { "name": "searchKnowledge" } ] }
 ```
 
-`path` của đoạn bài học và trang thông tin kèm `#muc-…` để nhảy đúng mục (đoạn mở đầu trang thì không kèm; trang `/chinh-sach-bao-mat` luôn không kèm). Model chính lỗi hoặc quá thời gian mà có đặt `GEMINI_FALLBACK_MODEL` thì cả lượt được hỏi lại bằng model dự phòng.
+`path` của đoạn bài học và trang thông tin kèm `#muc-…` để nhảy đúng mục (đoạn mở đầu trang thì không kèm; trang `/chinh-sach-bao-mat` luôn không kèm). Model chính lỗi hoặc quá thời gian thì cả lượt được hỏi lại bằng model dự phòng `GEMINI_FALLBACK_MODEL` (mặc định `gemini-3.5-flash-lite`; đặt rỗng hoặc trùng model chính thì không dự phòng và log khởi động có cảnh báo).
 
 | Trường | Quy tắc |
 |---|---|

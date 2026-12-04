@@ -6,11 +6,11 @@ Cập nhật: 2026-11-17 (đếm lại bằng lệnh ở mục "Cách đếm l�
 
 | | Số test | Số lớp/file | Cần Docker? |
 |---|---|---|---|
-| Backend (JUnit 5 + Spring Test) | 618 | 62 lớp | Không |
+| Backend (JUnit 5 + Spring Test) | 622 | 62 lớp | Không |
 | Frontend (Vitest + Testing Library, môi trường jsdom) | 762 | 60 file | Không |
 | Test tích hợp với MySQL thật (Testcontainers) | 321 | 30 lớp | Có |
 
-Backend ngày 2026-12-02 (nhánh `fix/client-ip-limits`): `mvnw -B verify` 939 test qua, 0 lỗi (618 không cần Docker + 321 tích hợp), mất 35 phút khi máy ít RAM. So với 2026-11-30 thêm 31 test cho địa chỉ người gọi và trần số câu chat.
+Backend ngày 2026-12-02 (nhánh `fix/gemini-fallback-default`): `mvnw -B verify` 943 test qua, 0 lỗi (622 không cần Docker + 321 tích hợp). So với lần verify trước (939, nhánh `fix/client-ip-limits`) thêm 4 test cho model dự phòng mặc định và cảnh báo khi khởi động (N2). Chạy tay với Gemini thật, không đặt `GEMINI_FALLBACK_MODEL`: 9/9 câu hỏi đạt dù model chính trả 503 hoặc quá thời gian chờ 9 lần.
 
 Frontend ngày 2026-11-30 (nhánh `fix/chat-history-clear`): 762 test qua, chạy đủ ba lượt với giờ UTC. Thêm `chatStorage.test.ts` (2 test) khi sửa lỗi "Xóa hội thoại" có lúc không xóa bộ nhớ trình duyệt; sửa một test giỏ hàng chập chờn vì kiểm trước khi màn hình kịp cập nhật.
 Đếm và chạy ngày 2026-11-29 trên nhánh `feat/rag-improvements`: 585 test không cần Docker qua; 297 test tích hợp qua, chạy hai đợt (121 rồi 176) vì đợt đầu bị ngắt khi máy ngủ, đợt hai mất khoảng 70 phút khi máy thiếu RAM; 732 test frontend qua.
@@ -111,6 +111,7 @@ Mỗi dòng phải có test thật trước khi tuần đó được coi là xon
 | Xếp hạng đoạn: khớp nhiều từ xếp trước, từ hai chữ vẫn tính, gõ không dấu vẫn tìm được, trùng một từ lẻ không trả về, câu chỉ có từ để hỏi không trả gì, tiêu đề nặng hơn thân; khách chỉ tìm trang thông tin và không chạy truy vấn bài học | Unit | 7 | Tested (`PassageRankerTest`, `KnowledgeSearchTest`, `AgentToolsTest`) |
 | Trích dẫn tới đúng mục: backend và giao diện cùng quy tắc id; trang bài cuộn tới mục sau khi tải; khách hỏi thanh toán được trích dẫn mục của trang hướng dẫn | Unit + Integration | 7 | Tested (`HeadingAnchorsTest`, `headingId.test.ts`, `LessonPage.test.tsx`, `SitePage.test.tsx`, `AgentIntegrationTest`) |
 | Model dự phòng: model chính lỗi thì hỏi lại cả lượt; hết thời gian thì không gọi; không cấu hình hoặc trùng model chính thì không có | Unit | 7 | Tested (`AgentServiceTest`, `GeminiChatModelTest`; chưa thử với nhà cung cấp quá tải thật) |
+| Model dự phòng mặc định `gemini-3.5-flash-lite` trong `application.properties`; cảnh báo khi khởi động nếu AI bật mà không có dự phòng, thông điệp nêu tên biến và không lộ khóa (N2) | Unit | 4 | Tested (`GeminiChatModelTest`) |
 | Trang thông tin (`GET /api/site/pages/{slug}`, công khai, slug cố định), menu hai hàng có bảng khóa học, giỏ hàng ở trình duyệt (mỗi khóa một đơn), tin tức, khung chat mới | Unit (backend + frontend) | 7 | Tested (`SitePageControllerTest`, `CourseMenu.test.tsx`, `cartStore.test.tsx`, `CartPage.test.tsx`, `NewsPage.test.tsx`, `SitePage.test.tsx`, `ChatWidget.test.tsx`) |
 
 ## Bản nháp 2.0: test bắt buộc của chatbot tư vấn (đã thay)

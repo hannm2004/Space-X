@@ -45,6 +45,21 @@ public class GeminiChatModel implements ChatModel {
                            @Value("${app.ai.gemini.fallback-model}") String fallbackModel,
                            @Value("${app.ai.timeout}") Duration timeout) {
         this(RestClient.builder().requestFactory(requestFactory(timeout)), baseUrl, apiKey, model, fallbackModel);
+        startupWarning(apiKey, model, fallbackModel).ifPresent(log::warn);
+    }
+
+    // Mô hình chính hay trả 503/429 lúc tải cao; không có mô hình dự phòng thì chat hỏng cả loạt (N2). Chỉ cảnh báo khi AI
+    // đã được bật (có khóa và tên mô hình chính). Không đưa khóa vào thông điệp.
+    static Optional<String> startupWarning(String apiKey, String model, String fallbackModel) {
+        if (apiKey.isBlank() || model.isBlank()) {
+            return Optional.empty();
+        }
+        String duPhong = fallbackModel.strip();
+        if (!duPhong.isEmpty() && !duPhong.equals(model.strip())) {
+            return Optional.empty();
+        }
+        return Optional.of("Chưa có mô hình Gemini dự phòng (GEMINI_FALLBACK_MODEL trống hoặc trùng GEMINI_MODEL): "
+                + "khi mô hình chính quá tải thì chatbot sẽ báo lỗi. Hãy đặt GEMINI_FALLBACK_MODEL.");
     }
 
     GeminiChatModel(RestClient.Builder builder, String baseUrl, String apiKey, String model) {
