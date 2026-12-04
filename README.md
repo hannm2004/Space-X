@@ -88,7 +88,7 @@ npm run dev                      # http://localhost:5173
 .\scripts\seed-sample-data.ps1 -FromEnv           # nạp thật
 ```
 
-Trợ lý AI cần `GEMINI_API_KEY` và `GEMINI_MODEL` trong `.env`; thiếu thì khung chat báo lỗi, phần còn lại chạy bình thường. Ngày 2026-11-29 `gemini-3.5-flash` quá tải (`503`, quá thời gian chờ), `gemini-3.5-flash-lite` trả lời được. Có thể đặt thêm `GEMINI_FALLBACK_MODEL` để dùng khi model chính lỗi hoặc quá chậm. Đăng nhập Google chỉ bật khi `.env` có `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`. Script nạp chạy lại an toàn (khóa và bài đã có theo `slug` thì bỏ qua); muốn nạp lên bản deploy thì thêm `-BaseUrl https://<địa-chỉ>` và gõ `yes` khi được hỏi.
+Trợ lý AI cần `GEMINI_API_KEY` và `GEMINI_MODEL` trong `.env`; thiếu thì khung chat báo lỗi, phần còn lại chạy bình thường. Ngày 2026-11-29 `gemini-3.5-flash` quá tải (`503`, quá thời gian chờ), `gemini-3.5-flash-lite` trả lời được. Khi model chính lỗi hoặc quá chậm, cả lượt hỏi được hỏi lại bằng `GEMINI_FALLBACK_MODEL` (mặc định `gemini-3.5-flash-lite`; đặt rỗng hoặc trùng model chính thì tắt dự phòng và lúc khởi động có cảnh báo trong log). Đăng nhập Google chỉ bật khi `.env` có `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`. Script nạp chạy lại an toàn (khóa và bài đã có theo `slug` thì bỏ qua); muốn nạp lên bản deploy thì thêm `-BaseUrl https://<địa-chỉ>` và gõ `yes` khi được hỏi.
 
 **Kiểm thử**
 

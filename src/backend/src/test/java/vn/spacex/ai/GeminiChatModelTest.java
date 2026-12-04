@@ -168,4 +168,38 @@ class GeminiChatModelTest {
         assertThat(new GeminiChatModel(builder, "https://ai.test", "k", "mo-hinh", " mo-hinh ").fallback()).isEmpty();
         assertThat(new GeminiChatModel(builder, "https://ai.test", "k", "mo-hinh", "  ").fallback()).isEmpty();
     }
+
+    // Khi mô hình chính quá tải (503/429) mà không có mô hình dự phòng thì chat hỏng hàng loạt (N2): phải báo ngay lúc khởi động.
+    @Test
+    void canhBaoKhiCoKhoaVaModelChinhNhungKhongCoModelDuPhong() {
+        assertThat(GeminiChatModel.startupWarning("khoa", "mo-hinh", "")).isPresent();
+        assertThat(GeminiChatModel.startupWarning("khoa", "mo-hinh", "  ")).isPresent();
+        assertThat(GeminiChatModel.startupWarning("khoa", "mo-hinh", " mo-hinh ")).isPresent();
+    }
+
+    @Test
+    void khongCanhBaoKhiDuPhongHopLeHoacChuaBatAi() {
+        assertThat(GeminiChatModel.startupWarning("khoa", "mo-hinh", "du-phong")).isEmpty();
+        assertThat(GeminiChatModel.startupWarning("", "mo-hinh", "")).isEmpty();
+        assertThat(GeminiChatModel.startupWarning("khoa", " ", "")).isEmpty();
+    }
+
+    @Test
+    void loiCanhBaoNeuTenBienMoiTruongVaKhongLoKhoa() {
+        String loi = GeminiChatModel.startupWarning("khoa-bi-mat", "mo-hinh", "").orElseThrow();
+
+        assertThat(loi).contains("GEMINI_FALLBACK_MODEL").doesNotContain("khoa-bi-mat");
+    }
+
+    // Đọc tệp cấu hình thô, không qua biến môi trường của máy chạy test: kiểm tra giá trị mặc định khi biến không được đặt.
+    @Test
+    void macDinhModelDuPhongLaFlashLiteKhiKhongDatBienMoiTruong() throws Exception {
+        java.util.Properties props = new java.util.Properties();
+        try (var in = getClass().getResourceAsStream("/application.properties")) {
+            props.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+        }
+
+        assertThat(props.getProperty("app.ai.gemini.fallback-model"))
+                .isEqualTo("${GEMINI_FALLBACK_MODEL:gemini-3.5-flash-lite}");
+    }
 }
