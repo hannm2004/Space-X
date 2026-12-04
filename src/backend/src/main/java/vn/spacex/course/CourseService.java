@@ -2,6 +2,7 @@ package vn.spacex.course;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.spacex.access.Reader;
 import vn.spacex.image.CourseCoverService;
 import vn.spacex.image.CoverImageLookup;
 import vn.spacex.lesson.Lesson;
@@ -68,12 +69,19 @@ public class CourseService {
                 .toList();
     }
 
-    // Khóa không tồn tại hoặc chưa đăng thì 404 như nhau; khóa đã đăng nhưng chưa có bài thì trả danh sách rỗng.
-    // Bài DRAFT bị loại ngay ở truy vấn, nên bài nháp không bao giờ tới được người gọi công khai.
+    // Người gọi công khai (trợ lý AI): chỉ khóa đang đăng.
     @Transactional(readOnly = true)
     public List<LessonSummaryResponse> listPublishedLessons(String courseSlug) {
+        return listPublishedLessons(courseSlug, null);
+    }
+
+    // Đề cương (tên bài) của khóa đang đăng là công khai; reader == null là khách. Khóa không tồn tại và khóa không được
+    // xem trả cùng một 404; khóa đã đăng nhưng chưa có bài thì trả danh sách rỗng. Bài DRAFT bị loại ngay ở truy vấn,
+    // nên bài nháp không bao giờ tới được người gọi.
+    @Transactional(readOnly = true)
+    public List<LessonSummaryResponse> listPublishedLessons(String courseSlug, Reader reader) {
         Course course = courseRepository.findBySlug(courseSlug)
-                .filter(found -> found.getStatus() == CourseStatus.PUBLISHED)
+                .filter(found -> outlineVisible(found, reader))
                 .orElseThrow(CourseNotFoundException::new);
         List<Lesson> lessons = lessonRepository
                 .findByCourseIdAndStatusOrderBySortOrderAscIdAsc(course.getId(), LessonStatus.PUBLISHED);
@@ -81,5 +89,14 @@ public class CourseService {
         return lessons.stream()
                 .map(lesson -> LessonSummaryResponse.from(lesson, covers.get(lesson.getId())))
                 .toList();
+    }
+
+    // Khóa lưu trữ chỉ mở cho người còn được học nó, theo đúng quy tắc quyền chung (AccessRules), không viết lại ở đây.
+    private boolean outlineVisible(Course course, Reader reader) {
+        if (course.getStatus() == CourseStatus.PUBLISHED) {
+            return true;
+        }
+        return course.getStatus() == CourseStatus.ARCHIVED && reader != null
+                && courseRepository.countAccessible(course.getId(), reader.userId(), reader.admin()) > 0;
     }
 }

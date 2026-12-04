@@ -222,6 +222,26 @@ class LessonAccessIntegrationTest {
         mockMvc.perform(get("/api/courses/paid-draft/lessons")).andExpect(status().isNotFound());
     }
 
+    // Đề cương khóa lưu trữ: chỉ người còn quyền học (ghi danh ACTIVE hoặc Admin) xem được, cùng quy tắc với đọc bài (T1).
+    @Test
+    void deCuongKhoaLuuTruChiHienVoiNguoiConQuyenHoc() throws Exception {
+        for (String ten : List.of("free-archived", "paid-archived")) {
+            String duongDan = "/api/courses/" + ten + "/lessons";
+            for (RequestPostProcessor duocXem : List.of(hocSinh(daGhiDanh), quanTri())) {
+                mockMvc.perform(get(duongDan).with(duocXem))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$[*].slug", containsInAnyOrder(ten + "-bai")));
+            }
+            mockMvc.perform(get(duongDan)).andExpect(status().isNotFound());
+            mockMvc.perform(get(duongDan).with(hocSinh(nguoiMoi))).andExpect(status().isNotFound());
+            mockMvc.perform(get(duongDan).with(hocSinh(biThuHoi))).andExpect(status().isNotFound());
+        }
+        // Khóa nháp không đổi: đề cương không mở cho ai qua đường dẫn công khai này.
+        mockMvc.perform(get("/api/courses/paid-draft/lessons").with(hocSinh(daGhiDanh)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/courses/paid-draft/lessons").with(quanTri())).andExpect(status().isNotFound());
+    }
+
     @Test
     void timKiemChiTraVaChiDemBaiNguoiGoiDuocDoc() throws Exception {
         mockMvc.perform(get("/api/lessons?q=thuattoan").with(hocSinh(nguoiMoi)))

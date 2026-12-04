@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import vn.spacex.access.Reader;
 import vn.spacex.lesson.Lesson;
 import vn.spacex.lesson.LessonCountByCourse;
 import vn.spacex.lesson.LessonRepository;
@@ -194,5 +195,56 @@ class CourseServiceTest {
         assertThat(courseService.listPublishedLessons("tin-hoc-10"))
                 .extracting(vn.spacex.lesson.LessonSummaryResponse::coverImageUrl)
                 .containsExactly(null, "/api/images/9");
+    }
+
+    private void khoaLuuTru() {
+        Course khoa = mock(Course.class);
+        lenient().when(khoa.getId()).thenReturn(5L);
+        when(khoa.getStatus()).thenReturn(CourseStatus.ARCHIVED);
+        when(courseRepository.findBySlug("khoa-cu")).thenReturn(Optional.of(khoa));
+    }
+
+    @Test
+    void khoaLuuTruTraDeCuongChoNguoiConQuyenHoc() {
+        khoaLuuTru();
+        when(courseRepository.countAccessible(5L, 7L, false)).thenReturn(1L);
+        when(lessonRepository.findByCourseIdAndStatusOrderBySortOrderAscIdAsc(5L, LessonStatus.PUBLISHED))
+                .thenReturn(List.of());
+
+        assertThat(courseService.listPublishedLessons("khoa-cu", new Reader(7L, false))).isEmpty();
+
+        verify(lessonRepository).findByCourseIdAndStatusOrderBySortOrderAscIdAsc(5L, LessonStatus.PUBLISHED);
+    }
+
+    @Test
+    void khoaLuuTruKhongMoChoNguoiHetQuyenVaKhongTruyVanBaiNao() {
+        khoaLuuTru();
+        when(courseRepository.countAccessible(5L, 7L, false)).thenReturn(0L);
+
+        assertThatThrownBy(() -> courseService.listPublishedLessons("khoa-cu", new Reader(7L, false)))
+                .isInstanceOf(CourseNotFoundException.class);
+
+        verifyNoInteractions(lessonRepository);
+    }
+
+    @Test
+    void khoaLuuTruKhongMoChoKhach() {
+        khoaLuuTru();
+
+        assertThatThrownBy(() -> courseService.listPublishedLessons("khoa-cu", null))
+                .isInstanceOf(CourseNotFoundException.class);
+
+        verifyNoInteractions(lessonRepository);
+    }
+
+    @Test
+    void khoaNhapVanKhongTimThayKeCaVoiAdmin() {
+        Course nhap = Course.create("khoa-nhap", "Khóa nháp", null, 1);
+        when(courseRepository.findBySlug("khoa-nhap")).thenReturn(Optional.of(nhap));
+
+        assertThatThrownBy(() -> courseService.listPublishedLessons("khoa-nhap", new Reader(1L, true)))
+                .isInstanceOf(CourseNotFoundException.class);
+
+        verifyNoInteractions(lessonRepository);
     }
 }

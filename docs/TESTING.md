@@ -6,9 +6,11 @@ Cập nhật: 2026-11-17 (đếm lại bằng lệnh ở mục "Cách đếm l�
 
 | | Số test | Số lớp/file | Cần Docker? |
 |---|---|---|---|
-| Backend (JUnit 5 + Spring Test) | 622 | 62 lớp | Không |
-| Frontend (Vitest + Testing Library, môi trường jsdom) | 762 | 60 file | Không |
-| Test tích hợp với MySQL thật (Testcontainers) | 321 | 30 lớp | Có |
+| Backend (JUnit 5 + Spring Test) | 627 | 62 lớp | Không |
+| Frontend (Vitest + Testing Library, môi trường jsdom) | 764 | 60 file | Không |
+| Test tích hợp với MySQL thật (Testcontainers) | 322 | 30 lớp | Có |
+
+Ngày 2026-12-04 (nhánh `fix/archived-course-page`, sửa T1): `mvnw -B verify` 949 test qua, 0 lỗi (627 không cần Docker + 322 tích hợp), mất khoảng 22 phút; frontend 764 test qua, `tsc` và lint sạch.
 
 Backend ngày 2026-12-02 (nhánh `fix/gemini-fallback-default`): `mvnw -B verify` 943 test qua, 0 lỗi (622 không cần Docker + 321 tích hợp). So với lần verify trước (939, nhánh `fix/client-ip-limits`) thêm 4 test cho model dự phòng mặc định và cảnh báo khi khởi động (N2). Chạy tay với Gemini thật, không đặt `GEMINI_FALLBACK_MODEL`: 9/9 câu hỏi đạt dù model chính trả 503 hoặc quá thời gian chờ 9 lần.
 
@@ -112,6 +114,7 @@ Mỗi dòng phải có test thật trước khi tuần đó được coi là xon
 | Trích dẫn tới đúng mục: backend và giao diện cùng quy tắc id; trang bài cuộn tới mục sau khi tải; khách hỏi thanh toán được trích dẫn mục của trang hướng dẫn | Unit + Integration | 7 | Tested (`HeadingAnchorsTest`, `headingId.test.ts`, `LessonPage.test.tsx`, `SitePage.test.tsx`, `AgentIntegrationTest`) |
 | Model dự phòng: model chính lỗi thì hỏi lại cả lượt; hết thời gian thì không gọi; không cấu hình hoặc trùng model chính thì không có | Unit | 7 | Tested (`AgentServiceTest`, `GeminiChatModelTest`; chưa thử với nhà cung cấp quá tải thật) |
 | Model dự phòng mặc định `gemini-3.5-flash-lite` trong `application.properties`; cảnh báo khi khởi động nếu AI bật mà không có dự phòng, thông điệp nêu tên biến và không lộ khóa (N2) | Unit | 4 | Tested (`GeminiChatModelTest`) |
+| Đề cương khóa `ARCHIVED` (T1): người còn quyền học (ghi danh `ACTIVE`, Admin) xem được; khách, người chưa ghi danh, ghi danh bị thu hồi → `404`; khóa nháp không đổi; trang khóa lấy tên từ ghi danh, báo ngừng bán và không mời mua | Unit, Integration, giao diện | 8 | Tested (`CourseServiceTest`, `CourseControllerTest`, `LessonAccessIntegrationTest`, `CoursePagePurchase.test.tsx`) |
 | Trang thông tin (`GET /api/site/pages/{slug}`, công khai, slug cố định), menu hai hàng có bảng khóa học, giỏ hàng ở trình duyệt (mỗi khóa một đơn), tin tức, khung chat mới | Unit (backend + frontend) | 7 | Tested (`SitePageControllerTest`, `CourseMenu.test.tsx`, `cartStore.test.tsx`, `CartPage.test.tsx`, `NewsPage.test.tsx`, `SitePage.test.tsx`, `ChatWidget.test.tsx`) |
 
 ## Bản nháp 2.0: test bắt buộc của chatbot tư vấn (đã thay)

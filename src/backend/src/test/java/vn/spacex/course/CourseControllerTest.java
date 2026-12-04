@@ -7,9 +7,12 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.spacex.access.Reader;
+import vn.spacex.auth.AppUserDetails;
 import vn.spacex.common.error.GlobalExceptionHandler;
 import vn.spacex.common.security.SecurityConfig;
 import vn.spacex.lesson.LessonSummaryResponse;
+import vn.spacex.user.Role;
 
 import java.util.List;
 
@@ -20,6 +23,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -101,9 +105,21 @@ class CourseControllerTest {
                 .andExpect(jsonPath("$", hasSize(0)));
     }
 
+    // Người đọc lấy từ session, để service biết ai được xem đề cương khóa đã lưu trữ.
+    @Test
+    void daDangNhapThiNguoiDocLayTuSessionDuocChuyenChoService() throws Exception {
+        when(courseService.listPublishedLessons(any(), any())).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/courses/tin-hoc-10/lessons").with(user(
+                        new AppUserDetails(7L, "hs@example.com", null, "Học sinh", Role.LEARNER, true))))
+                .andExpect(status().isOk());
+
+        verify(courseService).listPublishedLessons("tin-hoc-10", new Reader(7L, false));
+    }
+
     @Test
     void chuaDangNhapVanXemDuocDanhSachBaiCuaKhoa() throws Exception {
-        when(courseService.listPublishedLessons("tin-hoc-10")).thenReturn(List.of(
+        when(courseService.listPublishedLessons("tin-hoc-10", null)).thenReturn(List.of(
                 new LessonSummaryResponse(11L, "may-tinh-la-gi", "Máy tính là gì", "Giới thiệu máy tính")));
 
         mockMvc.perform(get("/api/courses/tin-hoc-10/lessons"))
@@ -117,7 +133,7 @@ class CourseControllerTest {
 
     @Test
     void danhSachBaiChiCoBonTruongVaKhongBaoGioCoNoiDung() throws Exception {
-        when(courseService.listPublishedLessons("tin-hoc-10")).thenReturn(List.of(
+        when(courseService.listPublishedLessons("tin-hoc-10", null)).thenReturn(List.of(
                 new LessonSummaryResponse(11L, "may-tinh-la-gi", "Máy tính là gì", "Tóm tắt")));
 
         mockMvc.perform(get("/api/courses/tin-hoc-10/lessons"))
@@ -129,7 +145,7 @@ class CourseControllerTest {
 
     @Test
     void khoaKhongTonTaiBi404DangProblemJsonVaThongBaoKhongLapLaiSlugNguoiDungGui() throws Exception {
-        doThrow(new CourseNotFoundException()).when(courseService).listPublishedLessons("khong-co-khoa-nay");
+        doThrow(new CourseNotFoundException()).when(courseService).listPublishedLessons("khong-co-khoa-nay", null);
 
         // detail là câu cố định. Trường instance (chuẩn RFC 9457) là đường dẫn của chính yêu cầu nên có slug, không kiểm.
         mockMvc.perform(get("/api/courses/khong-co-khoa-nay/lessons"))
@@ -144,7 +160,7 @@ class CourseControllerTest {
         mockMvc.perform(get("/api/courses/tin-hoc-10"))
                 .andExpect(status().isUnauthorized());
 
-        verify(courseService, never()).listPublishedLessons(any());
+        verify(courseService, never()).listPublishedLessons(any(), any());
     }
 
     @Test
