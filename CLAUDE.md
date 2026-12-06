@@ -11,8 +11,8 @@ Phạm vi đích (phần đã có xem bảng tính năng trong `README.md`): dan
 **Đã bỏ hẳn (D40):** lịch khai giảng, lớp, giữ chỗ, chương trình đào tạo, mega menu phức tạp, MoMo, ZaloPay, chứng nhận, mã giảm giá.
 **Thêm theo D42:** giỏ hàng ở trình duyệt (mỗi khóa một đơn), tin tức là bài cố định trong mã (không có blog quản trị), trang hướng dẫn thanh toán và liên hệ (chỉ thông tin hư cấu, không có form), menu đầu trang xổ danh mục.
 **9 lĩnh vực (D42):** Tin học văn phòng; Lập trình; Thiết kế web; Đồ họa đa phương tiện; Phân tích dữ liệu; Trí tuệ nhân tạo ứng dụng; Mạng máy tính và hệ thống; Kiểm thử phần mềm; Tin học phổ thông.
-Thứ tự làm (D40 mục 4, **chờ thầy duyệt**): bản chạy được mọi luồng ở mức tối thiểu trước 29/11; Tuần 8–10 làm kỹ lại và bổ sung phần hoãn (email, module, hoàn tiền, hết hạn đơn định kỳ, doanh thu trên dashboard, VNPay nếu chưa có mã sandbox); Tuần 11 chỉ kiểm thử, rà bảo mật và viết báo cáo. **Không bao giờ cắt:** quy tắc quyền, RAG có trích dẫn.
-**Chưa quyết, phải hỏi người dùng, không tự suy ra:** thanh toán tại quầy, ưu đãi học phí, tra cứu điểm.
+Thứ tự làm (D40 mục 4, **đã chốt theo D45**; thầy góp ý khác thì báo sau): sửa an toàn và đúng tiền trước, rồi deploy, rồi dữ liệu và nội dung, cuối cùng tới tính năng hoãn (email, module, hết hạn đơn định kỳ, VNPay nếu chưa có mã sandbox); Tuần 11 chỉ kiểm thử, rà bảo mật và viết báo cáo. **Không bao giờ cắt:** quy tắc quyền, RAG có trích dẫn.
+**Không làm ở bản nộp này (D45, đã ghi vào Hạn chế ở `README.md`):** thanh toán tại quầy, ưu đãi học phí, tra cứu điểm. Muốn làm thì phải hỏi người dùng, không tự thêm.
 Space-X là tên dự án, không liên quan SpaceX/vũ trụ. Quyết định chuyển hướng: D38, được D40 thay một phần (`docs/DECISIONS.md`).
 
 ## Cách làm việc với AI (không vibe coding)
