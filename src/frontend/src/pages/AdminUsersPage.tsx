@@ -121,7 +121,7 @@ function UserRow({ initial, isMe }: { initial: AdminUser; isMe: boolean }) {
         <span className="font-semibold">{user.displayName}</span>
         {isMe && <span className="text-sm text-muted">(bạn)</span>}
         <span className="rounded-full bg-sunken px-2.5 py-0.5 text-xs font-medium">
-          {user.role === 'ADMIN' ? 'Quản trị viên' : 'Học sinh'}
+          {user.role === 'ADMIN' ? 'Quản trị viên' : 'Học viên'}
         </span>
         {user.authProvider === 'GOOGLE' && (
           <span className="rounded-full bg-sunken px-2.5 py-0.5 text-xs font-medium">Google</span>

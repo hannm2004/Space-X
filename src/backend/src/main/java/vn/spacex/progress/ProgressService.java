@@ -38,6 +38,9 @@ public class ProgressService {
     // Cố ý không đặt @Transactional: mỗi lời gọi repository chạy trong transaction riêng, nên khi UNIQUE(user_id, lesson_id)
     // chặn một lần thêm trùng (hai yêu cầu đầu tiên đến cùng lúc), ngoại lệ bắt được ở đây và có thể đọc lại dòng vừa có.
     // Trong một transaction chung thì transaction đã bị đánh dấu hỏng, không thử lại được.
+    // Khi chạy `npm run dev`, React StrictMode chạy effect hai lần nên lần mở bài đầu tiên gửi hai yêu cầu song song và log
+    // có một dòng WARN "Duplicate entry ... uk_progress_user_lesson": đó là lần thêm trùng bị chặn rồi thử lại thành công,
+    // không phải lỗi. Bản build production không chạy effect hai lần.
     public LessonProgressResponse record(Reader reader, Long lessonId, ProgressStatus status) {
         // Bài không được đọc và bài không tồn tại cùng một lỗi: người gọi không dò được id nào là bài bị khóa.
         if (lessonRepository.countReadable(lessonId, reader.userId(), reader.admin()) == 0) {

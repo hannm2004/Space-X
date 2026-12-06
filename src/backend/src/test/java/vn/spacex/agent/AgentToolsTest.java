@@ -46,6 +46,22 @@ class AgentToolsTest {
         assertThat(evidence.cards()).extracting(CourseCard::slug).containsExactly("re", "mien-phi");
     }
 
+    // L7: hỏi học phí một khóa thì mô hình hay tìm cả danh sách trước; nếu câu trả lời không trích dẫn khóa nào thì chỉ
+    // thẻ của khóa đã mở bằng getCourseDetail được giữ, không đưa các khóa chỉ tình cờ nằm trong kết quả tìm.
+    @Test
+    void khongTrichDanKhoaNaoThiChiGiuTheCuaKhoaDaMoChiTiet() {
+        when(courseService.listCourses(any())).thenReturn(List.of(
+                khoa(1, "python", CourseAccessType.PAID, 499_000),
+                khoa(2, "excel", CourseAccessType.PAID, 299_000),
+                khoa(3, "sql", CourseAccessType.PAID, 399_000)));
+        Evidence evidence = new Evidence();
+
+        tools.execute(new ToolCall("a", "searchCourses", Map.of()), null, evidence);
+        tools.execute(new ToolCall("b", "getCourseDetail", Map.of("slug", "excel")), null, evidence);
+
+        assertThat(evidence.cardsFor(List.of())).extracting(CourseCard::slug).containsExactly("excel");
+    }
+
     @Test
     void khachTimKienThucNhanTrangThongTinKemTrichDanVaGhiChu() {
         when(knowledge.search("hoàn tiền", null, 3)).thenReturn(List.of(new Passage("site:hoan-tien",

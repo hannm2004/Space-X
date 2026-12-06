@@ -76,7 +76,7 @@ describe('ProfilePage — xem hồ sơ', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Hồ sơ cá nhân' })).not.toBeNull()
     expect(await screen.findByText('a@example.com')).not.toBeNull()
-    expect(screen.getByText('Học sinh')).not.toBeNull()
+    expect(screen.getByText('Học viên')).not.toBeNull()
     expect(screen.getByText('Email và mật khẩu')).not.toBeNull()
     expect(screen.getByText('01/11/2026')).not.toBeNull()
   })

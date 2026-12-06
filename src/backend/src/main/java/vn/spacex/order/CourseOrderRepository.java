@@ -17,7 +17,7 @@ import java.util.Optional;
 
 public interface CourseOrderRepository extends JpaRepository<CourseOrder, Long> {
 
-    // Hết hạn đơn khi có người đọc hay tạo đơn (tác vụ định kỳ làm sau). Điều kiện nằm trong câu UPDATE nên đơn vừa
+    // Hết hạn đơn khi có người đọc hay tạo đơn, và định kỳ bởi OrderExpiryJob. Điều kiện nằm trong câu UPDATE nên đơn vừa
     // được xác nhận không bị đổi ngược.
     @Transactional
     @Modifying(clearAutomatically = true)

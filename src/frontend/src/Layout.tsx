@@ -188,7 +188,7 @@ export default function Layout() {
         Bỏ qua tới nội dung
       </a>
       {/* Mọi trang đều báo đây là môi trường thử nghiệm (D40). */}
-      <p className="border-b border-warn/40 bg-sunken px-4 py-1.5 text-center text-sm font-medium text-warn">
+      <p className="border-b border-warn/40 bg-sunken px-4 py-1 text-center text-xs font-medium text-warn sm:py-1.5 sm:text-sm">
         Môi trường thử nghiệm: đồ án sinh viên, không thu tiền thật.
       </p>
       <header className="site-header relative z-30 shadow-lift md:sticky md:top-0">
@@ -200,7 +200,7 @@ export default function Layout() {
               <span translate="no" className="text-xl font-extrabold tracking-tight text-on-brand">
                 SPACE-X
               </span>
-              <span className="mt-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-on-brand-muted">
+              <span className="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-on-brand-muted sm:block">
                 Trung tâm Tin học
               </span>
             </span>

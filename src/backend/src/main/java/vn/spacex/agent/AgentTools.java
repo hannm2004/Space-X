@@ -135,6 +135,7 @@ public class AgentTools implements AgentToolbox {
                 .findFirst()
                 .orElseThrow(() -> new BadArgument("Không có khóa đang mở với slug này"));
         Map<String, Object> result = describe(course, evidence);
+        evidence.focus(course.slug());
         result.put("lessons", courseService.listPublishedLessons(course.slug()).stream()
                 .limit(MAX_OUTLINE)
                 .map(LessonSummaryResponse::title)
