@@ -374,16 +374,22 @@ class OrderIntegrationTest {
         assertThat(dem("enrollments")).isZero();
     }
 
+    // T2: hệ thống chỉ phát hiện trả trùng khi là hai đơn khác nhau. Khoản chuyển dư cho cùng một đơn đã PAID không được
+    // ghi lại ở đây; Admin xử lý ngoài hệ thống.
     @Test
-    void xacNhanLanHaiTra409VaKhongGhiThemGi() throws Exception {
+    void khoanChuyenDuChoDonDaThanhToanBiTuChoiVaKhongDoiGi() throws Exception {
         String ma = maDonMoi(hocSinh, khoaTraPhi);
         xacNhan(idDon(ma), "FT1").andExpect(status().isOk());
 
         xacNhan(idDon(ma), "FT2")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("Đơn hàng không ở trạng thái xác nhận được"));
+        assertThat(trangThaiDon(ma)).isEqualTo("PAID");
         assertThat(dem("payments")).isEqualTo(1);
         assertThat(dem("payment_events")).isEqualTo(1);
+        assertThat(ketQuaDocBai(hocSinh)).isEqualTo(200);
+        mockMvc.perform(get("/api/admin/orders?needsRefund=true").with(quanTri()))
+                .andExpect(jsonPath("$.totalItems").value(0));
     }
 
     @Test
@@ -663,6 +669,98 @@ class OrderIntegrationTest {
         hoanTien(idDon(moi), "HT2").andExpect(status().isOk());
 
         assertThat(ketQuaDocBai(hocSinh)).isEqualTo(404);
+    }
+
+    // Trả đơn mới trước rồi mới trả đơn cũ đã hết hạn: đơn "mới" là đơn gốc, đơn "cũ" là khoản thừa cần hoàn.
+    // Trả về {mã đơn gốc, mã đơn thừa}.
+    private String[] traHaiLan(long nguoiHoc, String hauTo) throws Exception {
+        String thua = maDonMoi(nguoiHoc, khoaTraPhi);
+        choQuaHan(thua);
+        String goc = maDonMoi(nguoiHoc, khoaTraPhi);
+        xacNhan(idDon(goc), "FT-GOC-" + hauTo).andExpect(status().isOk());
+        xacNhan(idDon(thua), "FT-THUA-" + hauTo).andExpect(jsonPath("$.needsRefund").value(true));
+        return new String[] {goc, thua};
+    }
+
+    private ResultActions danhSachCanHoan() throws Exception {
+        return mockMvc.perform(get("/api/admin/orders?needsRefund=true").with(quanTri()));
+    }
+
+    // L1: hai đơn cùng khóa đều đã trả thì chỉ có MỘT khoản phải trả lại. Hoàn đơn gốc là đã trả khoản đó; đơn còn lại
+    // thành tiền của quyền học đang giữ, không được tiếp tục báo "cần hoàn" để Admin hoàn lần nữa.
+    @Test
+    void hoanDonGocThiDonThuaKhongConNamTrongDanhSachCanHoan() throws Exception {
+        String[] don = traHaiLan(hocSinh, "A");
+
+        hoanTien(idDon(don[0]), "HT1").andExpect(status().isOk());
+
+        danhSachCanHoan().andExpect(jsonPath("$.totalItems").value(0));
+        mockMvc.perform(get("/api/admin/orders?q=" + don[1]).with(quanTri()))
+                .andExpect(jsonPath("$.items[0].status").value("PAID"))
+                .andExpect(jsonPath("$.items[0].needsRefund").value(false));
+        assertThat(ketQuaDocBai(hocSinh)).isEqualTo(200);
+    }
+
+    @Test
+    void baDonDaTraThiHoanDonGocChiBotDungMotKhoanCanHoan() throws Exception {
+        String mot = maDonMoi(hocSinh, khoaTraPhi);
+        choQuaHan(mot);
+        String hai = maDonMoi(hocSinh, khoaTraPhi);
+        choQuaHan(hai);
+        String goc = maDonMoi(hocSinh, khoaTraPhi);
+        xacNhan(idDon(goc), "FT-GOC");
+        xacNhan(idDon(mot), "FT-MOT");
+        xacNhan(idDon(hai), "FT-HAI");
+        danhSachCanHoan().andExpect(jsonPath("$.totalItems").value(2));
+
+        hoanTien(idDon(goc), "HT1").andExpect(status().isOk());
+
+        danhSachCanHoan().andExpect(jsonPath("$.totalItems").value(1));
+    }
+
+    @Test
+    void hoanTienCuaNguoiNayKhongDungKhoanCanHoanCuaNguoiKhac() throws Exception {
+        String[] cuaAn = traHaiLan(hocSinh, "AN");
+        String[] cuaBinh = traHaiLan(nguoiKhac, "BINH");
+
+        hoanTien(idDon(cuaAn[0]), "HT1").andExpect(status().isOk());
+
+        danhSachCanHoan()
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].code").value(cuaBinh[1]));
+    }
+
+    // Quyền do Admin cấp: tiền của mọi đơn đều thừa, hoàn một đơn không làm đơn kia hết phải hoàn.
+    @Test
+    void quyenDoAdminCapThiDonConLaiVanCanHoan() throws Exception {
+        String truoc = maDonMoi(hocSinh, khoaTraPhi);
+        choQuaHan(truoc);
+        String sau = maDonMoi(hocSinh, khoaTraPhi);
+        jdbc.update("""
+                INSERT INTO enrollments (user_id, course_id, status, source, granted_by)
+                VALUES (?, ?, 'ACTIVE', 'ADMIN', ?)""", hocSinh, khoaTraPhi, admin);
+        xacNhan(idDon(sau), "FT1").andExpect(jsonPath("$.needsRefund").value(true));
+        xacNhan(idDon(truoc), "FT2").andExpect(jsonPath("$.needsRefund").value(true));
+
+        hoanTien(idDon(sau), "HT1").andExpect(status().isOk());
+
+        danhSachCanHoan()
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].code").value(truoc));
+        assertThat(ketQuaDocBai(hocSinh)).isEqualTo(200);
+    }
+
+    @Test
+    void hoanCungMotDonCungLucChiThanhCongMotLan() throws Exception {
+        long donId = idDon(maDonMoi(hocSinh, khoaTraPhi));
+        xacNhan(donId, "FT1").andExpect(status().isOk());
+
+        List<Integer> ketQua = chayCungLuc(4, i -> () -> hoanTien(donId, "HT-SONG-SONG-" + i)
+                .andReturn().getResponse().getStatus());
+
+        assertThat(ketQua).containsExactlyInAnyOrder(200, 409, 409, 409);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM payment_events WHERE result = 'REFUNDED'", Integer.class))
+                .isEqualTo(1);
     }
 
     @Test

@@ -221,7 +221,7 @@ Mọi endpoint dưới đây cần đăng nhập (khách → `401`); yêu cầu 
 
 - Trạng thái: `PENDING_PAYMENT` → `PAID`, hoặc `EXPIRED` sau 24 giờ (kiểm khi đọc hoặc tạo đơn); `EXPIRED` vẫn xác nhận được vì tiền về muộn vẫn cấp quyền. `REFUNDED` do Admin hoàn tiền (xem "Quản trị").
 - `transfer` chỉ có khi đơn đang chờ. `qrPayload` là chuỗi VietQR do server tạo; giao diện tự vẽ mã QR, không gọi dịch vụ ngoài. Tài khoản nhận mặc định là hư cấu (biến `PAYMENT_*`).
-- Tiền về khi người mua đã có quyền (trả hai lần) được ghi với `needsRefund = true`.
+- Tiền về khi người mua đã có quyền (trả hai lần) được ghi với `needsRefund = true`. Trả trùng chỉ được phát hiện khi là hai đơn khác nhau: xác nhận lại một đơn đã `PAID` trả `409` và không ghi gì; khoản chuyển dư đó Admin xử lý ngoài hệ thống.
 
 ## Trợ lý AI
 
@@ -280,7 +280,7 @@ An toàn: tên lạ hoặc tham số sai trả lỗi cho mô hình; tối đa 4 
 | GET | `/api/admin/enrollments?courseId=&status=&q=&page=0&size=20` | Ghi danh, mới nhất trước; `q` tìm theo email hoặc tên. Mỗi phần tử: `id`, `userEmail`, `userDisplayName`, `courseId`, `courseTitle`, `status` (`ACTIVE`, `REVOKED`), `source`, `grantedByName`, `createdAt` |
 | POST | `/api/admin/enrollments` | Cấp tay: `{ "email", "courseId" }`. Ghi người cấp từ session, nguồn `ADMIN`, mở lại dòng đã thu hồi. `201`; `404` không có người dùng hoặc khóa; `409` đã có quyền hoặc khóa còn nháp |
 | POST | `/api/admin/enrollments/{id}/revoke` | Thu hồi quyền, giữ tiến độ học. `200`; `404`; `409` đã thu hồi, hoặc quyền mua bằng đơn còn trạng thái đã thanh toán (dùng hoàn tiền) |
-| POST | `/api/admin/orders/{id}/refund` | Admin đã chuyển trả tiền: `{ "reference": "mã giao dịch" }` (bắt buộc, tối đa 100). Đơn `PAID` thành `REFUNDED`, ghi `payment_events`; quyền nguồn `ORDER` bị thu hồi nếu người mua không còn đơn `PAID` nào khác của khóa; tiến độ giữ nguyên; không gọi API ngân hàng. `200`; `400`; `404`; `409` đơn chưa thanh toán hoặc đã hoàn |
+| POST | `/api/admin/orders/{id}/refund` | Admin đã chuyển trả tiền: `{ "reference": "mã giao dịch" }` (bắt buộc, tối đa 100). Đơn `PAID` thành `REFUNDED`, ghi `payment_events`; quyền nguồn `ORDER` bị thu hồi nếu người mua không còn đơn `PAID` nào khác của khóa; còn đơn `PAID` khác mà đơn vừa hoàn không phải khoản thừa thì đúng một đơn thừa cùng khóa thôi có `needsRefund` (không hoàn hai lần cho một khoản); tiến độ giữ nguyên; không gọi API ngân hàng. `200`; `400`; `404`; `409` đơn chưa thanh toán hoặc đã hoàn |
 | GET | `/api/admin/courses` | Danh sách khóa cho trang quản trị, sắp theo `sortOrder` rồi `id`. Mỗi khóa: `id`, `slug`, `title`, `description` (`null` nếu để trống), `sortOrder`, `status`, `tuitionVnd`, `categoryId`, `level`, `totalHours`, `accessType`, `coverImageUrl` (`null` nếu chưa có ảnh bìa). Khác `GET /api/courses` (công khai: chỉ khóa đã đăng, không có `sortOrder`). Chưa có khóa nào → `[]`. Xem "Khóa học (Admin)" bên dưới |
 | POST | `/api/admin/courses` | Tạo khóa. `201` kèm khóa vừa tạo; `400` dữ liệu sai (kèm `errors`); `409` slug trùng. Xem "Khóa học (Admin)" bên dưới |
 | PUT | `/api/admin/courses/{id}` | Sửa khóa. `200`; `400`; `404` không có khóa; `409` slug trùng với khóa khác |

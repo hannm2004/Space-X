@@ -58,4 +58,9 @@ public class Payment {
         payment.paidAt = paidAt;
         return payment;
     }
+
+    // Đơn gốc của cùng người, cùng khóa vừa được hoàn nên lần trả này thành tiền của quyền học đang giữ (L1).
+    public void noLongerNeedsRefund() {
+        needsRefund = false;
+    }
 }

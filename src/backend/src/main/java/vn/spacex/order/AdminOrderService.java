@@ -87,6 +87,9 @@ public class AdminOrderService {
 
     // Hoàn tiền do Admin chuyển tay, không gọi API của cổng. Quyền học mua bằng đơn chỉ bị thu hồi khi người mua
     // không còn đơn đã trả nào khác của khóa đó; tiến độ học giữ nguyên.
+    // Mỗi đơn hoàn được một lần (markRefunded dưới khóa dòng). Khi vẫn còn đơn đã trả khác mà đơn vừa hoàn không phải
+    // khoản thừa, một khoản thừa trở thành tiền của quyền học đang giữ: bỏ cờ "cần hoàn" của đúng một khoản đó, nếu
+    // không Admin sẽ hoàn thêm lần nữa (L1).
     @Transactional
     public AdminOrderResponse refund(long adminId, long orderId, String reference) {
         CourseOrder order = orderRepository.findForUpdate(orderId).orElseThrow(OrderNotFoundException::new);
@@ -95,6 +98,10 @@ public class AdminOrderService {
         if (!orderRepository.existsByUserIdAndCourseIdAndStatus(
                 order.getUserId(), order.getCourseId(), OrderStatus.PAID)) {
             enrollmentRepository.revokeOrderGrant(order.getUserId(), order.getCourseId());
+        } else if (!paymentRepository.existsByOrderIdAndNeedsRefundTrue(order.getId())) {
+            orderRepository.findExtraPayments(order.getUserId(), order.getCourseId()).stream()
+                    .findFirst()
+                    .ifPresent(Payment::noLongerNeedsRefund);
         }
         paymentEventRepository.save(
                 PaymentEvent.adminRefunded(order.getId(), order.getAmountVnd(), reference.trim(), adminId));

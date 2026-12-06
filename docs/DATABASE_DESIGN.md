@@ -191,7 +191,7 @@ File `V8__create_orders_payments.sql` (`Tested` 2026-11-29, chưa deploy). Thờ
 | Bảng | Cột chính | Ràng buộc |
 |---|---|---|
 | `orders` | `code`, `user_id`, `course_id`, `amount_vnd` (giá chốt lúc tạo), `status` (`PENDING_PAYMENT`, `PAID`, `EXPIRED`, `REFUNDED`), `expires_at`, `paid_at` | `code` duy nhất; cột sinh `pending_course_id` cùng chỉ mục duy nhất `(user_id, pending_course_id)` giữ đúng một đơn đang chờ cho mỗi người và khóa; số tiền dương; đơn `PAID`/`REFUNDED` phải có `paid_at`; khóa ngoại chặn xóa người dùng và khóa |
-| `payments` | `order_id`, `method` (`VIETQR`, `VNPAY`), `amount_vnd`, `reference`, `confirmed_by`, `needs_refund`, `paid_at` | `(method, reference)` duy nhất nên một giao dịch chỉ ghi một lần; chuyển khoản phải có người xác nhận |
+| `payments` | `order_id`, `method` (`VIETQR`, `VNPAY`), `amount_vnd`, `reference`, `confirmed_by`, `needs_refund`, `paid_at` | `(method, reference)` duy nhất nên một giao dịch chỉ ghi một lần; chuyển khoản phải có người xác nhận. `needs_refund` là "còn phải hoàn": bật khi tiền về lúc người mua đã có quyền, tắt khi đơn gốc cùng khóa đã được hoàn |
 | `payment_events` | `order_id` (có thể rỗng), `source` (`ADMIN`, `VNPAY`), `result`, `reference`, `amount_vnd`, `actor_id` | Nhật ký chỉ thêm; sự kiện của Admin phải có `actor_id` |
 
 ## 8. Bản nháp 2.0 (chưa áp dụng)
