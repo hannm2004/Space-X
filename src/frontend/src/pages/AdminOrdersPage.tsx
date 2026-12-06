@@ -98,7 +98,7 @@ function FilterForm({ initial }: { initial: AdminOrderFilter }) {
 }
 
 // Hoàn tiền: Admin tự chuyển trả rồi ghi lại ở đây, hệ thống không gọi ngân hàng.
-function Refund({ order, onRefunded }: { order: AdminOrder; onRefunded: (order: AdminOrder) => void }) {
+function Refund({ order, onRefunded }: { order: AdminOrder; onRefunded: () => void }) {
   const [open, setOpen] = useState(false)
   const [reference, setReference] = useState('')
   const [busy, setBusy] = useState(false)
@@ -112,7 +112,8 @@ function Refund({ order, onRefunded }: { order: AdminOrder; onRefunded: (order: 
     setBusy(true)
     setMessages([])
     try {
-      onRefunded(await refundOrder(order.id, value))
+      await refundOrder(order.id, value)
+      onRefunded()
     } catch (error) {
       setMessages(errorMessages(error, 'Không hoàn tiền được đơn. Hãy thử lại.'))
       setBusy(false)
@@ -172,7 +173,7 @@ function Refund({ order, onRefunded }: { order: AdminOrder; onRefunded: (order: 
   )
 }
 
-function OrderRow({ initial }: { initial: AdminOrder }) {
+function OrderRow({ initial, onRefunded }: { initial: AdminOrder; onRefunded: () => void }) {
   const [order, setOrder] = useState(initial)
   const [confirming, setConfirming] = useState(false)
   const [reference, setReference] = useState('')
@@ -263,7 +264,7 @@ function OrderRow({ initial }: { initial: AdminOrder }) {
           </div>
         </form>
       )}
-      {order.status === 'PAID' && <Refund order={order} onRefunded={setOrder} />}
+      {order.status === 'PAID' && <Refund order={order} onRefunded={onRefunded} />}
       {messages.length > 0 && (
         <div className="mt-3">
           <ErrorAlert messages={messages} />
@@ -300,8 +301,9 @@ function OrderList({ filter, page }: { filter: AdminOrderFilter; page: number })
     <>
       <p className="mt-6 text-muted">{`Tìm thấy ${result.totalItems} đơn hàng`}</p>
       <ul className="mt-4 space-y-3">
+        {/* Hoàn một đơn có thể làm đơn khác hết "cần hoàn" (L1), nên tải lại cả danh sách từ máy chủ. */}
         {result.items.map((order) => (
-          <OrderRow key={order.id} initial={order} />
+          <OrderRow key={order.id} initial={order} onRefunded={reload} />
         ))}
       </ul>
       {totalPages > 1 && (

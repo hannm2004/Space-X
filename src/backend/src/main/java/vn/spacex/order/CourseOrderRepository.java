@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
+import vn.spacex.payment.Payment;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,6 +34,14 @@ public interface CourseOrderRepository extends JpaRepository<CourseOrder, Long> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from CourseOrder o where o.id = :id")
     Optional<CourseOrder> findForUpdate(@Param("id") Long id);
+
+    // Các lần trả thừa còn nằm ở đơn đã thanh toán của cùng người, cùng khóa; cũ nhất trước.
+    @Query("""
+            select p from Payment p, CourseOrder o
+            where o.id = p.orderId and o.userId = :userId and o.courseId = :courseId
+              and o.status = vn.spacex.order.OrderStatus.PAID and p.needsRefund = true
+            order by p.id""")
+    List<Payment> findExtraPayments(@Param("userId") Long userId, @Param("courseId") Long courseId);
 
     // Hai truy vấn của người mua luôn lọc theo userId: không có cách đọc đơn của người khác.
     @Query("""

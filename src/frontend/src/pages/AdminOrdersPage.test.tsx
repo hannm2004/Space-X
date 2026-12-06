@@ -198,8 +198,28 @@ describe('AdminOrdersPage — hoàn tiền', () => {
     expect(dong.queryByRole('button', { name: /Hoàn tiền/ })).toBeNull()
   })
 
+  // L1: hoàn đơn này có thể làm đơn khác hết "cần hoàn". Còn nhãn cũ trên màn hình thì Admin dễ hoàn thêm lần nữa.
+  it('hoàn xong thì tải lại danh sách nên nhãn "Cần hoàn tiền" của đơn khác không còn cũ', async () => {
+    const thua: AdminOrder = { ...DA_TRA, id: 4, code: 'SXTHUATHUA', needsRefund: true }
+    fetchMock
+      .mockResolvedValueOnce(trang([thua, DA_TRA]))
+      .mockResolvedValue(trang([{ ...thua, needsRefund: false }, { ...DA_TRA, status: 'REFUNDED' }]))
+    refundMock.mockResolvedValue({ ...DA_TRA, status: 'REFUNDED' })
+    renderPage()
+    expect(await screen.findByText('Cần hoàn tiền')).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tiền đơn SXABCDEFGH' }))
+    fireEvent.change(screen.getByLabelText('Mã giao dịch hoàn tiền'), { target: { value: 'HT1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Đã trả lại tiền' }))
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    const dong = await screen.findAllByRole('listitem')
+    expect(within(dong[1]).getByText('Đã hoàn tiền')).not.toBeNull()
+    expect(screen.queryByText('Cần hoàn tiền')).toBeNull()
+  })
+
   it('phải nhập mã giao dịch hoàn tiền rồi mới gửi; xong thì đơn đổi trạng thái', async () => {
-    fetchMock.mockResolvedValue(trang([DA_TRA]))
+    fetchMock.mockResolvedValueOnce(trang([DA_TRA])).mockResolvedValue(trang([{ ...DA_TRA, status: 'REFUNDED' }]))
     refundMock.mockResolvedValue({ ...DA_TRA, status: 'REFUNDED' })
     renderPage()
     const dong = within(await screen.findByRole('listitem'))
@@ -211,9 +231,11 @@ describe('AdminOrdersPage — hoàn tiền', () => {
     fireEvent.change(dong.getByLabelText('Mã giao dịch hoàn tiền'), { target: { value: ' HT1 ' } })
     fireEvent.click(gui)
 
-    expect(await dong.findByText('Đã hoàn tiền')).not.toBeNull()
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    const sau = within(await screen.findByRole('listitem'))
+    expect(sau.getByText('Đã hoàn tiền')).not.toBeNull()
     expect(refundMock).toHaveBeenCalledWith(3, 'HT1')
-    expect(dong.queryByRole('button', { name: /Hoàn tiền đơn/ })).toBeNull()
+    expect(sau.queryByRole('button', { name: /Hoàn tiền đơn/ })).toBeNull()
   })
 
   it('lỗi hoàn tiền hiện lý do và đơn giữ nguyên', async () => {
