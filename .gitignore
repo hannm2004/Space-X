@@ -46,3 +46,6 @@ _to_delete/
 
 # Báo cáo kiểm tra và ảnh chụp màn hình (chỉ ở máy)
 audit/
+
+# Cấu hình công cụ AI ở máy
+.claude/
