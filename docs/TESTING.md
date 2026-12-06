@@ -6,9 +6,11 @@ Cập nhật: 2026-11-17 (đếm lại bằng lệnh ở mục "Cách đếm l�
 
 | | Số test | Số lớp/file | Cần Docker? |
 |---|---|---|---|
-| Backend (JUnit 5 + Spring Test) | 627 | 62 lớp | Không |
-| Frontend (Vitest + Testing Library, môi trường jsdom) | 765 | 60 file | Không |
+| Backend (JUnit 5 + Spring Test) | 628 | 62 lớp | Không |
+| Frontend (Vitest + Testing Library, môi trường jsdom) | 768 | 60 file | Không |
 | Test tích hợp với MySQL thật (Testcontainers) | 327 | 30 lớp | Có |
+
+Ngày 2026-12-06 (nhánh `fix/legal-pages-accuracy`, sửa T3 và L8): backend không cần Docker 628 test qua, 0 lỗi; frontend 768 test qua, `tsc` và lint sạch. Chỉ sửa chữ và một tệp nội dung trang nên chưa chạy lại 327 test tích hợp ở máy (con số giữ nguyên từ lần `verify` trước, CI sẽ chạy). Trước khi sửa nội dung, 6 test frontend đã fail đúng chỗ sai và test backend mới fail vì dòng "Quên mật khẩu" chưa có email quản trị.
 
 Ngày 2026-12-04 (nhánh `fix/double-refund`, sửa L1 và chốt quy tắc T2): `mvnw -B verify` 954 test qua, 0 lỗi (627 không cần Docker + 327 tích hợp), mất khoảng 29 phút; frontend 765 test qua, `tsc` và lint sạch. Trước khi sửa, 3 test tích hợp mới đã fail đúng lỗi L1 (hoàn đơn gốc mà đơn thừa vẫn báo cần hoàn).
 
@@ -118,6 +120,7 @@ Mỗi dòng phải có test thật trước khi tuần đó được coi là xon
 | Model dự phòng mặc định `gemini-3.5-flash-lite` trong `application.properties`; cảnh báo khi khởi động nếu AI bật mà không có dự phòng, thông điệp nêu tên biến và không lộ khóa (N2) | Unit | 4 | Tested (`GeminiChatModelTest`) |
 | Đề cương khóa `ARCHIVED` (T1): người còn quyền học (ghi danh `ACTIVE`, Admin) xem được; khách, người chưa ghi danh, ghi danh bị thu hồi → `404`; khóa nháp không đổi; trang khóa lấy tên từ ghi danh, báo ngừng bán và không mời mua | Unit, Integration, giao diện | 8 | Tested (`CourseServiceTest`, `CourseControllerTest`, `LessonAccessIntegrationTest`, `CoursePagePurchase.test.tsx`) |
 | Trả trùng và hoàn trùng (T2, L1): xác nhận lại đơn `PAID` → `409`, không ghi gì; hoàn đơn gốc thì đúng một đơn thừa cùng người, cùng khóa thôi "cần hoàn" (hai và ba lần trả), không đụng người khác; quyền do Admin cấp thì đơn còn lại vẫn cần hoàn; hoàn song song một đơn chỉ thành công một lần; trang quản trị tải lại sau khi hoàn | Integration, giao diện | 7 | Tested (`OrderIntegrationTest`, `AdminOrdersPage.test.tsx`) |
+| Trang pháp lý khớp chức năng (T3, L8): Điều khoản không còn nói mua khóa "chưa mở" hay "không có khoản phí nào", nói đúng khóa miễn phí/trả phí, VietQR, Admin xác nhận, vẫn "không thu tiền thật", có liên kết sang Hướng dẫn thanh toán; Chính sách bảo mật liệt kê `spacex-cart`; quên mật khẩu (trang Liên hệ và câu hỏi thường gặp ở trang chủ) chỉ tới email quản trị, không bảo đăng yêu cầu ở trang góp ý công khai | Unit (backend + frontend) | 5 | Tested (`PolicyPages.test.tsx`, `HomePage.test.tsx`, `SitePageControllerTest`) |
 | Trang thông tin (`GET /api/site/pages/{slug}`, công khai, slug cố định), menu hai hàng có bảng khóa học, giỏ hàng ở trình duyệt (mỗi khóa một đơn), tin tức, khung chat mới | Unit (backend + frontend) | 7 | Tested (`SitePageControllerTest`, `CourseMenu.test.tsx`, `cartStore.test.tsx`, `CartPage.test.tsx`, `NewsPage.test.tsx`, `SitePage.test.tsx`, `ChatWidget.test.tsx`) |
 
 ## Bản nháp 2.0: test bắt buộc của chatbot tư vấn (đã thay)

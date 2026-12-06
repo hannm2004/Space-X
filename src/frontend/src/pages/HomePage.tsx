@@ -193,7 +193,7 @@ function Faq() {
     ['Dùng trên điện thoại được không?', 'Được. Giao diện co giãn theo màn hình và có chế độ sáng, tối ở góc trên bên phải.'],
     [
       'Quên mật khẩu thì làm thế nào?',
-      'Hiện chưa có email đặt lại mật khẩu. Hãy gửi góp ý để quản trị viên cấp mật khẩu tạm cho bạn. Nếu đăng nhập bằng Google thì bạn không cần mật khẩu.',
+      'Hiện chưa có email tự đặt lại mật khẩu. Hãy email cho quản trị viên tại lienhe@space-x.example (địa chỉ hư cấu) từ đúng email bạn đã đăng ký; quản trị viên xác minh rồi cấp mật khẩu tạm. Không đăng yêu cầu này ở trang góp ý công khai. Nếu đăng nhập bằng Google thì bạn không cần mật khẩu.',
     ],
     [
       'Dữ liệu cá nhân của tôi được dùng thế nào?',
