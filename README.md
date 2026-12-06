@@ -39,7 +39,11 @@ Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền t�
 
 Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`. Ngoài phạm vi: lớp học và lịch khai giảng, giữ chỗ, chứng nhận, mã giảm giá, trang quản trị bài viết, MoMo, ZaloPay, đăng nhập Facebook. Thanh toán chỉ chạy thử nghiệm, không thu tiền thật.
 
-**Hạn chế đã biết:** hệ thống chỉ phát hiện trả trùng khi là hai đơn khác nhau. Khoản chuyển dư cho cùng một đơn đã thanh toán không được ghi trong hệ thống; quản trị viên xử lý ngoài hệ thống.
+**Hạn chế đã biết:**
+
+- Hệ thống chỉ phát hiện trả trùng khi là hai đơn khác nhau. Khoản chuyển dư cho cùng một đơn đã thanh toán không được ghi trong hệ thống; quản trị viên xử lý ngoài hệ thống.
+- Chưa làm: thanh toán tại quầy, ưu đãi học phí, tra cứu điểm.
+- Chưa có email tự đặt lại mật khẩu (chờ tích hợp email). Trang Liên hệ chỉ có địa chỉ email hư cấu của quản trị viên, nên bản chạy thử chưa có kênh thật để xin cấp lại mật khẩu ngoài trang góp ý công khai.
 
 ## Công nghệ
 
