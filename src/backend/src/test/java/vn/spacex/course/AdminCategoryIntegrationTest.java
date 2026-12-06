@@ -63,7 +63,7 @@ class AdminCategoryIntegrationTest {
     void dungDuLieu() {
         jdbc.update("DELETE FROM lessons");
         jdbc.update("DELETE FROM courses");
-        jdbc.update("DELETE FROM categories WHERE slug <> 'khoa-cho-thieu-nien'");
+        jdbc.update("DELETE FROM categories WHERE slug <> 'tin-hoc-pho-thong'");
         jdbc.update("UPDATE categories SET sort_order = 0");
         macDinh = jdbc.queryForObject("SELECT id FROM categories", Long.class);
     }

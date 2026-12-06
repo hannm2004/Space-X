@@ -123,7 +123,7 @@ class FlywayMigrationIntegrationTest {
         // Từ V6 khóa phải có nhóm và mã.
         return execute("INSERT INTO courses (category_id, code, slug, title) "
                 + "SELECT id, UPPER(REPLACE(?, '-', '')), ?, 'Tin hoc' FROM categories "
-                + "WHERE slug = 'khoa-cho-thieu-nien'", slug, slug);
+                + "WHERE slug = 'tin-hoc-pho-thong'", slug, slug);
     }
 
     private long insertLesson(long courseId, long userId, String slug) throws SQLException {

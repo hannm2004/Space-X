@@ -115,16 +115,32 @@ try {
     $courseIds = @{}
     foreach ($c in (ConvertFrom-JsonArray $r.Text)) { $courseIds[$c.slug] = $c.id }
 
+    # Nhóm (lĩnh vực) theo slug, để khóa có categorySlug vào đúng nhóm. Dùng danh sách của Admin vì danh sách công khai
+    # có thể bỏ nhóm chưa có khóa. Chưa có nhóm (migration V9 chưa chạy) thì khóa vào nhóm mặc định, có cảnh báo.
+    $r = Send "GET" "/api/admin/categories" $null
+    Require $r 200 "Đọc danh sách nhóm"
+    $categoryIds = @{}
+    foreach ($g in (ConvertFrom-JsonArray $r.Text)) { $categoryIds[$g.slug] = $g.id }
+
     $createdCourses = 0; $skippedCourses = 0
     foreach ($course in (ConvertFrom-JsonArray (Read-Seed "courses.json"))) {
         if ($courseIds.ContainsKey($course.slug)) {
             Write-Host ("  khóa  {0,-12} đã có, bỏ qua" -f $course.slug); $skippedCourses++; continue
         }
         if ($DryRun) { Write-Host ("  khóa  {0,-12} SẼ TẠO" -f $course.slug); $courseIds[$course.slug] = 0; continue }
-        $r = Send "POST" "/api/admin/courses" @{
+        $body = @{
             slug = $course.slug; title = $course.title; description = $course.description; sortOrder = [int]$course.sortOrder
             status = $course.status; accessType = $course.accessType
         }
+        # Các trường phân loại và học phí không bắt buộc: khóa không ghi thì giữ mặc định của máy chủ.
+        if ($course.categorySlug) {
+            if ($categoryIds.ContainsKey($course.categorySlug)) { $body.categoryId = [long]$categoryIds[$course.categorySlug] }
+            else { Write-Warning ("Không có nhóm '{0}' (migration V9 đã chạy chưa?); khóa {1} vào nhóm mặc định." -f $course.categorySlug, $course.slug) }
+        }
+        if ($course.level) { $body.level = $course.level }
+        if ($null -ne $course.totalHours) { $body.totalHours = [int]$course.totalHours }
+        if ($null -ne $course.tuitionVnd) { $body.tuitionVnd = [long]$course.tuitionVnd }
+        $r = Send "POST" "/api/admin/courses" $body
         Require $r 201 "Tạo khóa $($course.slug)"
         $courseIds[$course.slug] = ($r.Text | ConvertFrom-Json).id
         Write-Host ("  khóa  {0,-12} đã tạo" -f $course.slug); $createdCourses++

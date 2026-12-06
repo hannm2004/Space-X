@@ -82,19 +82,43 @@ class SeedDataTest {
         assertThat(readList("courses.json")).allSatisfy(c -> assertThat(str(c, "status")).isEqualTo("PUBLISHED"));
     }
 
-    // Khóa nạp mới mặc định là trả phí; 31 bài Tin học phải đọc được miễn phí (D40).
+    private static final List<String> BAY_KHOA_TIN_HOC = List.of("tin-hoc-6", "tin-hoc-7", "tin-hoc-8", "tin-hoc-9",
+            "tin-hoc-10", "tin-hoc-11", "tin-hoc-12");
+
+    // Khóa nạp mới mặc định là trả phí, nên loại khóa phải ghi tường minh: 31 bài Tin học đọc được miễn phí (D40),
+    // ba khóa mẫu còn lại là khóa trả phí.
     @Test
-    void moiKhoaMauDeuMienPhi() throws IOException {
-        assertThat(readList("courses.json"))
-                .allSatisfy(c -> assertThat(str(c, "accessType")).isEqualTo("FREE"));
+    void bayKhoaTinHocMienPhiCacKhoaConLaiTraPhi() throws IOException {
+        for (Map<String, Object> course : readList("courses.json")) {
+            String expected = BAY_KHOA_TIN_HOC.contains(str(course, "slug")) ? "FREE" : "PAID";
+            assertThat(str(course, "accessType")).as("loại khóa %s", str(course, "slug")).isEqualTo(expected);
+        }
     }
 
     @Test
-    void coDungBayKhoaTinHocLop6Den12() throws IOException {
+    void coBayKhoaTinHocLop6Den12VaBaKhoaTraPhiMau() throws IOException {
         List<String> slugs = readList("courses.json").stream().map(c -> str(c, "slug")).toList();
 
         assertThat(slugs).containsExactly("tin-hoc-6", "tin-hoc-7", "tin-hoc-8", "tin-hoc-9",
-                "tin-hoc-10", "tin-hoc-11", "tin-hoc-12");
+                "tin-hoc-10", "tin-hoc-11", "tin-hoc-12", "python-co-ban", "sql-nhap-mon", "excel-van-phong");
+    }
+
+    // Khóa trả phí có học phí, nhóm lĩnh vực, trình độ và số giờ để lọc và sắp theo giá hoạt động; khóa miễn phí không cần.
+    @Test
+    void khoaTraPhiMauCoHocPhiNhomTrinhDoVaSoGio() throws IOException {
+        Set<String> nhomHopLe = Set.of("tin-hoc-van-phong", "lap-trinh", "thiet-ke-web", "do-hoa-da-phuong-tien",
+                "phan-tich-du-lieu", "tri-tue-nhan-tao-ung-dung", "mang-may-tinh-va-he-thong", "kiem-thu-phan-mem",
+                "tin-hoc-pho-thong");
+        for (Map<String, Object> course : readList("courses.json")) {
+            if (!"PAID".equals(str(course, "accessType"))) {
+                continue;
+            }
+            String slug = str(course, "slug");
+            assertThat(num(course, "tuitionVnd")).as("học phí %s", slug).isPositive();
+            assertThat(nhomHopLe).as("nhóm của %s", slug).contains(str(course, "categorySlug"));
+            assertThat(str(course, "level")).as("trình độ %s", slug).isNotBlank();
+            assertThat(num(course, "totalHours")).as("số giờ %s", slug).isPositive();
+        }
     }
 
     @Test
@@ -172,9 +196,11 @@ class SeedDataTest {
             assertThat(md).as("bài %s", str(lesson, "slug")).isNotBlank();
             assertThat(md.charAt(0)).as("BOM đầu tệp của %s", str(lesson, "slug")).isNotEqualTo('﻿');
             assertThat(md.toLowerCase()).doesNotContain("<script").doesNotContain("<iframe").doesNotContain("javascript:");
-            // Bài thử hệ thống ghi "Bài mẫu"; bài soạn theo chương trình (D32) ghi nguồn khung chương trình.
-            assertThat(md.contains("Bài mẫu") || md.contains("Thông tư 32/2018/TT-BGDĐT"))
-                    .as("bài %s phải là bài mẫu hoặc ghi nguồn khung chương trình", str(lesson, "slug")).isTrue();
+            // Bài thử hệ thống ghi "Bài mẫu"; bài soạn theo chương trình (D32) ghi nguồn khung chương trình; bài của khóa
+            // trả phí và bài viết lại ghi rõ là trung tâm soạn bằng lời mới.
+            assertThat(md.contains("Bài mẫu") || md.contains("Thông tư 32/2018/TT-BGDĐT")
+                    || md.contains("soạn bằng lời mới"))
+                    .as("bài %s phải ghi nguồn hoặc cách soạn", str(lesson, "slug")).isTrue();
         }
     }
 

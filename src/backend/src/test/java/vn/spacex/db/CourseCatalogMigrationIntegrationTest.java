@@ -61,8 +61,10 @@ class CourseCatalogMigrationIntegrationTest {
                 ps.executeUpdate();
             }
         }
+        // Test này kiểm V6; dừng ở V6 để các migration dữ liệu sau đó (V9 đổi nhóm) không làm đổi kết quả cần kiểm.
         Flyway.configure()
                 .dataSource(mysql.getJdbcUrl(), mysql.getUsername(), mysql.getPassword())
+                .target("6")
                 .load()
                 .migrate();
     }

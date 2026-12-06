@@ -246,5 +246,77 @@
     "summary": "Dữ liệu lớn là gì, các nguồn sinh ra dữ liệu, quy trình phân tích từ thu thập đến trực quan hóa và vấn đề quyền riêng tư.",
     "sortOrder": 5,
     "file": "tin-hoc-12/du-lieu-lon-va-phan-tich-du-lieu.md"
+  },
+  {
+    "courseSlug": "python-co-ban",
+    "slug": "cai-dat-python-va-chuong-trinh-dau-tien",
+    "title": "Cài đặt Python và chương trình đầu tiên",
+    "summary": "Cài Python, chạy lệnh print đầu tiên, viết chú thích và đọc thông báo lỗi thường gặp.",
+    "sortOrder": 1,
+    "file": "python-co-ban/cai-dat-python-va-chuong-trinh-dau-tien.md"
+  },
+  {
+    "courseSlug": "python-co-ban",
+    "slug": "danh-sach-va-tu-dien-trong-python",
+    "title": "Danh sách và từ điển trong Python",
+    "summary": "Lưu nhiều giá trị bằng list và dict, duyệt bằng vòng for và kết hợp hai cấu trúc.",
+    "sortOrder": 2,
+    "file": "python-co-ban/danh-sach-va-tu-dien-trong-python.md"
+  },
+  {
+    "courseSlug": "python-co-ban",
+    "slug": "viet-ham-trong-python",
+    "title": "Viết hàm trong Python",
+    "summary": "Định nghĩa và gọi hàm, tham số, giá trị trả về, tham số mặc định và biến cục bộ.",
+    "sortOrder": 3,
+    "file": "python-co-ban/viet-ham-trong-python.md"
+  },
+  {
+    "courseSlug": "sql-nhap-mon",
+    "slug": "truy-van-select-where-va-order-by",
+    "title": "Truy vấn dữ liệu với SELECT, WHERE và ORDER BY",
+    "summary": "Chọn cột, lọc dòng theo điều kiện, sắp xếp và lấy vài dòng đầu của kết quả.",
+    "sortOrder": 1,
+    "file": "sql-nhap-mon/truy-van-select-where-va-order-by.md"
+  },
+  {
+    "courseSlug": "sql-nhap-mon",
+    "slug": "ham-tong-hop-va-group-by",
+    "title": "Hàm tổng hợp và GROUP BY",
+    "summary": "Đếm, cộng, tính trung bình, nhóm dữ liệu bằng GROUP BY và lọc nhóm bằng HAVING.",
+    "sortOrder": 2,
+    "file": "sql-nhap-mon/ham-tong-hop-va-group-by.md"
+  },
+  {
+    "courseSlug": "sql-nhap-mon",
+    "slug": "ket-hop-bang-bang-join",
+    "title": "Kết hợp bảng bằng JOIN",
+    "summary": "Khóa ngoại, INNER JOIN và LEFT JOIN, kết hợp JOIN với GROUP BY và các lỗi hay gặp.",
+    "sortOrder": 3,
+    "file": "sql-nhap-mon/ket-hop-bang-bang-join.md"
+  },
+  {
+    "courseSlug": "excel-van-phong",
+    "slug": "excel-nhap-lieu-va-dinh-dang-bang",
+    "title": "Excel: nhập liệu và định dạng bảng",
+    "summary": "Nhập dữ liệu đúng cách, các kiểu dữ liệu, định dạng cho dễ đọc và chuyển vùng dữ liệu thành Table.",
+    "sortOrder": 1,
+    "file": "excel-van-phong/excel-nhap-lieu-va-dinh-dang-bang.md"
+  },
+  {
+    "courseSlug": "excel-van-phong",
+    "slug": "excel-cong-thuc-va-ham-co-ban",
+    "title": "Excel: công thức và các hàm cơ bản",
+    "summary": "Công thức, SUM, AVERAGE, IF, SUMIF, COUNTIF, địa chỉ tương đối và tuyệt đối, các lỗi thường gặp.",
+    "sortOrder": 2,
+    "file": "excel-van-phong/excel-cong-thuc-va-ham-co-ban.md"
+  },
+  {
+    "courseSlug": "excel-van-phong",
+    "slug": "excel-sap-xep-loc-va-bieu-do",
+    "title": "Excel: sắp xếp, lọc dữ liệu và vẽ biểu đồ",
+    "summary": "Sắp xếp nhiều cấp, lọc, tô màu theo điều kiện, chọn loại biểu đồ và tổng hợp nhanh bằng PivotTable.",
+    "sortOrder": 3,
+    "file": "excel-van-phong/excel-sap-xep-loc-va-bieu-do.md"
   }
 ]

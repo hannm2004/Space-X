@@ -201,7 +201,7 @@ class AdminCourseIntegrationTest {
                 SELECT CONCAT_WS('|', g.slug, c.code, c.status, c.tuition_vnd)
                 FROM courses c JOIN categories g ON g.id = c.category_id
                 WHERE c.slug = 'tin-hoc-10'""", String.class))
-                .isEqualTo("khoa-cho-thieu-nien|TINHOC10|DRAFT|0");
+                .isEqualTo("tin-hoc-van-phong|TINHOC10|DRAFT|0");
     }
 
     @Test
@@ -231,7 +231,7 @@ class AdminCourseIntegrationTest {
     void adminDoiTrinhDoSoGioVaNhomKhongTonTaiThiKhongDoiGi() throws Exception {
         Cookie session = dangNhapAdmin();
         long id = themKhoa("tin-hoc-10", 1);
-        long nhom = jdbc.queryForObject("SELECT id FROM categories WHERE slug = 'khoa-cho-thieu-nien'", Long.class);
+        long nhom = jdbc.queryForObject("SELECT id FROM categories WHERE slug = 'tin-hoc-pho-thong'", Long.class);
 
         mockMvc.perform(put("/api/admin/courses/" + id).cookie(session).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)

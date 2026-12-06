@@ -1,28 +1,52 @@
 # Trí tuệ nhân tạo là gì
 
-## Khái niệm
+## Định nghĩa ngắn
 
-**Trí tuệ nhân tạo** (AI) là các hệ thống máy tính làm được những việc mà trước đây thường cần đến trí thông minh của con người, chẳng hạn nhận ra khuôn mặt trong ảnh, chuyển giọng nói thành chữ, dịch một đoạn văn hoặc gợi ý video phù hợp.
+**Trí tuệ nhân tạo** (AI) là khả năng của máy tính làm những việc thường cần đến trí thông minh của con người, như nhận ra khuôn mặt, hiểu tiếng nói, dịch ngôn ngữ, gợi ý video nên xem hay trả lời câu hỏi.
+
+Điều quan trọng cần nhớ: AI hiện nay là phần mềm giải quyết **những việc cụ thể** mà nó được xây dựng cho. Nó không "hiểu" thế giới như con người.
 
 ## Máy học từ dữ liệu
 
-Nhiều hệ thống AI hiện nay không được lập trình từng luật một mà **học từ dữ liệu**:
+Cách làm phổ biến nhất ngày nay là **học máy**. Thay vì lập trình từng quy tắc bằng tay, người ta cho máy xem rất nhiều ví dụ, và máy tự tìm ra quy luật.
 
-1. Thu thập thật nhiều ví dụ (ảnh mèo và ảnh chó, mỗi ảnh đã gắn nhãn).
-2. Cho chương trình tìm quy luật phân biệt giữa các ví dụ đó.
-3. Dùng quy luật đã học để đoán nhãn cho ảnh mới.
+Ví dụ muốn máy phân biệt ảnh mèo với ảnh chó:
 
-Dữ liệu càng đa dạng và chính xác thì kết quả thường càng tốt. Ngược lại, nếu dữ liệu thiên lệch hoặc sai thì AI cũng cho kết quả thiên lệch hoặc sai.
+1. Thu thập hàng nghìn ảnh đã được gán nhãn "mèo" hoặc "chó".
+2. Cho chương trình học từ các ảnh đó để tìm điểm khác biệt.
+3. Đưa một ảnh mới chưa từng thấy, chương trình đoán đó là mèo hay chó.
+
+Kết quả tốt hay xấu phụ thuộc rất nhiều vào **dữ liệu**. Nếu ảnh học toàn là mèo trắng, máy có thể nhận sai mèo đen.
+
+## AI quanh ta
+
+| Lĩnh vực | Ví dụ |
+|---|---|
+| Ngôn ngữ | Dịch tự động, trợ lý trò chuyện, sửa lỗi chính tả |
+| Hình ảnh | Mở khóa điện thoại bằng khuôn mặt, đọc biển số xe |
+| Gợi ý | Danh sách nhạc, video, sản phẩm "có thể bạn thích" |
+| Y tế, nông nghiệp | Hỗ trợ đọc ảnh chụp, nhận biết sâu bệnh |
+
+## Hạn chế và rủi ro
+
+- **Có thể sai mà vẫn nói rất tự tin.** Câu trả lời của AI có thể bịa ra chi tiết nghe hợp lý; cần kiểm tra lại với nguồn đáng tin.
+- **Thiên lệch.** Dữ liệu học thiếu cân bằng thì kết quả cũng thiên lệch.
+- **Quyền riêng tư.** Không nhập mật khẩu, số tài khoản hay thông tin cá nhân vào công cụ AI trực tuyến.
+- **Trung thực học tập.** Dùng AI để hiểu bài là tốt; nộp nguyên kết quả của AI như bài của mình là gian lận.
 
 ## Dùng AI có trách nhiệm
 
-- AI có thể trả lời **sai nhưng nghe rất thuyết phục**, nên cần kiểm tra lại với nguồn đáng tin.
-- Không nhập thông tin cá nhân hay thông tin nhạy cảm vào công cụ AI nếu chưa hiểu dữ liệu sẽ được dùng ra sao.
-- Khi dùng sản phẩm do AI tạo ra (bài viết, hình ảnh), cần nêu rõ nguồn và tôn trọng quyền tác giả.
+1. Coi AI là người trợ giúp, không phải người quyết định thay bạn.
+2. Kiểm chứng thông tin quan trọng.
+3. Ghi rõ khi bạn có dùng AI hỗ trợ.
+4. Tôn trọng bản quyền và quyền riêng tư của người khác.
 
 ## Kiểm tra nhanh
 
-1. Vì sao dữ liệu huấn luyện thiên lệch lại dẫn đến kết quả thiên lệch?
-2. Nêu một việc em nên kiểm tra lại khi nhận câu trả lời từ AI.
+1. Học máy khác lập trình quy tắc bằng tay ở điểm nào?
+2. Vì sao dữ liệu học lại quan trọng đến vậy?
+3. Nêu hai việc bạn nên làm khi dùng AI để làm bài tập.
 
-> Bài mẫu để thử hệ thống Space-X; sẽ được thay bằng bài viết theo chương trình.
+**Gợi ý.** (1) Máy tự tìm quy luật từ nhiều ví dụ thay vì được viết sẵn từng quy tắc. (2) Dữ liệu thiếu hoặc lệch thì kết quả sai hoặc lệch. (3) Ví dụ: kiểm tra lại thông tin và nói rõ phần nào có AI hỗ trợ.
+
+> Bài viết bám theo khung Chương trình giáo dục phổ thông 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT). Nội dung được soạn lại bằng lời mới, không sao chép sách giáo khoa.
