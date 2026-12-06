@@ -43,6 +43,22 @@ class SitePageControllerTest {
                 .andExpect(jsonPath("$.contentMd", containsString("lienhe@space-x.example")));
     }
 
+    // L8: trang góp ý là công khai và không xác minh được người xin, nên không dùng để xin mật khẩu tạm.
+    @Test
+    void quenMatKhauChiHuongDenEmailQuanTriKhongQuaTrangGopYCongKhai() {
+        String content = sitePages.all().stream()
+                .filter(page -> page.path().equals("/lien-he"))
+                .findFirst().orElseThrow().contentMd();
+        String dong = content.lines()
+                .filter(line -> line.startsWith("- **Quên mật khẩu:**"))
+                .findFirst().orElseThrow();
+
+        assertThat(dong).contains("lienhe@space-x.example");
+        assertThat(dong).contains("đúng email bạn đã đăng ký");
+        assertThat(dong).contains("Không đăng yêu cầu này ở trang góp ý công khai");
+        assertThat(dong).doesNotContain("Gửi góp ý");
+    }
+
     @Test
     void trangKhongCoTra404() throws Exception {
         mockMvc.perform(get("/api/site/pages/khong-co")).andExpect(status().isNotFound());

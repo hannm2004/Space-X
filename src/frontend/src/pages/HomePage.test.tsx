@@ -256,6 +256,16 @@ describe('HomePage', () => {
     )
   })
 
+  it('câu hỏi quên mật khẩu chỉ tới email quản trị viên, không bảo đăng yêu cầu ở trang góp ý công khai', async () => {
+    renderHome()
+
+    const vung = await screen.findByRole('region', { name: 'Câu hỏi thường gặp' })
+    const dong = within(vung).getByText('Quên mật khẩu thì làm thế nào?').closest('details')!
+    expect(dong.textContent).toContain('lienhe@space-x.example')
+    expect(dong.textContent).toMatch(/không đăng yêu cầu này ở trang góp ý công khai/i)
+    expect(dong.textContent).not.toMatch(/hãy gửi góp ý/i)
+  })
+
   it('khách thấy lời mời tạo tài khoản, người đã đăng nhập thì không', async () => {
     const { unmount } = renderHome(ANONYMOUS)
     expect((await screen.findByRole('link', { name: 'Tạo tài khoản' })).getAttribute('href')).toBe('/dang-ky')

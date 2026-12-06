@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { FEEDBACK_URL } from '../links'
 
 const UPDATED = '19/11/2026'
-const PRIVACY_UPDATED = '29/11/2026'
+const PRIVACY_UPDATED = '06/12/2026'
 
 function Feedback({ children }: { children: ReactNode }) {
   return (
@@ -104,6 +104,10 @@ export function PrivacyPage() {
               <code>spacex-chat</code> (bộ nhớ của thẻ trình duyệt): hội thoại với trợ lý AI, mất khi đóng thẻ hoặc khi
               đổi người đăng nhập.
             </>,
+            <>
+              <code>spacex-cart</code> (bộ nhớ trình duyệt, giữ lâu dài trên máy bạn): giỏ hàng, chỉ gồm mã các khóa bạn
+              đã thêm và không chứa thông tin cá nhân. Bỏ khóa khỏi giỏ hoặc xóa dữ liệu trình duyệt là mất.
+            </>,
           ]}
         />
         <p>Space-X không có quảng cáo và không dùng công cụ phân tích hay theo dõi của bên thứ ba.</p>
@@ -170,30 +174,39 @@ export function TermsPage() {
     <PolicyPage
       title="Điều khoản sử dụng"
       intro="Khi dùng Space-X, bạn đồng ý với các điều khoản ngắn gọn dưới đây."
-      updated="27/11/2026"
+      updated="06/12/2026"
     >
       <Section title="Phạm vi dịch vụ">
         <p>
           Trung tâm Tin học SPACE-X là một trung tâm hư cấu, cung cấp khóa học và bài học Tin học để tự học trực tuyến. Đây
-          là dự án học tập, nội dung để học và tham khảo; hiện bạn không phải trả khoản phí nào. Dịch vụ có thể thay đổi,
-          gián đoạn hoặc ngừng mà không báo trước.
+          là dự án học tập, nội dung để học và tham khảo. Có khóa miễn phí và khóa trả phí; học phí hiện ở trang của từng
+          khóa, và mọi khoản thanh toán chỉ là thử nghiệm (xem mục dưới). Dịch vụ có thể thay đổi, gián đoạn hoặc ngừng mà
+          không báo trước.
         </p>
       </Section>
 
       <Section title="Thanh toán thử nghiệm">
-        <p>Chức năng mua khóa trả phí đang được xây dựng và chưa mở.</p>
         <p>
-          Thanh toán trên Space-X chỉ chạy trong môi trường thử nghiệm và không thu tiền thật; cổng thanh toán nếu dùng là
-          bản thử (sandbox). Đừng chuyển tiền thật theo bất kỳ mã QR hay số tài khoản nào trên trang. Space-X không có ô
-          nhập số thẻ.
+          Muốn học khóa trả phí, bạn đăng nhập rồi đặt mua; mỗi khóa là một đơn hàng riêng và học phí do hệ thống chốt lúc
+          đặt. Bạn chuyển khoản theo mã QR (VietQR) với nội dung là mã đơn, quản trị viên xác nhận thủ công thì khóa học mới
+          mở cho bạn. Các bước ở trang{' '}
+          <Link to="/huong-dan-thanh-toan" className="link">
+            Hướng dẫn thanh toán
+          </Link>
+          .
+        </p>
+        <p>
+          Thanh toán trên Space-X chỉ chạy trong môi trường thử nghiệm và không thu tiền thật; tài khoản nhận chuyển khoản
+          là hư cấu, và cổng thanh toán trực tuyến nếu có về sau cũng chỉ là bản thử (sandbox). Đừng chuyển tiền thật theo
+          bất kỳ mã QR hay số tài khoản nào trên trang. Space-X không có ô nhập số thẻ.
         </p>
       </Section>
 
       <Section title="Hoàn tiền">
         <p>
-          Khi chức năng mua khóa mở, việc hoàn tiền do quản trị viên xử lý thủ công; website không tự gọi chức năng hoàn
-          tiền của cổng thanh toán. Đơn được hoàn thì quyền học khóa đó bị thu hồi, còn tiến độ học vẫn được giữ. Vì không
-          thu tiền thật nên cũng không có tiền thật được chuyển trả.
+          Việc hoàn tiền do quản trị viên xử lý thủ công; website không tự gọi chức năng hoàn tiền của cổng thanh toán. Đơn
+          được hoàn thì quyền học khóa đó bị thu hồi, còn tiến độ học vẫn được giữ. Vì không thu tiền thật nên cũng không có
+          tiền thật được chuyển trả.
         </p>
         <p>
           Cần hoàn tiền, hãy <Feedback>gửi yêu cầu</Feedback>. Đó là trang công khai, đừng ghi thông tin cá nhân vào yêu

@@ -16,5 +16,5 @@ Kênh liên hệ thật duy nhất là trang góp ý của dự án: [gửi góp
 
 ## Câu hỏi thường gặp
 
-- **Quên mật khẩu:** hiện chưa có email đặt lại mật khẩu. Gửi góp ý để quản trị viên cấp mật khẩu tạm. Đăng nhập bằng Google thì không cần mật khẩu.
+- **Quên mật khẩu:** hiện chưa có email tự đặt lại mật khẩu. Hãy email cho quản trị viên tại lienhe@space-x.example (địa chỉ hư cấu) từ đúng email bạn đã đăng ký; quản trị viên xác minh rồi cấp mật khẩu tạm. Không đăng yêu cầu này ở trang góp ý công khai. Đăng nhập bằng Google thì không cần mật khẩu.
 - **Đơn chưa được xác nhận:** kiểm tra nội dung chuyển khoản đã đúng mã đơn chưa, xem thêm ở trang Hướng dẫn thanh toán.

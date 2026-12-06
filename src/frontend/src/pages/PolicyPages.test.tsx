@@ -26,6 +26,15 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/không có quảng cáo/i)).not.toBeNull()
   })
 
+  it('liệt kê cả giỏ hàng spacex-cart lưu lâu dài ở bộ nhớ trình duyệt, không chứa thông tin cá nhân', () => {
+    renderPage(<PrivacyPage />)
+
+    const section = screen.getByRole('heading', { level: 2, name: 'Cookie và bộ nhớ trình duyệt' }).closest('section')!
+    expect(section.textContent).toMatch(/spacex-cart/)
+    expect(section.textContent).toMatch(/giỏ hàng/i)
+    expect(section.textContent).toMatch(/không chứa thông tin cá nhân/i)
+  })
+
   it('nói mật khẩu không lưu dạng gốc và có ngày cập nhật', () => {
     renderPage(<PrivacyPage />)
 
@@ -68,23 +77,39 @@ describe('TermsPage', () => {
     expect(container.textContent).toContain('Trung tâm Tin học SPACE-X')
     expect(container.textContent).toMatch(/tự học trực tuyến/i)
     expect(container.textContent).not.toMatch(/lớp 6|lớp 12|THCS|THPT|GDPT/i)
-    expect(screen.getByText(/Cập nhật lần cuối: 27\/11\/2026/)).not.toBeNull()
+    expect(screen.getByText(/Cập nhật lần cuối: 06\/12\/2026/)).not.toBeNull()
   })
 
-  it('có mục Thanh toán thử nghiệm: chưa mở mua khóa, không thu tiền thật, không chuyển tiền thật', () => {
+  it('mục Thanh toán thử nghiệm khớp chức năng mua khóa đang có, vẫn nói không thu tiền thật', () => {
     renderPage(<TermsPage />)
 
     const section = screen.getByRole('heading', { level: 2, name: 'Thanh toán thử nghiệm' }).closest('section')!
-    expect(section.textContent).toMatch(/chưa mở/i)
+    expect(section.textContent).not.toMatch(/chưa mở|đang được xây dựng|khi chức năng/i)
+    expect(section.textContent).toMatch(/khóa trả phí/i)
+    expect(section.textContent).toMatch(/VietQR/)
+    expect(section.textContent).toMatch(/quản trị viên xác nhận/i)
     expect(section.textContent).toMatch(/môi trường thử nghiệm/i)
     expect(section.textContent).toMatch(/không thu tiền thật/i)
     expect(section.textContent).toMatch(/đừng chuyển tiền thật/i)
+    expect(within(section).getByRole('link', { name: 'Hướng dẫn thanh toán' }).getAttribute('href')).toBe(
+      '/huong-dan-thanh-toan',
+    )
+  })
+
+  it('Phạm vi dịch vụ nói có khóa miễn phí và khóa trả phí, không còn nói không có khoản phí nào', () => {
+    renderPage(<TermsPage />)
+
+    const section = screen.getByRole('heading', { level: 2, name: 'Phạm vi dịch vụ' }).closest('section')!
+    expect(section.textContent).not.toMatch(/không phải trả khoản phí nào/i)
+    expect(section.textContent).toMatch(/khóa miễn phí/i)
+    expect(section.textContent).toMatch(/khóa trả phí/i)
   })
 
   it('có mục Hoàn tiền: quản trị viên xử lý thủ công, thu hồi quyền học và giữ tiến độ', () => {
     renderPage(<TermsPage />)
 
     const section = screen.getByRole('heading', { level: 2, name: 'Hoàn tiền' }).closest('section')!
+    expect(section.textContent).not.toMatch(/khi chức năng mua khóa mở/i)
     expect(section.textContent).toMatch(/quản trị viên xử lý thủ công/i)
     expect(section.textContent).toMatch(/thu hồi/i)
     expect(section.textContent).toMatch(/tiến độ học vẫn được giữ/i)
