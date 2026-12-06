@@ -47,6 +47,9 @@ class AdminLessonServiceTest {
     @Mock
     private KnowledgeIndexer knowledgeIndexer;
 
+    @Mock
+    private CourseModuleRepository moduleRepository;
+
     @InjectMocks
     private AdminLessonService service;
 
@@ -179,6 +182,67 @@ class AdminLessonServiceTest {
 
         assertThatThrownBy(() -> service.create(ADMIN_ID, request("may-tinh-la-gi")))
                 .isInstanceOf(LessonSlugAlreadyExistsException.class);
+    }
+
+    // ---- Gán module ----
+
+    private static AdminLessonRequest requestTrongModule(Long moduleId) {
+        return new AdminLessonRequest(2L, "may-tinh-la-gi", "Máy tính là gì", "Tóm tắt", "# Nội dung", 3, moduleId);
+    }
+
+    private static CourseModule module(long courseId) {
+        return CourseModule.create(courseId, "Làm quen", "", 1);
+    }
+
+    @Test
+    void taoBaiTrongModuleCuaDungKhoaThiLuuModuleId() {
+        when(courseRepository.existsById(2L)).thenReturn(true);
+        when(adminLessonRepository.existsBySlug("may-tinh-la-gi")).thenReturn(false);
+        when(moduleRepository.findById(5L)).thenReturn(Optional.of(module(2L)));
+        when(adminLessonRepository.saveAndFlush(any(AdminLesson.class))).thenAnswer(inv -> daLuu(inv.getArgument(0)));
+
+        AdminLessonResponse response = service.create(ADMIN_ID, requestTrongModule(5L));
+
+        assertThat(response.moduleId()).isEqualTo(5L);
+    }
+
+    @Test
+    void taoBaiTrongModuleCuaKhoaKhacBiTuChoiVaKhongGhiGi() {
+        when(courseRepository.existsById(2L)).thenReturn(true);
+        when(adminLessonRepository.existsBySlug("may-tinh-la-gi")).thenReturn(false);
+        when(moduleRepository.findById(5L)).thenReturn(Optional.of(module(7L)));
+
+        assertThatThrownBy(() -> service.create(ADMIN_ID, requestTrongModule(5L)))
+                .isInstanceOf(ModuleNotFoundException.class);
+
+        verify(adminLessonRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void taoBaiTrongModuleKhongTonTaiBiTuChoi() {
+        when(courseRepository.existsById(2L)).thenReturn(true);
+        when(adminLessonRepository.existsBySlug("may-tinh-la-gi")).thenReturn(false);
+        when(moduleRepository.findById(5L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.create(ADMIN_ID, requestTrongModule(5L)))
+                .isInstanceOf(ModuleNotFoundException.class);
+
+        verify(adminLessonRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void suaBaiKhongGuiModuleIdThiBoGanModule() {
+        AdminLesson bai = baiNhap();
+        bai.assignModule(5L);
+        when(adminLessonRepository.findById(11L)).thenReturn(Optional.of(bai));
+        when(courseRepository.existsById(2L)).thenReturn(true);
+        when(adminLessonRepository.existsBySlugAndIdNot("may-tinh-la-gi", 11L)).thenReturn(false);
+        when(adminLessonRepository.saveAndFlush(any(AdminLesson.class))).thenAnswer(inv -> daLuu(inv.getArgument(0)));
+
+        AdminLessonResponse response = service.update(11L, requestTrongModule(null));
+
+        assertThat(bai.getModuleId()).isNull();
+        assertThat(response.moduleId()).isNull();
     }
 
     // ---- Sửa ----

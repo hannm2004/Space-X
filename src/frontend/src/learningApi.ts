@@ -21,6 +21,8 @@ export type LessonSummary = {
   title: string
   summary: string | null
   coverImageUrl?: string | null
+  // Module chứa bài; thiếu hoặc null là bài chưa gắn module (hiển thị phẳng).
+  moduleId?: number | null
 }
 // course: khóa chứa bài. previous/next: bài đã đăng liền trước/sau trong khóa, null ở bài đầu/cuối khóa.
 export type Lesson = LessonSummary & {
@@ -81,6 +83,7 @@ function parseLessonSummary(value: unknown): LessonSummary {
     title: asString(record.title),
     summary: asNullableString(record.summary),
     coverImageUrl: record.coverImageUrl === undefined ? null : asNullableString(record.coverImageUrl),
+    moduleId: record.moduleId === undefined || record.moduleId === null ? null : asNumber(record.moduleId),
   }
 }
 

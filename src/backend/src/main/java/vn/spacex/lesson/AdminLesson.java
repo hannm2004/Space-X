@@ -44,6 +44,10 @@ public class AdminLesson {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
+    // Null: bài chưa gắn module, hiển thị phẳng.
+    @Column(name = "module_id")
+    private Long moduleId;
+
     protected AdminLesson() {
     }
 
@@ -69,6 +73,15 @@ public class AdminLesson {
 
     public void changeStatus(LessonStatus status) {
         this.status = status;
+    }
+
+    // Việc kiểm module có thuộc đúng khóa của bài nằm ở AdminLessonService.
+    public void assignModule(Long moduleId) {
+        this.moduleId = moduleId;
+    }
+
+    public Long getModuleId() {
+        return moduleId;
     }
 
     public Long getId() {

@@ -6,6 +6,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import vn.spacex.access.Reader;
+import vn.spacex.lesson.CourseModule;
+import vn.spacex.lesson.CourseModuleRepository;
 import vn.spacex.lesson.Lesson;
 import vn.spacex.lesson.LessonCountByCourse;
 import vn.spacex.lesson.LessonRepository;
@@ -40,6 +42,9 @@ class CourseServiceTest {
 
     @Mock
     private CategoryRepository categoryRepository;
+
+    @Mock
+    private CourseModuleRepository moduleRepository;
 
     @InjectMocks
     private CourseService courseService;
@@ -76,6 +81,49 @@ class CourseServiceTest {
         assertThat(the.level()).isEqualTo(CourseLevel.ADVANCED);
         assertThat(the.totalHours()).isEqualTo(40);
         assertThat(the.tuitionVnd()).isEqualTo(1_500_000L);
+    }
+
+    private static Course khoaGia(String slug, CourseAccessType loai, long hocPhi) {
+        Course khoa = Course.create(slug, slug, null, 1);
+        khoa.placeIn(3L, slug.toUpperCase());
+        khoa.changeAccessType(loai);
+        khoa.changeTuition(hocPhi);
+        return khoa;
+    }
+
+    // L2: khóa trả phí chưa có học phí (0) không phải khóa rẻ nhất; xếp cuối ở cả hai chiều, khóa miễn phí vẫn là 0 thật.
+    @Test
+    void sapTheoHocPhiDuaKhoaTraPhiChuaCoHocPhiXuongCuoi() {
+        CourseFilter tang = CourseFilter.of(null, null, null, null, "price_asc");
+        CourseFilter giam = CourseFilter.of(null, null, null, null, "price_desc");
+        Course chuaCoGia = khoaGia("chua-co-gia", CourseAccessType.PAID, 0);
+        Course mienPhi = khoaGia("mien-phi", CourseAccessType.FREE, 0);
+        Course tinhPhi = khoaGia("tinh-phi", CourseAccessType.PAID, 1_000_000);
+        Category nhomChung = nhom(3L, "nhom", "Nhóm");
+        when(categoryRepository.findAll()).thenReturn(List.of(nhomChung));
+        // Máy chủ cơ sở dữ liệu trả đúng thứ tự cột học phí rồi thứ tự hiển thị, như CourseFilter yêu cầu.
+        when(courseRepository.searchPublished(null, null, 0, Short.MAX_VALUE, 0L, Long.MAX_VALUE, tang.sort()))
+                .thenReturn(List.of(chuaCoGia, mienPhi, tinhPhi));
+        when(courseRepository.searchPublished(null, null, 0, Short.MAX_VALUE, 0L, Long.MAX_VALUE, giam.sort()))
+                .thenReturn(List.of(tinhPhi, chuaCoGia, mienPhi));
+
+        assertThat(courseService.listCourses(tang)).extracting(CourseResponse::slug)
+                .containsExactly("mien-phi", "tinh-phi", "chua-co-gia");
+        assertThat(courseService.listCourses(giam)).extracting(CourseResponse::slug)
+                .containsExactly("tinh-phi", "mien-phi", "chua-co-gia");
+    }
+
+    @Test
+    void mocMienPhiChiGiuKhoaMienPhiKhongGiuKhoaTraPhiChuaCoHocPhi() {
+        CourseFilter mienPhi = CourseFilter.of(null, null, null, "mien-phi", null);
+        Category nhomChung = nhom(3L, "nhom", "Nhóm");
+        when(categoryRepository.findAll()).thenReturn(List.of(nhomChung));
+        when(courseRepository.searchPublished(null, null, 0, Short.MAX_VALUE, 0L, Long.MAX_VALUE, mienPhi.sort()))
+                .thenReturn(List.of(khoaGia("mien-phi", CourseAccessType.FREE, 0),
+                        khoaGia("chua-co-gia", CourseAccessType.PAID, 0),
+                        khoaGia("tinh-phi", CourseAccessType.PAID, 500_000)));
+
+        assertThat(courseService.listCourses(mienPhi)).extracting(CourseResponse::slug).containsExactly("mien-phi");
     }
 
     @Test
@@ -246,5 +294,44 @@ class CourseServiceTest {
                 .isInstanceOf(CourseNotFoundException.class);
 
         verifyNoInteractions(lessonRepository);
+    }
+
+    // ---- Module trong đề cương công khai ----
+
+    @Test
+    void moduleCuaKhoaDangChiTraTenVaThuTuKhongKemMoTa() {
+        Course khoa = mock(Course.class);
+        when(khoa.getId()).thenReturn(5L);
+        when(khoa.getStatus()).thenReturn(CourseStatus.PUBLISHED);
+        when(courseRepository.findBySlug("tin-hoc-10")).thenReturn(Optional.of(khoa));
+        CourseModule chuong = mock(CourseModule.class);
+        when(chuong.getId()).thenReturn(8L);
+        when(chuong.getTitle()).thenReturn("Làm quen");
+        when(chuong.getSortOrder()).thenReturn(1);
+        when(moduleRepository.findByCourseIdOrderBySortOrderAscIdAsc(5L)).thenReturn(List.of(chuong));
+
+        assertThat(courseService.listModules("tin-hoc-10", null))
+                .containsExactly(new vn.spacex.lesson.ModuleSummaryResponse(8L, "Làm quen", 1));
+    }
+
+    @Test
+    void moduleCuaKhoaNhapKhongTimThayVaKhongTruyVanModule() {
+        Course nhap = Course.create("khoa-nhap", "Khóa nháp", null, 1);
+        when(courseRepository.findBySlug("khoa-nhap")).thenReturn(Optional.of(nhap));
+
+        assertThatThrownBy(() -> courseService.listModules("khoa-nhap", new Reader(1L, true)))
+                .isInstanceOf(CourseNotFoundException.class);
+
+        verifyNoInteractions(moduleRepository);
+    }
+
+    @Test
+    void moduleCuaKhoaLuuTruKhongMoChoKhach() {
+        khoaLuuTru();
+
+        assertThatThrownBy(() -> courseService.listModules("khoa-cu", null))
+                .isInstanceOf(CourseNotFoundException.class);
+
+        verifyNoInteractions(moduleRepository);
     }
 }

@@ -21,13 +21,16 @@ public class AdminLessonService {
     private final LessonRepository lessonRepository;
     private final CourseRepository courseRepository;
     private final KnowledgeIndexer knowledgeIndexer;
+    private final CourseModuleRepository moduleRepository;
 
     public AdminLessonService(AdminLessonRepository adminLessonRepository, LessonRepository lessonRepository,
-                              CourseRepository courseRepository, KnowledgeIndexer knowledgeIndexer) {
+                              CourseRepository courseRepository, KnowledgeIndexer knowledgeIndexer,
+                              CourseModuleRepository moduleRepository) {
         this.adminLessonRepository = adminLessonRepository;
         this.lessonRepository = lessonRepository;
         this.courseRepository = courseRepository;
         this.knowledgeIndexer = knowledgeIndexer;
+        this.moduleRepository = moduleRepository;
     }
 
     // Danh sách dùng entity Lesson (không có content_md) nên không tải nội dung của bất kỳ bài nào.
@@ -50,8 +53,10 @@ public class AdminLessonService {
         if (adminLessonRepository.existsBySlug(request.slug())) {
             throw new LessonSlugAlreadyExistsException();
         }
+        requireModuleOfCourse(request.moduleId(), request.courseId());
         AdminLesson lesson = AdminLesson.create(request.courseId(), adminId, request.slug(), request.title(),
                 request.summary(), request.contentMd(), request.sortOrder());
+        lesson.assignModule(request.moduleId());
         return saveAndIndex(lesson);
     }
 
@@ -62,8 +67,10 @@ public class AdminLessonService {
         if (adminLessonRepository.existsBySlugAndIdNot(request.slug(), id)) {
             throw new LessonSlugAlreadyExistsException();
         }
+        requireModuleOfCourse(request.moduleId(), request.courseId());
         lesson.update(request.courseId(), request.slug(), request.title(), request.summary(),
                 request.contentMd(), request.sortOrder());
+        lesson.assignModule(request.moduleId());
         return saveAndIndex(lesson);
     }
 
@@ -79,6 +86,17 @@ public class AdminLessonService {
     public void delete(Long id) {
         AdminLesson lesson = adminLessonRepository.findById(id).orElseThrow(LessonNotFoundException::new);
         adminLessonRepository.delete(lesson);
+    }
+
+    // Module không tồn tại và module của khóa khác cùng một lỗi: người gọi không dò được module của khóa khác.
+    private void requireModuleOfCourse(Long moduleId, Long courseId) {
+        if (moduleId == null) {
+            return;
+        }
+        CourseModule module = moduleRepository.findById(moduleId).orElseThrow(ModuleNotFoundException::new);
+        if (!module.getCourseId().equals(courseId)) {
+            throw new ModuleNotFoundException();
+        }
     }
 
     private void requireCourse(Long courseId) {

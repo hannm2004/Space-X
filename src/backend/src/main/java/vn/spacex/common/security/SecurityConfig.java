@@ -38,7 +38,8 @@ public class SecurityConfig {
                         // Chỉ đọc danh sách khóa và bài đã đăng là công khai, và chỉ bằng GET. "*" khớp đúng một đoạn
                         // đường dẫn nên /api/courses/{slug} (nếu sau này có) vẫn đòi đăng nhập. Ảnh bìa khóa học
                         // công khai theo danh sách khóa (trang chủ hiện cho khách); ảnh trong bài vẫn đòi đăng nhập (D19).
-                        .requestMatchers(HttpMethod.GET, "/api/categories", "/api/courses", "/api/courses/*/lessons",
+                        .requestMatchers(HttpMethod.GET, "/api/auth/providers", "/api/categories", "/api/courses",
+                                "/api/courses/*/lessons", "/api/courses/*/modules",
                                 "/api/courses/*/cover", "/api/site/pages/*").permitAll()
                         // Khung chat dành cả cho khách (D40). Vẫn đòi CSRF token và bị giới hạn số câu (ChatRateLimiter);
                         // công cụ của Agent tự lọc theo quyền của người hỏi.

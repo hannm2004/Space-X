@@ -21,7 +21,7 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
     // Tiến độ học (CP5.5): các bài đã đăng mà người gọi được đọc. Entity Lesson không có content_md nên nhẹ.
     @Query(value = """
-            select l.id, l.course_id, l.slug, l.title, l.summary, l.status, l.sort_order
+            select l.id, l.course_id, l.slug, l.title, l.summary, l.status, l.sort_order, l.module_id
             from lessons l
             where l.status = 'PUBLISHED' and""" + AccessRules.LESSON_READABLE + """
             order by l.sort_order, l.id""",
@@ -33,7 +33,7 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
     // quan giảm dần, rồi id) nằm trong câu truy vấn, vì vậy Pageable truyền vào không được có Sort. Câu đếm dùng cùng
     // điều kiện để totalItems không lộ số bài người gọi không được xem.
     @Query(value = """
-            select l.id, l.course_id, l.slug, l.title, l.summary, l.status, l.sort_order
+            select l.id, l.course_id, l.slug, l.title, l.summary, l.status, l.sort_order, l.module_id
             from lessons l
             where match(l.title, l.summary, l.content_md) against (:q in natural language mode)
               and""" + AccessRules.LESSON_READABLE + """

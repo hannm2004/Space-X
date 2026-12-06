@@ -151,7 +151,8 @@ class CourseIntegrationTest {
 
     @Test
     void locTheoNhomVaDanhSachNhomLaCongKhai() throws Exception {
-        jdbc.update("DELETE FROM categories WHERE slug = 'nhom-thu'");
+        // V9 tạo 9 lĩnh vực; chỉ giữ một nhóm để kiểm đúng thứ tự: "nhóm thử" (sort_order -1) rồi nhóm còn lại.
+        jdbc.update("DELETE FROM categories WHERE slug <> 'tin-hoc-pho-thong'");
         jdbc.update("INSERT INTO categories (slug, name, sort_order) VALUES ('nhom-thu', 'Nhóm thử', -1)");
         themKhoa("o-nhom-mac-dinh", "x", 1);
         jdbc.update("UPDATE courses SET category_id = (SELECT id FROM categories WHERE slug = 'nhom-thu') "
@@ -159,7 +160,7 @@ class CourseIntegrationTest {
 
         mockMvc.perform(get("/api/categories"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].slug", contains("nhom-thu", "khoa-cho-thieu-nien")))
+                .andExpect(jsonPath("$[*].slug", contains("nhom-thu", "tin-hoc-pho-thong")))
                 .andExpect(jsonPath("$[0].name").value("Nhóm thử"))
                 .andExpect(jsonPath("$[0].*", hasSize(3)));
         mockMvc.perform(get("/api/courses?category=nhom-thu"))
@@ -197,7 +198,7 @@ class CourseIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].slug").value("bai-da-dang"))
-                .andExpect(jsonPath("$[0].*", hasSize(5)))
+                .andExpect(jsonPath("$[0].*", hasSize(6)))
                 .andReturn();
 
         String body = result.getResponse().getContentAsString(StandardCharsets.UTF_8);

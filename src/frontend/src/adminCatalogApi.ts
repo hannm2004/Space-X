@@ -7,6 +7,10 @@ import { asList, asNullableString, asNumber, asRecord, asString, BAD_SHAPE } fro
 export type AdminCategory = { id: number; slug: string; name: string; sortOrder: number; courseCount: number }
 export type CategoryInput = { slug: string; name: string; sortOrder: number }
 
+// Module (chương) của một khóa: Admin thêm, sửa, xóa. Xóa module không xóa bài, chỉ bỏ gán.
+export type AdminModule = { id: number; courseId: number; title: string; contentMd: string; sortOrder: number }
+export type ModuleInput = { title: string; contentMd: string; sortOrder: number }
+
 export type EnrollmentStatus = 'ACTIVE' | 'REVOKED'
 export type AdminEnrollment = {
   id: number
@@ -94,4 +98,31 @@ export async function grantEnrollment(email: string, courseId: number): Promise<
 
 export async function revokeEnrollment(id: number): Promise<AdminEnrollment> {
   return parseEnrollment(await apiRequest('POST', `/api/admin/enrollments/${id}/revoke`))
+}
+
+function parseModule(value: unknown): AdminModule {
+  const record = asRecord(value)
+  return {
+    id: asNumber(record.id),
+    courseId: asNumber(record.courseId),
+    title: asString(record.title),
+    contentMd: asString(record.contentMd),
+    sortOrder: asNumber(record.sortOrder),
+  }
+}
+
+export async function fetchAdminModules(courseId: number): Promise<AdminModule[]> {
+  return asList(await apiRequest('GET', `/api/admin/courses/${courseId}/modules`), parseModule)
+}
+
+export async function createAdminModule(courseId: number, input: ModuleInput): Promise<AdminModule> {
+  return parseModule(await apiRequest('POST', `/api/admin/courses/${courseId}/modules`, input))
+}
+
+export async function updateAdminModule(id: number, input: ModuleInput): Promise<AdminModule> {
+  return parseModule(await apiRequest('PUT', `/api/admin/modules/${id}`, input))
+}
+
+export async function deleteAdminModule(id: number): Promise<void> {
+  await apiRequest('DELETE', `/api/admin/modules/${id}`)
 }

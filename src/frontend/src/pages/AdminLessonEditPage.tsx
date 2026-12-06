@@ -17,6 +17,7 @@ import {
   type LessonInput,
   type LessonStatus,
 } from '../adminApi'
+import { fetchAdminModules, type AdminModule } from '../adminCatalogApi'
 import AdminGate from '../AdminGate'
 import { CARD, DANGER, NO_PERMISSION, SECONDARY, SUCCESS_BOX } from '../adminUi'
 import { ApiError } from '../client'
@@ -40,9 +41,19 @@ type FormValues = {
   summary: string
   sortOrder: string
   contentMd: string
+  // Rỗng là bài không thuộc module nào.
+  moduleId: string
 }
 
-const EMPTY_VALUES: FormValues = { courseId: '', slug: '', title: '', summary: '', sortOrder: '', contentMd: '' }
+const EMPTY_VALUES: FormValues = {
+  courseId: '',
+  slug: '',
+  title: '',
+  summary: '',
+  sortOrder: '',
+  contentMd: '',
+  moduleId: '',
+}
 
 function toValues(lesson: AdminLesson): FormValues {
   return {
@@ -52,6 +63,7 @@ function toValues(lesson: AdminLesson): FormValues {
     summary: lesson.summary ?? '',
     sortOrder: String(lesson.sortOrder),
     contentMd: lesson.contentMd,
+    moduleId: lesson.moduleId == null ? '' : String(lesson.moduleId),
   }
 }
 
@@ -75,6 +87,7 @@ function parseValues(values: FormValues): { input: LessonInput } | { errors: str
       summary: values.summary.trim(),
       contentMd: values.contentMd,
       sortOrder: Number(sortText),
+      ...(values.moduleId === '' ? {} : { moduleId: Number(values.moduleId) }),
     },
   }
 }
@@ -302,6 +315,27 @@ function LessonForm({ courses, lesson, flash }: { courses: AdminCourse[]; lesson
     return (value: string) => setValues((current) => ({ ...current, [field]: value }))
   }
 
+  // Module thuộc về một khóa: đổi khóa thì bỏ chọn module cũ (máy chủ cũng từ chối module của khóa khác).
+  function changeCourse(courseId: string) {
+    setValues((current) => ({ ...current, courseId, moduleId: courseId === current.courseId ? current.moduleId : '' }))
+  }
+
+  const courseNumber = values.courseId === '' ? null : Number(values.courseId)
+  // Danh sách module gắn với khóa đã tải; đổi khóa thì danh sách cũ không còn hiện cho đến khi tải xong.
+  const [moduleList, setModuleList] = useState<{ courseId: number; modules: AdminModule[] } | null>(null)
+  useEffect(() => {
+    if (courseNumber === null) return
+    let cancelled = false
+    fetchAdminModules(courseNumber)
+      .then((modules) => !cancelled && setModuleList({ courseId: courseNumber, modules }))
+      // Không tải được module thì vẫn sửa được bài, chỉ không có lựa chọn module.
+      .catch(() => !cancelled && setModuleList({ courseId: courseNumber, modules: [] }))
+    return () => {
+      cancelled = true
+    }
+  }, [courseNumber])
+  const moduleOptions = moduleList !== null && moduleList.courseId === courseNumber ? moduleList.modules : []
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
@@ -382,7 +416,7 @@ function LessonForm({ courses, lesson, flash }: { courses: AdminCourse[]; lesson
           <select
             id="lesson-course"
             value={values.courseId}
-            onChange={(event) => set('courseId')(event.target.value)}
+            onChange={(event) => changeCourse(event.target.value)}
             className={FIELD}
           >
             <option value="">Chọn khóa học</option>
@@ -400,6 +434,30 @@ function LessonForm({ courses, lesson, flash }: { courses: AdminCourse[]; lesson
               </Link>
             </p>
           )}
+        </div>
+        <div>
+          <label htmlFor="lesson-module" className="block text-sm font-medium">
+            Module (không bắt buộc)
+          </label>
+          <select
+            id="lesson-module"
+            value={values.moduleId}
+            onChange={(event) => set('moduleId')(event.target.value)}
+            className={FIELD}
+          >
+            <option value="">Không thuộc module nào</option>
+            {moduleOptions.map((module) => (
+              <option key={module.id} value={module.id}>
+                {module.title}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-sm text-muted">
+            Module gom các bài của khóa thành chương.{' '}
+            <Link to="/quan-tri/module" className={SECONDARY}>
+              Quản lý module
+            </Link>
+          </p>
         </div>
         <TextField
           id="lesson-slug"

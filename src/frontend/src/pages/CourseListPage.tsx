@@ -28,6 +28,7 @@ const DURATIONS: Option[] = [
   ['61-', 'Trên 60 giờ'],
 ]
 const PRICES: Option[] = [
+  ['mien-phi', 'Miễn phí'],
   ['1-999999', 'Dưới 1 triệu đồng'],
   ['1000000-3000000', '1 đến 3 triệu đồng'],
   ['3000001-', 'Trên 3 triệu đồng'],

@@ -5,16 +5,20 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.spacex.access.Reader;
 import vn.spacex.image.CourseCoverService;
 import vn.spacex.image.CoverImageLookup;
+import vn.spacex.lesson.CourseModuleRepository;
 import vn.spacex.lesson.Lesson;
 import vn.spacex.lesson.LessonCountByCourse;
 import vn.spacex.lesson.LessonRepository;
 import vn.spacex.lesson.LessonStatus;
 import vn.spacex.lesson.LessonSummaryResponse;
+import vn.spacex.lesson.ModuleSummaryResponse;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class CourseService {
@@ -24,20 +28,38 @@ public class CourseService {
     private final CoverImageLookup coverImageLookup;
     private final CourseCoverService courseCoverService;
     private final CategoryRepository categoryRepository;
+    private final CourseModuleRepository moduleRepository;
 
     public CourseService(CourseRepository courseRepository, LessonRepository lessonRepository,
                          CoverImageLookup coverImageLookup, CourseCoverService courseCoverService,
-                         CategoryRepository categoryRepository) {
+                         CategoryRepository categoryRepository, CourseModuleRepository moduleRepository) {
         this.courseRepository = courseRepository;
         this.lessonRepository = lessonRepository;
         this.coverImageLookup = coverImageLookup;
         this.courseCoverService = courseCoverService;
         this.categoryRepository = categoryRepository;
+        this.moduleRepository = moduleRepository;
     }
 
     @Transactional(readOnly = true)
     public List<CategoryResponse> listCategories() {
         return categoryRepository.findAllByOrderBySortOrderAscIdAsc().stream().map(CategoryResponse::from).toList();
+    }
+
+    // L2: học phí 0 có hai nghĩa. Khóa miễn phí (FREE) là 0 thật; khóa trả phí (PAID) chưa nhập học phí chỉ là "đang cập
+    // nhật". Mốc "Miễn phí" chỉ giữ loại thứ nhất; khi sắp theo học phí, loại thứ hai luôn xếp cuối ở cả hai chiều. Làm
+    // ở đây vì cần cả loại khóa lẫn học phí, mà danh sách khóa công khai chỉ có vài chục dòng.
+    private static List<Course> applyPriceRules(CourseFilter filter, List<Course> courses) {
+        if (filter.freeOnly()) {
+            return courses.stream().filter(course -> course.getAccessType() == CourseAccessType.FREE).toList();
+        }
+        if (filter.sort().getOrderFor("tuitionVnd") == null) {
+            return courses;
+        }
+        // partitioningBy giữ nguyên thứ tự gốc trong từng nhóm.
+        Map<Boolean, List<Course>> byPriced = courses.stream().collect(Collectors.partitioningBy(
+                course -> course.getAccessType() == CourseAccessType.FREE || course.getTuitionVnd() > 0));
+        return Stream.concat(byPriced.get(true).stream(), byPriced.get(false).stream()).toList();
     }
 
     // Mỗi khóa kèm nhóm, đường dẫn ảnh bìa (null nếu chưa có) và số bài đã đăng, mỗi thứ lấy bằng một truy vấn cho
@@ -49,6 +71,7 @@ public class CourseService {
                 (int) Math.min(filter.hours().min(), Short.MAX_VALUE),
                 (int) Math.min(filter.hours().max(), Short.MAX_VALUE),
                 filter.tuition().min(), filter.tuition().max(), filter.sort());
+        courses = applyPriceRules(filter, courses);
         Map<Long, CategoryResponse> categories = new HashMap<>();
         categoryRepository.findAll()
                 .forEach(category -> categories.put(category.getId(), CategoryResponse.from(category)));
@@ -88,6 +111,18 @@ public class CourseService {
         Map<Long, String> covers = coverImageLookup.urlsByLessonId(lessons.stream().map(Lesson::getId).toList());
         return lessons.stream()
                 .map(lesson -> LessonSummaryResponse.from(lesson, covers.get(lesson.getId())))
+                .toList();
+    }
+
+    // Module của đề cương: cùng điều kiện xem với danh sách bài (khóa đang đăng là công khai). Chỉ trả tên và thứ tự; khóa
+    // không có module thì danh sách rỗng và trang khóa hiển thị bài phẳng.
+    @Transactional(readOnly = true)
+    public List<ModuleSummaryResponse> listModules(String courseSlug, Reader reader) {
+        Course course = courseRepository.findBySlug(courseSlug)
+                .filter(found -> outlineVisible(found, reader))
+                .orElseThrow(CourseNotFoundException::new);
+        return moduleRepository.findByCourseIdOrderBySortOrderAscIdAsc(course.getId()).stream()
+                .map(ModuleSummaryResponse::from)
                 .toList();
     }
 

@@ -147,7 +147,7 @@ class AdminLessonControllerTest {
                 .andExpect(jsonPath("$.page").value(2))
                 .andExpect(jsonPath("$.size").value(10))
                 .andExpect(jsonPath("$.totalItems").value(21))
-                .andExpect(jsonPath("$.items[0].*", hasSize(7)))
+                .andExpect(jsonPath("$.items[0].*", hasSize(8)))
                 .andExpect(jsonPath("$.items[0].id").value(11))
                 .andExpect(jsonPath("$.items[0].courseId").value(3))
                 .andExpect(jsonPath("$.items[0].status").value("PUBLISHED"))
@@ -188,7 +188,7 @@ class AdminLessonControllerTest {
 
         mockMvc.perform(get("/api/admin/lessons/11").with(user(admin())))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.*", hasSize(8)))
+                .andExpect(jsonPath("$.*", hasSize(9)))
                 .andExpect(jsonPath("$.id").value(11))
                 .andExpect(jsonPath("$.courseId").value(2))
                 .andExpect(jsonPath("$.slug").value("may-tinh-la-gi"))

@@ -178,6 +178,8 @@ class LessonServiceTest {
         when(bai.getSlug()).thenReturn("thong-tin-va-du-lieu");
         when(bai.getTitle()).thenReturn("Thông tin và dữ liệu");
         when(bai.getSummary()).thenReturn("Tóm tắt");
+        // Mockito trả 0 cho Long chưa stub; bài chưa gắn module thì moduleId là null.
+        when(bai.getModuleId()).thenReturn(null);
         Pageable trang = PageRequest.of(1, 5);
         when(lessonRepository.searchReadable("thông tin", 7L, false, trang)).thenReturn(new PageImpl<>(List.of(bai), trang, 6));
 
