@@ -22,6 +22,7 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -224,7 +225,8 @@ class LessonSearchIntegrationTest {
         themBai("bai-1", "Mạng máy tính", "Tóm tắt", "Nội dung mạng", "PUBLISHED");
 
         tim("mạng")
-                .andExpect(jsonPath("$.items[0].*", hasSize(5)))
+                .andExpect(jsonPath("$.items[0].*", hasSize(6)))
+                .andExpect(jsonPath("$.items[0].moduleId").value(nullValue()))
                 .andExpect(jsonPath("$.items[0].id").exists())
                 .andExpect(jsonPath("$.items[0].slug").value("bai-1"))
                 .andExpect(jsonPath("$.items[0].title").value("Mạng máy tính"))

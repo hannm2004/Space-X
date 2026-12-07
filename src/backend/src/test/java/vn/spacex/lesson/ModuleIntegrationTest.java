@@ -65,7 +65,12 @@ class ModuleIntegrationTest {
         jdbc.update("DELETE FROM lessons");
         jdbc.update("DELETE FROM course_modules");
         jdbc.update("DELETE FROM courses");
-        adminId = jdbc.queryForObject("SELECT id FROM users WHERE role = 'ADMIN'", Long.class);
+        // Tự tạo Admin: không dựa vào tài khoản khởi tạo từ ADMIN_EMAIL (chỉ máy có tệp .env mới có, CI thì không).
+        jdbc.update("DELETE FROM users");
+        jdbc.update("""
+                INSERT INTO users (email, password_hash, display_name, role, auth_provider, enabled)
+                VALUES ('quantri@example.com', 'khong-dung-de-dang-nhap', 'Quản trị', 'ADMIN', 'LOCAL', 1)""");
+        adminId = jdbc.queryForObject("SELECT id FROM users WHERE email = 'quantri@example.com'", Long.class);
         khoaA = CourseRows.insert(jdbc, "khoa-a", "Khóa A", null, 1);
         khoaB = CourseRows.insert(jdbc, "khoa-b", "Khóa B", null, 2);
     }
