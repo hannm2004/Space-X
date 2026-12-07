@@ -8,7 +8,9 @@ import {
   fetchMyCourses,
   fetchMyOrders,
   fetchOrder,
+  fetchPaymentOptions,
   refundOrder,
+  startVnPay,
 } from './orderApi'
 
 vi.mock('./client', async (original) => ({ ...(await original<typeof import('./client')>()), apiRequest: vi.fn() }))
@@ -187,5 +189,29 @@ describe('refundOrder', () => {
     await expect(refundOrder(3, 'HT123')).resolves.toMatchObject({ status: 'REFUNDED' })
 
     expect(apiRequestMock).toHaveBeenCalledWith('POST', '/api/admin/orders/3/refund', { reference: 'HT123' })
+  })
+})
+
+describe('thanh toán qua VNPay', () => {
+  beforeEach(() => apiRequestMock.mockReset())
+
+  it('hỏi máy chủ xem cổng có bật không', async () => {
+    apiRequestMock.mockResolvedValue({ vnpay: true })
+
+    expect(await fetchPaymentOptions()).toEqual({ vnpay: true })
+    expect(apiRequestMock).toHaveBeenCalledWith('GET', '/api/payments/options')
+  })
+
+  it('xin đường dẫn trả tiền của đúng đơn', async () => {
+    apiRequestMock.mockResolvedValue({ url: 'https://sandbox.vnpayment.vn/pay?x=1' })
+
+    expect(await startVnPay('SXABCDEFGH')).toBe('https://sandbox.vnpayment.vn/pay?x=1')
+    expect(apiRequestMock).toHaveBeenCalledWith('POST', '/api/orders/SXABCDEFGH/vnpay')
+  })
+
+  it('từ chối đường dẫn không phải https', async () => {
+    apiRequestMock.mockResolvedValue({ url: 'javascript:alert(1)' })
+
+    await expect(startVnPay('SXABCDEFGH')).rejects.toThrow()
   })
 })

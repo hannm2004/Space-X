@@ -147,6 +147,18 @@ export async function fetchOrder(code: string): Promise<Order> {
   return parseOrder(await apiRequest('GET', `/api/orders/${encodeURIComponent(code)}`))
 }
 
+// Cổng VNPay sandbox có đang bật không (cần mã cửa hàng ở máy chủ). Tắt thì giao diện ẩn nút.
+export async function fetchPaymentOptions(): Promise<{ vnpay: boolean }> {
+  return { vnpay: asBoolean(asRecord(await apiRequest('GET', '/api/payments/options')).vnpay) }
+}
+
+// Đường dẫn trang trả tiền của VNPay cho đơn đang chờ. Chỉ nhận https: đường dẫn lạ không được đưa người dùng đi.
+export async function startVnPay(code: string): Promise<string> {
+  const url = asString(asRecord(await apiRequest('POST', `/api/orders/${encodeURIComponent(code)}/vnpay`)).url)
+  if (!url.startsWith('https://')) throw new Error(BAD_SHAPE)
+  return url
+}
+
 export async function fetchAdminOrders(filter: AdminOrderFilter, page: number): Promise<AdminOrderPage> {
   const params = new URLSearchParams({ page: String(page), size: String(ADMIN_PAGE_SIZE) })
   if (filter.status) params.set('status', filter.status)

@@ -59,6 +59,19 @@ public class Payment {
         return payment;
     }
 
+    // Tiền về qua VNPay (thông báo IPN đã kiểm chữ ký và số tiền). Không có người xác nhận: confirmed_by để trống.
+    public static Payment gatewayPaid(long orderId, long amountVnd, String reference, boolean needsRefund,
+                                      LocalDateTime paidAt) {
+        Payment payment = new Payment();
+        payment.orderId = orderId;
+        payment.method = PaymentMethod.VNPAY;
+        payment.amountVnd = amountVnd;
+        payment.reference = reference;
+        payment.needsRefund = needsRefund;
+        payment.paidAt = paidAt;
+        return payment;
+    }
+
     // Đơn gốc của cùng người, cùng khóa vừa được hoàn nên lần trả này thành tiền của quyền học đang giữ (L1).
     public void noLongerNeedsRefund() {
         needsRefund = false;

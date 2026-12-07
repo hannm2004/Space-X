@@ -1,15 +1,65 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { PRIMARY, SECONDARY } from '../buttons'
 import { ApiError } from '../client'
 import { formatVnd } from '../courseLabels'
 import LoadError from '../LoadError'
 import LoginGate from '../LoginGate'
-import { fetchOrder, type Order, type TransferInstructions } from '../orderApi'
+import { redirectTo } from '../navigation'
+import { fetchOrder, fetchPaymentOptions, startVnPay, type Order, type TransferInstructions } from '../orderApi'
 import { formatDateTime } from '../orderLabels'
 import TransferQr from '../TransferQr'
 import { useLoad } from '../useLoad'
 
-function Transfer({ transfer, expiresAt, onReload }: { transfer: TransferInstructions; expiresAt: string; onReload: () => void }) {
+// Chỉ hiện khi máy chủ báo cổng VNPay sandbox đang bật. Không lấy được thông tin này thì coi như tắt: chuyển khoản vẫn dùng được.
+function VnPayButton({ code }: { code: string }) {
+  const [enabled, setEnabled] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchPaymentOptions()
+      .then((options) => {
+        if (!cancelled) setEnabled(options.vnpay)
+      })
+      .catch(() => {
+        if (!cancelled) setEnabled(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (!enabled) return null
+
+  async function pay() {
+    setBusy(true)
+    setFailed(false)
+    try {
+      redirectTo(await startVnPay(code))
+    } catch {
+      setFailed(true)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="mt-5">
+      <button type="button" onClick={pay} disabled={busy} className={SECONDARY}>
+        Thanh toán thử qua VNPay
+      </button>
+      <p className="mt-2 text-sm text-muted">Trang thanh toán thử nghiệm của VNPay (sandbox), không trừ tiền thật.</p>
+      {failed && (
+        <p role="alert" className="mt-2 font-semibold text-danger">
+          Chưa mở được trang thanh toán. Hãy thử lại hoặc chuyển khoản.
+        </p>
+      )}
+    </div>
+  )
+}
+
+function Transfer({ code, transfer, expiresAt, onReload }: { code: string; transfer: TransferInstructions; expiresAt: string; onReload: () => void }) {
   const rows: [string, string][] = [
     ['Ngân hàng', transfer.bankName],
     ['Số tài khoản', transfer.accountNumber],
@@ -38,6 +88,7 @@ function Transfer({ transfer, expiresAt, onReload }: { transfer: TransferInstruc
         <p className="font-semibold">Đồ án sinh viên, môi trường thử nghiệm, không thu tiền thật.</p>
         <p className="mt-1 text-sm">Đừng chuyển tiền thật: tài khoản trên chỉ dùng để thử nghiệm.</p>
       </div>
+      <VnPayButton code={code} />
       <button type="button" onClick={onReload} className={`${PRIMARY} mt-5`}>
         Kiểm tra lại trạng thái
       </button>
@@ -102,7 +153,7 @@ function OrderDetail({ code }: { code: string }) {
       </h1>
       <p className="mt-2 text-lg text-muted">{order.courseTitle}</p>
       {pending && order.transfer ? (
-        <Transfer transfer={order.transfer} expiresAt={order.expiresAt} onReload={reload} />
+        <Transfer code={order.code} transfer={order.transfer} expiresAt={order.expiresAt} onReload={reload} />
       ) : (
         <Outcome order={order} />
       )}

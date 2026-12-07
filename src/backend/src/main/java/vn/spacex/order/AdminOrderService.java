@@ -1,5 +1,6 @@
 package vn.spacex.order;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -30,16 +31,19 @@ public class AdminOrderService {
     private final EnrollmentRepository enrollmentRepository;
     private final UserRepository userRepository;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public AdminOrderService(CourseOrderRepository orderRepository, PaymentRepository paymentRepository,
                              PaymentEventRepository paymentEventRepository,
-                             EnrollmentRepository enrollmentRepository, UserRepository userRepository, Clock clock) {
+                             EnrollmentRepository enrollmentRepository, UserRepository userRepository, Clock clock,
+                             ApplicationEventPublisher events) {
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
         this.paymentEventRepository = paymentEventRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.userRepository = userRepository;
         this.clock = clock;
+        this.events = events;
     }
 
     @Transactional
@@ -80,6 +84,8 @@ public class AdminOrderService {
         enrollmentRepository.grantFromOrder(order.getUserId(), order.getCourseId());
         paymentEventRepository.save(
                 PaymentEvent.adminConfirmed(order.getId(), order.getAmountVnd(), normalized, adminId));
+        // Thư xác nhận gửi sau khi transaction commit (OrderPaidMailer), nên lỗi gửi thư không làm hỏng xác nhận.
+        events.publishEvent(new OrderPaidEvent(order.getCode(), order.getUserId(), order.getCourseId()));
 
         AdminOrderRow row = orderRepository.findAdminRow(order.getId()).orElseThrow(OrderNotFoundException::new);
         return AdminOrderResponse.of(row, alreadyEnrolled);

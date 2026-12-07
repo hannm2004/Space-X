@@ -25,10 +25,10 @@ export default defineConfig({
           groups: [
             {
               name: 'markdown',
-              test: /node_modules[\/](react-markdown|remark-[^\/]+|rehype-[^\/]+|micromark[^\/]*|mdast-[^\/]+|hast-[^\/]+|unified|unist-[^\/]+|vfile[^\/]*|property-information|space-separated-tokens|comma-separated-tokens|decode-named-character-reference|character-entities[^\/]*|trim-lines|trough|bail|devlop|is-plain-obj|html-url-attributes|estree-util-[^\/]+|ccount|markdown-table|zwitch|longest-streak|stringify-entities)[\/]/,
+              test: /node_modules[/](react-markdown|remark-[^/]+|rehype-[^/]+|micromark[^/]*|mdast-[^/]+|hast-[^/]+|unified|unist-[^/]+|vfile[^/]*|property-information|space-separated-tokens|comma-separated-tokens|decode-named-character-reference|character-entities[^/]*|trim-lines|trough|bail|devlop|is-plain-obj|html-url-attributes|estree-util-[^/]+|ccount|markdown-table|zwitch|longest-streak|stringify-entities)[/]/,
               priority: 20,
             },
-            { name: 'react', test: /node_modules[\/](react|react-dom|react-router|scheduler)[\/]/, priority: 10 },
+            { name: 'react', test: /node_modules[/](react|react-dom|react-router|scheduler)[/]/, priority: 10 },
           ],
         },
       },

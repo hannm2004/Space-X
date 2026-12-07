@@ -44,6 +44,9 @@ public class SecurityConfig {
                         // Khung chat dành cả cho khách (D40). Vẫn đòi CSRF token và bị giới hạn số câu (ChatRateLimiter);
                         // công cụ của Agent tự lọc theo quyền của người hỏi.
                         .requestMatchers(HttpMethod.POST, "/api/agent/ask").permitAll()
+                        // IPN do máy chủ VNPay gọi, không có session. Là GET nên không bị CSRF chặn; thay cho đăng nhập là
+                        // chữ ký HMAC-SHA512 (VnPayGateway) và đối chiếu số tiền của đơn (VnPayService).
+                        .requestMatchers(HttpMethod.GET, "/api/payments/vnpay/ipn").permitAll()
                         // Spring lấy luật khớp đầu tiên nên luật Admin phải đứng trước "/api/**" (D26).
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()

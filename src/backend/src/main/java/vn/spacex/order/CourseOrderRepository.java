@@ -35,6 +35,11 @@ public interface CourseOrderRepository extends JpaRepository<CourseOrder, Long> 
     @Query("select o from CourseOrder o where o.id = :id")
     Optional<CourseOrder> findForUpdate(@Param("id") Long id);
 
+    // Như findForUpdate nhưng tìm theo mã đơn: thông báo của cổng chỉ mang mã đơn.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from CourseOrder o where o.code = :code")
+    Optional<CourseOrder> findForUpdateByCode(@Param("code") String code);
+
     // Các lần trả thừa còn nằm ở đơn đã thanh toán của cùng người, cùng khóa; cũ nhất trước.
     @Query("""
             select p from Payment p, CourseOrder o

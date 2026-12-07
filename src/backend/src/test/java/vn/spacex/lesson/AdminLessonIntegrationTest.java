@@ -291,7 +291,7 @@ class AdminLessonIntegrationTest {
                 .andExpect(jsonPath("$.page").value(0))
                 .andExpect(jsonPath("$.size").value(20))
                 .andExpect(jsonPath("$.items[*].slug", contains("a-10-dau", "b-10-nhap", "c-10-cuoi", "d-11", "e-11-nhap")))
-                .andExpect(jsonPath("$.items[0].*", hasSize(7)))
+                .andExpect(jsonPath("$.items[0].*", hasSize(8)))
                 .andReturn();
         assertThat(tatCa.getResponse().getContentAsString(StandardCharsets.UTF_8)).doesNotContain("NOI-DUNG-BI-MAT");
 
