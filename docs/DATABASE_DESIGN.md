@@ -177,7 +177,7 @@ File `V7__add_access_rules.sql` (`Tested` 2026-11-27, chưa deploy).
 | Thay đổi | Chi tiết |
 |---|---|
 | `courses.access_type` | `ENUM('FREE','PAID') NOT NULL DEFAULT 'PAID'`. Mặc định `PAID` để quên đặt thì khóa bị đóng. Khóa đang có bài lúc migrate được đổi sang `FREE` |
-| `lessons.module_id` | `BIGINT NULL`, khóa ngoại tới `course_modules` (`ON DELETE SET NULL`). Chưa có giao diện hay API; database chưa kiểm module và bài cùng một khóa |
+| `lessons.module_id` | `BIGINT NULL`, khóa ngoại tới `course_modules` (`ON DELETE SET NULL`). Từ Giai đoạn 6 (2026-12) đã có API và giao diện Admin (`/api/admin/courses/{id}/modules`, trang Module); database vẫn không kiểm module và bài cùng một khóa, việc kiểm nằm ở `AdminLessonService` |
 | Bảng `enrollments` | `user_id`, `course_id`, `status` (`ACTIVE`, `REVOKED`), `source` (`FREE`, `ORDER`, `ADMIN`, `MIGRATION`), `granted_by`, `created_at`, `updated_at` |
 | Ràng buộc | `UNIQUE(user_id, course_id)`; `CHECK`: `source = 'ADMIN'` thì phải có `granted_by`; ba khóa ngoại đều chặn xóa (người dùng, khóa, người cấp) |
 | Bù quyền | Mỗi cặp người dùng và khóa đã có `lesson_progress` được một dòng `ACTIVE`, `source = 'MIGRATION'` |
@@ -193,6 +193,85 @@ File `V8__create_orders_payments.sql` (`Tested` 2026-11-29, chưa deploy). Thờ
 | `orders` | `code`, `user_id`, `course_id`, `amount_vnd` (giá chốt lúc tạo), `status` (`PENDING_PAYMENT`, `PAID`, `EXPIRED`, `REFUNDED`), `expires_at`, `paid_at` | `code` duy nhất; cột sinh `pending_course_id` cùng chỉ mục duy nhất `(user_id, pending_course_id)` giữ đúng một đơn đang chờ cho mỗi người và khóa; số tiền dương; đơn `PAID`/`REFUNDED` phải có `paid_at`; khóa ngoại chặn xóa người dùng và khóa |
 | `payments` | `order_id`, `method` (`VIETQR`, `VNPAY`), `amount_vnd`, `reference`, `confirmed_by`, `needs_refund`, `paid_at` | `(method, reference)` duy nhất nên một giao dịch chỉ ghi một lần; chuyển khoản phải có người xác nhận. `needs_refund` là "còn phải hoàn": bật khi tiền về lúc người mua đã có quyền, tắt khi đơn gốc cùng khóa đã được hoàn |
 | `payment_events` | `order_id` (có thể rỗng), `source` (`ADMIN`, `VNPAY`), `result`, `reference`, `amount_vnd`, `actor_id` | Nhật ký chỉ thêm; sự kiện của Admin phải có `actor_id` |
+
+## 7d. Migration `V9`: chín lĩnh vực (D42)
+
+File `V9__create_domain_categories.sql` (`Tested` 2026-12-06 trên MySQL 8.4 bằng Testcontainers, chưa deploy). Chỉ là migration dữ liệu, không đổi cấu trúc bảng.
+
+| Bước | Chi tiết |
+|---|---|
+| Thêm nhóm | `INSERT IGNORE` 9 lĩnh vực theo thứ tự hiển thị 1–9: Tin học văn phòng, Lập trình, Thiết kế web, Đồ họa đa phương tiện, Phân tích dữ liệu, Trí tuệ nhân tạo ứng dụng, Mạng máy tính và hệ thống, Kiểm thử phần mềm, Tin học phổ thông. `INSERT IGNORE` để chạy lại hay đã có sẵn slug không lỗi |
+| Chuyển khóa | Mọi khóa còn nằm ở nhóm cũ `khoa-cho-thieu-nien` chuyển sang `tin-hoc-pho-thong` (31 bài Tin học cũ) |
+| Xóa nhóm cũ | `DELETE` nhóm `khoa-cho-thieu-nien` chỉ khi không còn khóa nào trỏ tới (Admin có thể đã sửa hay thêm khóa vào nhóm đó trên production) |
+
+## 7e. Sơ đồ ERD hiện hành (V6–V9)
+
+Phần bổ sung cho sơ đồ ở mục 1 (bảng của `V1`–`V5`). Chỉ vẽ cột chính và quan hệ; chi tiết cột ở mục 7b, 7c và mục 8.
+
+```mermaid
+erDiagram
+    CATEGORIES ||--o{ COURSES : "gồm"
+    COURSES ||--o{ COURSE_MODULES : "chia module"
+    COURSE_MODULES |o--o{ LESSONS : "chứa bài (ON DELETE SET NULL)"
+    USERS ||--o{ ENROLLMENTS : "có quyền học"
+    COURSES ||--o{ ENROLLMENTS : "được ghi danh"
+    USERS ||--o{ ORDERS : "mua"
+    COURSES ||--o{ ORDERS : "được mua"
+    ORDERS ||--o{ PAYMENTS : "được trả bởi"
+    ORDERS ||--o{ PAYMENT_EVENTS : "nhật ký"
+
+    CATEGORIES {
+        bigint id PK
+        varchar slug UK
+        varchar name
+        int sort_order
+    }
+    COURSES {
+        bigint id PK
+        bigint category_id FK
+        varchar code UK
+        enum access_type "FREE | PAID (V7)"
+        enum status "DRAFT | PUBLISHED | ARCHIVED"
+        bigint tuition_vnd
+    }
+    COURSE_MODULES {
+        bigint id PK
+        bigint course_id FK
+        int sort_order
+        varchar title
+        text content_md
+    }
+    ENROLLMENTS {
+        bigint id PK
+        bigint user_id FK
+        bigint course_id FK
+        enum status "ACTIVE | REVOKED"
+        enum source "FREE | ORDER | ADMIN | MIGRATION"
+        bigint granted_by "chỉ khi ADMIN"
+    }
+    ORDERS {
+        bigint id PK
+        varchar code UK
+        bigint user_id FK
+        bigint course_id FK
+        bigint amount_vnd "giá chốt lúc tạo"
+        enum status "PENDING_PAYMENT | PAID | EXPIRED | REFUNDED"
+        datetime expires_at
+    }
+    PAYMENTS {
+        bigint id PK
+        bigint order_id FK
+        enum method "VIETQR | VNPAY"
+        varchar reference "UNIQUE cùng method"
+        boolean needs_refund
+    }
+    PAYMENT_EVENTS {
+        bigint id PK
+        bigint order_id "có thể rỗng"
+        enum source "ADMIN | VNPAY"
+        varchar result
+    }
+```
 
 ## 8. Bản nháp 2.0 (chưa áp dụng)
 

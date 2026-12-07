@@ -21,7 +21,7 @@ npm run build      # tsc -b rồi vite build, kết quả ở dist/
 | Nhóm | File chính |
 |---|---|
 | Khung và định tuyến | `main.tsx`, `App.tsx` (các route), `Layout.tsx` (đầu trang: thương hiệu, điều hướng chính gồm Khóa học và Hỏi đáp, tìm kiếm, đổi giao diện, tài khoản; chân trang nhiều cột: khóa theo cấp học, hỗ trợ, pháp lý, trạng thái hệ thống), `pages/PolicyPages.tsx` (Chính sách bảo mật, Điều khoản sử dụng, Bản quyền), `courseGroups.ts` (chia khóa theo cấp THCS/THPT từ slug `tin-hoc-<lớp>`), `links.ts` (địa chỉ nhận góp ý), `AdminLayout.tsx` (thanh mục riêng của khu quản trị, chỉ hiện với Admin), `pages/` (mỗi trang một file) |
-| Gọi API | `client.ts` (tự gắn `X-XSRF-TOKEN` cho `POST/PUT/PATCH/DELETE`, đổi lỗi `problem+json` thành `ApiError`), `authApi.ts`, `learningApi.ts`, `adminApi.ts`, `parse.ts` (kiểm dạng dữ liệu nhận từ máy chủ) |
+| Gọi API | `client.ts` (tự gắn `X-XSRF-TOKEN` cho `POST/PUT/PATCH/DELETE`, đổi lỗi `problem+json` thành `ApiError`), `authApi.ts`, `learningApi.ts`, `adminApi.ts`, `adminCatalogApi.ts`, `catalogApi.ts`, `moduleApi.ts` (module bài học), `orderApi.ts` (đơn hàng, VNPay), `providersApi.ts` (cách đăng nhập đang bật), `parse.ts` (kiểm dạng dữ liệu nhận từ máy chủ); `navigation.ts` (rời sang trang ngoài). Trang trong `pages/`; trang quản trị tải khi cần (`React.lazy`) |
 | Đăng nhập | `AuthContext.tsx`, `useAuth.ts`, `authRedirect.ts` (chỉ nhận đường dẫn nội bộ), `formErrors.ts` |
 | Đọc bài | `MarkdownContent.tsx` (không cho HTML thô, chỉ ảnh `/api/images/{id}`), `HeaderSearch.tsx`, `SearchForm.tsx` |
 | Tiến độ học | `ProgressBar.tsx`, `LessonProgressControl.tsx`, `CourseProgressPanel.tsx`, `useMyProgress.ts` |

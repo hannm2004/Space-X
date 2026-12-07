@@ -17,6 +17,7 @@ Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền t�
 | Khóa học | Danh mục theo nhóm chương trình; lọc theo trình độ, thời lượng, học phí | Deployed |
 | Học tập | Danh sách bài của khóa, ảnh bìa khóa | Deployed |
 | | Đọc bài (Markdown, bảng, ảnh), tìm kiếm bài | Deployed |
+| | Module bài học: nhóm bài trong khóa, đề cương công khai theo module; Admin quản lý module | Tested |
 | | Bài trước/sau, đường dẫn, thời gian đọc, số bài của khóa | Tested |
 | | Tiến độ học: hoàn thành bài, phần trăm theo khóa, học tiếp, học lại | Deployed |
 | | Trợ lý AI: RAG trả lời kèm trích dẫn tới đúng mục, đúng quyền đọc bài; trả lời cả câu hỏi thanh toán, liên hệ, chính sách | Tested |
@@ -26,7 +27,9 @@ Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền t�
 | | Nút "Học miễn phí", "Khóa học của tôi" | Tested |
 | | Đơn hàng, chuyển khoản VietQR do Admin xác nhận (thử nghiệm) | Tested |
 | | Giỏ hàng lưu ở trình duyệt, mỗi khóa một đơn | Tested |
-| | VNPay sandbox | Planned |
+| | Thanh toán thử qua VNPay sandbox (ký HMAC-SHA512, nhận IPN; cổng tắt khi chưa có mã sandbox, test dùng cổng giả) | Tested |
+| | Email xác nhận thanh toán qua API HTTPS của Resend (tắt khi chưa có khóa API, test dùng bản giả) | Tested |
+| | Đơn quá 24 giờ tự chuyển `EXPIRED` theo lịch (cộng với kiểm khi đọc đơn) | Tested |
 | Quản trị | Dashboard thống kê | Deployed |
 | | Quản lý khóa học (trạng thái, nhóm, trình độ, số giờ, học phí), bài học, ảnh và ảnh bìa | Deployed |
 | | Quản lý người dùng: tìm, khóa/mở, đặt lại mật khẩu | Deployed |
@@ -43,7 +46,7 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`
 
 - Hệ thống chỉ phát hiện trả trùng khi là hai đơn khác nhau. Khoản chuyển dư cho cùng một đơn đã thanh toán không được ghi trong hệ thống; quản trị viên xử lý ngoài hệ thống.
 - Chưa làm: thanh toán tại quầy, ưu đãi học phí, tra cứu điểm.
-- Chưa có email tự đặt lại mật khẩu (chờ tích hợp email). Trang Liên hệ chỉ có địa chỉ email hư cấu của quản trị viên, nên bản chạy thử chưa có kênh thật để xin cấp lại mật khẩu ngoài trang góp ý công khai.
+- Email mới có thư xác nhận thanh toán; chưa có xác minh email và email tự đặt lại mật khẩu. VNPay và Resend chỉ chạy thật khi có mã sandbox và khóa API (biến môi trường); bản hiện tại mới kiểm bằng cổng và bản gửi giả. Trang Liên hệ chỉ có địa chỉ email hư cấu của quản trị viên, nên bản chạy thử chưa có kênh thật để xin cấp lại mật khẩu ngoài trang góp ý công khai.
 
 ## Công nghệ
 
