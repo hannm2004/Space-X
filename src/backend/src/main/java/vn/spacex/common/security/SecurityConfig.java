@@ -38,11 +38,15 @@ public class SecurityConfig {
                         // Chỉ đọc danh sách khóa và bài đã đăng là công khai, và chỉ bằng GET. "*" khớp đúng một đoạn
                         // đường dẫn nên /api/courses/{slug} (nếu sau này có) vẫn đòi đăng nhập. Ảnh bìa khóa học
                         // công khai theo danh sách khóa (trang chủ hiện cho khách); ảnh trong bài vẫn đòi đăng nhập (D19).
-                        .requestMatchers(HttpMethod.GET, "/api/categories", "/api/courses", "/api/courses/*/lessons",
+                        .requestMatchers(HttpMethod.GET, "/api/auth/providers", "/api/categories", "/api/courses",
+                                "/api/courses/*/lessons", "/api/courses/*/modules",
                                 "/api/courses/*/cover", "/api/site/pages/*").permitAll()
                         // Khung chat dành cả cho khách (D40). Vẫn đòi CSRF token và bị giới hạn số câu (ChatRateLimiter);
                         // công cụ của Agent tự lọc theo quyền của người hỏi.
                         .requestMatchers(HttpMethod.POST, "/api/agent/ask").permitAll()
+                        // IPN do máy chủ VNPay gọi, không có session. Là GET nên không bị CSRF chặn; thay cho đăng nhập là
+                        // chữ ký HMAC-SHA512 (VnPayGateway) và đối chiếu số tiền của đơn (VnPayService).
+                        .requestMatchers(HttpMethod.GET, "/api/payments/vnpay/ipn").permitAll()
                         // Spring lấy luật khớp đầu tiên nên luật Admin phải đứng trước "/api/**" (D26).
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()

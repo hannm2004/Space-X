@@ -1,16 +1,9 @@
+import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
 import AdminLayout from './AdminLayout'
 import { AuthProvider } from './AuthContext'
 import Layout from './Layout'
 import AboutPage from './pages/AboutPage'
-import AdminCoursesPage from './pages/AdminCoursesPage'
-import AdminDashboardPage from './pages/AdminDashboardPage'
-import AdminLessonEditPage from './pages/AdminLessonEditPage'
-import AdminLessonsPage from './pages/AdminLessonsPage'
-import AdminOrdersPage from './pages/AdminOrdersPage'
-import AdminCategoriesPage from './pages/AdminCategoriesPage'
-import AdminEnrollmentsPage from './pages/AdminEnrollmentsPage'
-import AdminUsersPage from './pages/AdminUsersPage'
 import ArticlePage from './pages/ArticlePage'
 import CartPage from './pages/CartPage'
 import ChangePasswordPage from './pages/ChangePasswordPage'
@@ -29,6 +22,17 @@ import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 import SearchPage from './pages/SearchPage'
 import SitePage from './pages/SitePage'
+
+// Khu quản trị chỉ Admin dùng: tách thành các tệp riêng, tải khi vào trang để bundle của học viên nhỏ hơn.
+const AdminCoursesPage = lazy(() => import('./pages/AdminCoursesPage'))
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
+const AdminLessonEditPage = lazy(() => import('./pages/AdminLessonEditPage'))
+const AdminLessonsPage = lazy(() => import('./pages/AdminLessonsPage'))
+const AdminModulesPage = lazy(() => import('./pages/AdminModulesPage'))
+const AdminOrdersPage = lazy(() => import('./pages/AdminOrdersPage'))
+const AdminCategoriesPage = lazy(() => import('./pages/AdminCategoriesPage'))
+const AdminEnrollmentsPage = lazy(() => import('./pages/AdminEnrollmentsPage'))
+const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage'))
 
 function App() {
   return (
@@ -63,6 +67,7 @@ function App() {
             <Route path="ghi-danh" element={<AdminEnrollmentsPage />} />
             <Route path="nhom-khoa" element={<AdminCategoriesPage />} />
             <Route path="khoa-hoc" element={<AdminCoursesPage />} />
+            <Route path="module" element={<AdminModulesPage />} />
             <Route path="bai-hoc" element={<AdminLessonsPage />} />
             <Route path="bai-hoc/moi" element={<AdminLessonEditPage />} />
             <Route path="bai-hoc/:lessonId/sua" element={<AdminLessonEditPage />} />

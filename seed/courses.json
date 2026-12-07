@@ -54,5 +54,41 @@
     "sortOrder": 7,
     "status": "PUBLISHED",
     "accessType": "FREE"
+  },
+  {
+    "slug": "python-co-ban",
+    "title": "Python cơ bản cho người mới",
+    "description": "Học Python từ đầu: cài đặt, chương trình đầu tiên, danh sách, từ điển và hàm, có ví dụ và bài tập sau mỗi bài.",
+    "sortOrder": 8,
+    "status": "PUBLISHED",
+    "accessType": "PAID",
+    "categorySlug": "lap-trinh",
+    "level": "BASIC",
+    "totalHours": 12,
+    "tuitionVnd": 499000
+  },
+  {
+    "slug": "sql-nhap-mon",
+    "title": "SQL nhập môn cho phân tích dữ liệu",
+    "description": "Hỏi dữ liệu bằng SQL: SELECT, WHERE, ORDER BY, hàm tổng hợp, GROUP BY và kết hợp bảng bằng JOIN.",
+    "sortOrder": 9,
+    "status": "PUBLISHED",
+    "accessType": "PAID",
+    "categorySlug": "phan-tich-du-lieu",
+    "level": "BASIC",
+    "totalHours": 10,
+    "tuitionVnd": 399000
+  },
+  {
+    "slug": "excel-van-phong",
+    "title": "Excel cho công việc văn phòng",
+    "description": "Dùng Excel cho việc hằng ngày: nhập liệu, định dạng bảng, công thức và hàm cơ bản, sắp xếp, lọc, biểu đồ và PivotTable.",
+    "sortOrder": 10,
+    "status": "PUBLISHED",
+    "accessType": "PAID",
+    "categorySlug": "tin-hoc-van-phong",
+    "level": "BASIC",
+    "totalHours": 8,
+    "tuitionVnd": 299000
   }
 ]

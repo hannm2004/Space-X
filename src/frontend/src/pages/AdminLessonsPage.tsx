@@ -192,7 +192,7 @@ function LessonRow({ initial, courseTitle, onDeleted }: RowProps) {
 
       {confirming && (
         <div className="mt-3 rounded-lg border border-line bg-paper p-3">
-          <p>{`Xóa bài học "${lesson.title}"? Ảnh, tiến độ học của học sinh và nội dung bài sẽ mất, không hoàn tác được.`}</p>
+          <p>{`Xóa bài học "${lesson.title}"? Ảnh, tiến độ học của học viên và nội dung bài sẽ mất, không hoàn tác được.`}</p>
           <div className="mt-3 flex gap-3">
             <button type="button" disabled={busy} onClick={handleDelete} className={DANGER}>
               Xác nhận xóa

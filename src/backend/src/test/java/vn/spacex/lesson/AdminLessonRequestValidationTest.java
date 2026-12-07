@@ -121,4 +121,12 @@ class AdminLessonRequestValidationTest {
         assertThat(truongLoi(new AdminLessonStatusRequest(null))).containsExactly("status");
         assertThat(truongLoi(new AdminLessonStatusRequest(LessonStatus.PUBLISHED))).isEmpty();
     }
+
+    @Test
+    void moduleIdCoTheDeTrongNhungKhongDuocAmHoacBangKhong() {
+        assertThat(truongLoi(new AdminLessonRequest(1L, "a", "x", null, "n", 0, null))).isEmpty();
+        assertThat(truongLoi(new AdminLessonRequest(1L, "a", "x", null, "n", 0, 5L))).isEmpty();
+        assertThat(truongLoi(new AdminLessonRequest(1L, "a", "x", null, "n", 0, 0L))).containsExactly("moduleId");
+        assertThat(truongLoi(new AdminLessonRequest(1L, "a", "x", null, "n", 0, -3L))).containsExactly("moduleId");
+    }
 }

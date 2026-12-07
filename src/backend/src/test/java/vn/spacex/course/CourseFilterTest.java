@@ -58,6 +58,17 @@ class CourseFilterTest {
                 .isEqualTo(Sort.by(Sort.Order.desc("tuitionVnd"), Sort.Order.asc("sortOrder"), Sort.Order.asc("id")));
     }
 
+    // L2: "Miễn phí" là mốc riêng, không phải khoảng học phí 0-0 (khóa trả phí chưa có học phí cũng có học phí 0).
+    @Test
+    void mienPhiLaMocLocRiengKhongLocTheoKhoangHocPhi() {
+        CourseFilter filter = CourseFilter.of(null, null, null, "mien-phi", null);
+
+        assertThat(filter.freeOnly()).isTrue();
+        assertThat(filter.tuition()).isEqualTo(NumberRange.ANY);
+        assertThat(CourseFilter.of(null, null, null, "1-999999", null).freeOnly()).isFalse();
+        assertThat(CourseFilter.of(null, null, null, null, null).freeOnly()).isFalse();
+    }
+
     // Không nhận tên cột tùy ý từ trình duyệt.
     @Test
     void kieuSapXepKhacBiTuChoi() {

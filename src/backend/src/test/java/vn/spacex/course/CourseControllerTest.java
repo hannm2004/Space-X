@@ -132,12 +132,12 @@ class CourseControllerTest {
     }
 
     @Test
-    void danhSachBaiChiCoBonTruongVaKhongBaoGioCoNoiDung() throws Exception {
+    void danhSachBaiChiCoSauTruongVaKhongBaoGioCoNoiDung() throws Exception {
         when(courseService.listPublishedLessons("tin-hoc-10", null)).thenReturn(List.of(
                 new LessonSummaryResponse(11L, "may-tinh-la-gi", "Máy tính là gì", "Tóm tắt")));
 
         mockMvc.perform(get("/api/courses/tin-hoc-10/lessons"))
-                .andExpect(jsonPath("$[0].*", hasSize(5)))
+                .andExpect(jsonPath("$[0].*", hasSize(6)))
                 .andExpect(jsonPath("$[0].contentMd").doesNotExist())
                 .andExpect(jsonPath("$[0].content").doesNotExist())
                 .andExpect(jsonPath("$[0].status").doesNotExist());
@@ -167,5 +167,26 @@ class CourseControllerTest {
     void ghiVaoCoursesKhiChuaDangNhapBi401KhongPhaiDuocPhep() throws Exception {
         mockMvc.perform(post("/api/courses").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void khachXemDuocModuleCuaDeCuongKhoa() throws Exception {
+        when(courseService.listModules("tin-hoc-10", null))
+                .thenReturn(List.of(new vn.spacex.lesson.ModuleSummaryResponse(8L, "Làm quen", 1)));
+
+        mockMvc.perform(get("/api/courses/tin-hoc-10/modules"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(8))
+                .andExpect(jsonPath("$[0].title").value("Làm quen"))
+                .andExpect(jsonPath("$[0].*", hasSize(3)))
+                .andExpect(jsonPath("$[0].contentMd").doesNotExist());
+    }
+
+    @Test
+    void moduleCuaKhoaKhongXemDuocBi404() throws Exception {
+        doThrow(new CourseNotFoundException()).when(courseService).listModules("khoa-nhap", null);
+
+        mockMvc.perform(get("/api/courses/khoa-nhap/modules")).andExpect(status().isNotFound());
     }
 }

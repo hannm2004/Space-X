@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from './useAuth'
 
@@ -8,6 +9,7 @@ const ITEMS = [
   { to: '/quan-tri/nguoi-dung', label: 'Người dùng', end: false },
   { to: '/quan-tri/nhom-khoa', label: 'Nhóm khóa', end: false },
   { to: '/quan-tri/khoa-hoc', label: 'Khóa học', end: false },
+  { to: '/quan-tri/module', label: 'Module', end: false },
   { to: '/quan-tri/bai-hoc', label: 'Bài học', end: false },
 ]
 
@@ -33,7 +35,10 @@ export default function AdminLayout() {
           ))}
         </nav>
       )}
-      <Outlet />
+      {/* Các trang quản trị nạp lười (lazy) nên cần Suspense; học viên không bao giờ tải phần mã này. */}
+      <Suspense fallback={<p role="status" className="text-muted">Đang tải...</p>}>
+        <Outlet />
+      </Suspense>
     </>
   )
 }

@@ -6,9 +6,11 @@ Cập nhật: 2026-11-17 (đếm lại bằng lệnh ở mục "Cách đếm l�
 
 | | Số test | Số lớp/file | Cần Docker? |
 |---|---|---|---|
-| Backend (JUnit 5 + Spring Test) | 628 | 62 lớp | Không |
-| Frontend (Vitest + Testing Library, môi trường jsdom) | 768 | 60 file | Không |
-| Test tích hợp với MySQL thật (Testcontainers) | 327 | 30 lớp | Có |
+| Backend (JUnit 5 + Spring Test) | 703 | 71 lớp | Không |
+| Frontend (Vitest + Testing Library, môi trường jsdom) | 798 | 65 file | Không |
+| Test tích hợp với MySQL thật (Testcontainers) | 340 | 33 lớp | Có |
+
+Ngày 2026-12-07 (nhánh `feat/finish-site`: chín lĩnh vực, module, hết hạn đơn định kỳ, email, VNPay): 703 test backend không cần Docker qua, 0 lỗi; frontend 798 test qua (65 file), lint và build sạch, `npm audit --omit=dev` không có lỗ hổng. Test tích hợp ở máy chỉ chạy theo từng nhóm lớp liên quan vì máy thiếu RAM; con số 340 là đếm `@Test`, toàn bộ do CI chạy. VNPay, Resend và AI đều dùng bản giả.
 
 Ngày 2026-12-06 (nhánh `fix/legal-pages-accuracy`, sửa T3 và L8): backend không cần Docker 628 test qua, 0 lỗi; frontend 768 test qua, `tsc` và lint sạch. Chỉ sửa chữ và một tệp nội dung trang nên chưa chạy lại 327 test tích hợp ở máy (con số giữ nguyên từ lần `verify` trước, CI sẽ chạy). Trước khi sửa nội dung, 6 test frontend đã fail đúng chỗ sai và test backend mới fail vì dòng "Quên mật khẩu" chưa có email quản trị.
 
@@ -122,6 +124,11 @@ Mỗi dòng phải có test thật trước khi tuần đó được coi là xon
 | Trả trùng và hoàn trùng (T2, L1): xác nhận lại đơn `PAID` → `409`, không ghi gì; hoàn đơn gốc thì đúng một đơn thừa cùng người, cùng khóa thôi "cần hoàn" (hai và ba lần trả), không đụng người khác; quyền do Admin cấp thì đơn còn lại vẫn cần hoàn; hoàn song song một đơn chỉ thành công một lần; trang quản trị tải lại sau khi hoàn | Integration, giao diện | 7 | Tested (`OrderIntegrationTest`, `AdminOrdersPage.test.tsx`) |
 | Trang pháp lý khớp chức năng (T3, L8): Điều khoản không còn nói mua khóa "chưa mở" hay "không có khoản phí nào", nói đúng khóa miễn phí/trả phí, VietQR, Admin xác nhận, vẫn "không thu tiền thật", có liên kết sang Hướng dẫn thanh toán; Chính sách bảo mật liệt kê `spacex-cart`; quên mật khẩu (trang Liên hệ và câu hỏi thường gặp ở trang chủ) chỉ tới email quản trị, không bảo đăng yêu cầu ở trang góp ý công khai | Unit (backend + frontend) | 5 | Tested (`PolicyPages.test.tsx`, `HomePage.test.tsx`, `SitePageControllerTest`) |
 | Trang thông tin (`GET /api/site/pages/{slug}`, công khai, slug cố định), menu hai hàng có bảng khóa học, giỏ hàng ở trình duyệt (mỗi khóa một đơn), tin tức, khung chat mới | Unit (backend + frontend) | 7 | Tested (`SitePageControllerTest`, `CourseMenu.test.tsx`, `cartStore.test.tsx`, `CartPage.test.tsx`, `NewsPage.test.tsx`, `SitePage.test.tsx`, `ChatWidget.test.tsx`) |
+| Danh mục chín lĩnh vực (`V9`): chạy trên dữ liệu có sẵn không mất khóa hay bài; dữ liệu mẫu 10 khóa, 3 khóa trả phí | Integration + Unit | 8 | Tested (`DomainCategoriesMigrationIntegrationTest`, `SeedDataTest`) |
+| Module bài học: module phải thuộc đúng khóa của bài; đề cương công khai chỉ lộ mã, tên, thứ tự; bài chưa gắn module hiển thị phẳng; chỉ Admin sửa | Unit + Integration + Component | 9 | Tested (`ModuleIntegrationTest`, `AdminLessonServiceTest`, `CoursePage.test.tsx`, `AdminModulesPage.test.tsx`, `moduleApi.test.ts`) |
+| Đơn quá 24 giờ tự hết hạn theo lịch (đồng hồ giả) | Unit | 8 | Tested (`OrderExpiryJobTest`) |
+| Email xác nhận thanh toán: gọi đúng API Resend, tắt khi thiếu cấu hình, gửi sau khi commit, gửi lỗi không hoàn tác thanh toán | Unit | 8 | Tested (`ResendEmailSenderTest`, `EmailConfigTest`, `OrderPaidMailerTest`, `AdminOrderServiceTest`) |
+| VNPay sandbox: chữ ký HMAC-SHA512; chữ ký sai, sai mã cửa hàng, sai số tiền bị từ chối; IPN lặp chỉ tính một lần; giao dịch thất bại không đổi đơn; tiền về muộn vẫn cấp quyền; IPN không cần đăng nhập; cổng tắt khi thiếu cấu hình; nút chỉ hiện khi cổng bật và chỉ mở đường dẫn `https` | Unit + Integration + Component | 10 | Tested với cổng giả (`VnPayGatewayTest`, `VnPayServiceTest`, `VnPayIpnIntegrationTest`, `OrderPage.test.tsx`, `orderApi.test.ts`) |
 
 ## Bản nháp 2.0: test bắt buộc của chatbot tư vấn (đã thay)
 

@@ -295,6 +295,7 @@ const LESSON_SUMMARY_JSON = {
   summary: null,
   status: 'DRAFT',
   sortOrder: 1,
+  moduleId: null,
 }
 const LESSON_JSON = { ...LESSON_SUMMARY_JSON, contentMd: '# Máy tính' }
 const LESSON_INPUT = {
@@ -452,6 +453,15 @@ describe('bài học (Admin)', () => {
     await expect(fetchAdminLesson(3)).resolves.toEqual(LESSON_JSON)
 
     expect(apiRequestMock).toHaveBeenCalledWith('GET', '/api/admin/lessons/3')
+  })
+
+  it('đọc moduleId của bài; thiếu trường (máy chủ cũ) thì coi là chưa gắn module', async () => {
+    apiRequestMock.mockResolvedValue({ ...LESSON_JSON, moduleId: 12 })
+    await expect(fetchAdminLesson(3)).resolves.toMatchObject({ moduleId: 12 })
+
+    const { moduleId: _bo, ...khongModule } = LESSON_JSON
+    apiRequestMock.mockResolvedValue(khongModule)
+    await expect(fetchAdminLesson(3)).resolves.toMatchObject({ moduleId: null })
   })
 
   it('fetchAdminLesson từ chối bài thiếu contentMd', async () => {

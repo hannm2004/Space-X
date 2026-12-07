@@ -112,6 +112,18 @@ describe('CourseListPage', () => {
     expect(address()).toBe('?trinh-do=BASIC&hoc-phi=3000001-')
   })
 
+  // L2: mốc "Miễn phí" gửi giá trị riêng, không phải khoảng 0-0 (khóa trả phí chưa có học phí cũng có học phí 0).
+  it('ô học phí có mốc "Miễn phí", chọn thì lọc bằng giá trị riêng và ghi vào địa chỉ', async () => {
+    renderPage('/danh-sach-khoa-hoc')
+    await screen.findByText('2 khóa học')
+
+    choose('Học phí', 'mien-phi')
+
+    await waitFor(() => expect(fetchCatalogMock).toHaveBeenLastCalledWith({ price: 'mien-phi' }))
+    expect(address()).toBe('?hoc-phi=mien-phi')
+    expect((screen.getByRole('option', { name: 'Miễn phí' }) as HTMLOptionElement).value).toBe('mien-phi')
+  })
+
   it('chọn lại "Tất cả" thì bỏ tham số đó khỏi địa chỉ', async () => {
     renderPage('/danh-sach-khoa-hoc?trinh-do=BASIC')
     await screen.findByText('2 khóa học')

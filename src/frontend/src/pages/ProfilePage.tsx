@@ -10,7 +10,7 @@ import { useLoad } from '../useLoad'
 
 const MAX_NAME_LENGTH = 100
 
-const ROLE_LABEL: Record<Role, string> = { LEARNER: 'Học sinh', ADMIN: 'Quản trị viên' }
+const ROLE_LABEL: Record<Role, string> = { LEARNER: 'Học viên', ADMIN: 'Quản trị viên' }
 const METHOD_LABEL: Record<LoginMethod, string> = { LOCAL: 'Email và mật khẩu', GOOGLE: 'Google' }
 
 // Cắt thẳng từ chuỗi ISO của máy chủ (yyyy-MM-dd...) để không phụ thuộc múi giờ hay ICU của trình duyệt.

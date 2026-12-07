@@ -79,7 +79,7 @@ function DashboardContent() {
         <Stat label="Nháp" value={lessons.draft} />
       </Section>
       <Section title="Học tập">
-        <Stat label="Học sinh đã bắt đầu học" value={learning.activeLearners} />
+        <Stat label="Học viên đã bắt đầu học" value={learning.activeLearners} />
         <Stat label="Lượt hoàn thành bài" value={learning.completedLessons} />
       </Section>
       <section>

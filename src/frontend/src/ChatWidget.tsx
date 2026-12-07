@@ -193,7 +193,7 @@ function ChatSession({ owner }: { owner: string }) {
           role="dialog"
           aria-label="Trợ lý SPACE-X"
           onKeyDown={handleKeyDown}
-          className="fixed bottom-20 right-4 z-40 flex h-[min(40rem,calc(100dvh-6.5rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-lift"
+          className="fixed inset-0 z-40 flex h-full w-full flex-col overflow-hidden bg-surface sm:inset-auto sm:bottom-20 sm:right-4 sm:h-[min(40rem,calc(100dvh-6.5rem))] sm:w-[min(26rem,calc(100vw-2rem))] sm:rounded-2xl sm:border sm:border-line sm:shadow-lift"
         >
           <div className="brand-surface flex items-center gap-3 px-4 py-3">
             <BotAvatar className="size-11 shrink-0 rounded-full ring-2 ring-white/40" />

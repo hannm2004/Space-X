@@ -132,7 +132,7 @@ describe('AdminUsersPage — danh sách', () => {
 
     const hs = await rowOf('hs@example.com')
     expect(hs.getByText('Học sinh Một')).not.toBeNull()
-    expect(hs.getByText('Học sinh')).not.toBeNull()
+    expect(hs.getByText('Học viên')).not.toBeNull()
     expect(hs.getByText('Đang hoạt động')).not.toBeNull()
 
     const admin = await rowOf('admin@example.com')

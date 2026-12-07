@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.spacex.access.Reader;
 import vn.spacex.auth.AppUserDetails;
 import vn.spacex.lesson.LessonSummaryResponse;
+import vn.spacex.lesson.ModuleSummaryResponse;
 
 import java.util.List;
 
@@ -37,5 +38,11 @@ public class CourseController {
     @GetMapping("/{slug}/lessons")
     List<LessonSummaryResponse> lessons(@AuthenticationPrincipal AppUserDetails me, @PathVariable String slug) {
         return courseService.listPublishedLessons(slug, me == null ? null : Reader.of(me));
+    }
+
+    // Module của đề cương, cùng quyền xem với danh sách bài.
+    @GetMapping("/{slug}/modules")
+    List<ModuleSummaryResponse> modules(@AuthenticationPrincipal AppUserDetails me, @PathVariable String slug) {
+        return courseService.listModules(slug, me == null ? null : Reader.of(me));
     }
 }

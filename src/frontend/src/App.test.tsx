@@ -445,6 +445,7 @@ describe('App — quản trị nội dung (CP6.4)', () => {
     expect(hrefs('Ghi danh')).toBe('/quan-tri/ghi-danh')
     expect(hrefs('Nhóm khóa')).toBe('/quan-tri/nhom-khoa')
     expect(hrefs('Khóa học')).toBe('/quan-tri/khoa-hoc')
+    expect(hrefs('Module')).toBe('/quan-tri/module')
     expect(hrefs('Bài học')).toBe('/quan-tri/bai-hoc')
     expect(within(nav).getByRole('link', { name: 'Khóa học' }).getAttribute('aria-current')).toBe('page')
     expect(within(nav).getByRole('link', { name: 'Tổng quan' }).getAttribute('aria-current')).toBeNull()

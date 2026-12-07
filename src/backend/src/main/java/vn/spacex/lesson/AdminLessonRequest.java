@@ -34,7 +34,17 @@ public record AdminLessonRequest(
 
         @NotNull(message = "Thứ tự không được để trống")
         @PositiveOrZero(message = "Thứ tự không được âm")
-        Integer sortOrder) {
+        Integer sortOrder,
+
+        // Không bắt buộc: bỏ trống là bài không thuộc module nào. Module phải thuộc đúng khóa của bài (kiểm ở service).
+        @Positive(message = "Mã module không hợp lệ")
+        Long moduleId) {
+
+    // Bài không thuộc module (cách gọi cũ, cả bộ nạp dữ liệu mẫu).
+    public AdminLessonRequest(Long courseId, String slug, String title, String summary, String contentMd,
+                              Integer sortOrder) {
+        this(courseId, slug, title, summary, contentMd, sortOrder, null);
+    }
 
     // Chuẩn hóa trước khi kiểm tra. Nội dung Markdown giữ nguyên (khoảng trắng đầu dòng có nghĩa trong code).
     public AdminLessonRequest {

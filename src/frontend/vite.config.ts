@@ -16,9 +16,30 @@ export default defineConfig({
       '/login/oauth2': { target: 'http://localhost:8080', changeOrigin: true },
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Tách thư viện ra khỏi mã của ứng dụng: bundle chính nhỏ lại, và thư viện ít đổi được trình duyệt giữ trong cache
+        // qua các lần cập nhật. Markdown (react-markdown và các gói remark/micromark kèm theo) là phần nặng nhất.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'markdown',
+              test: /node_modules[/](react-markdown|remark-[^/]+|rehype-[^/]+|micromark[^/]*|mdast-[^/]+|hast-[^/]+|unified|unist-[^/]+|vfile[^/]*|property-information|space-separated-tokens|comma-separated-tokens|decode-named-character-reference|character-entities[^/]*|trim-lines|trough|bail|devlop|is-plain-obj|html-url-attributes|estree-util-[^/]+|ccount|markdown-table|zwitch|longest-streak|stringify-entities)[/]/,
+              priority: 20,
+            },
+            { name: 'react', test: /node_modules[/](react|react-dom|react-router|scheduler)[/]/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
   test: {
     // Test component và API client cần document, window, cookie: jsdom giả lập trình duyệt.
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
+    // Mỗi worker dựng một jsdom riêng nên số worker mặc định (theo số nhân CPU) làm máy ít RAM (8 GB) bị đỏ vì hết bộ nhớ.
+    // Đặt 2 cho vừa máy ở nhà; máy mạnh hơn hay CI muốn nhanh thì chạy `npx vitest run --maxWorkers=4`.
+    maxWorkers: 2,
   },
 })

@@ -139,8 +139,9 @@ describe('CoursePage', () => {
 
     renderCourse()
 
+    // L5: nút quay lại dẫn tới danh sách khóa, không phải trang chủ.
     const back = await screen.findByRole('link', { name: /Tất cả khóa học/ })
-    expect(back.getAttribute('href')).toBe('/')
+    expect(back.getAttribute('href')).toBe('/danh-sach-khoa-hoc')
   })
 
   it('khóa chưa có bài đã đăng thì báo rõ', async () => {

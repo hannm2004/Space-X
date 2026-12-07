@@ -31,4 +31,8 @@ public class OrderConflictException extends RuntimeException {
     static OrderConflictException duplicateReference() {
         return new OrderConflictException("Mã giao dịch này đã được ghi nhận");
     }
+
+    static OrderConflictException notPayable() {
+        return new OrderConflictException("Đơn hàng không còn chờ thanh toán");
+    }
 }

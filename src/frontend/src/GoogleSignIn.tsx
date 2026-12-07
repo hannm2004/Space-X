@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react'
+import { fetchGoogleEnabled } from './providersApi'
+
 // Chữ "G" bốn màu theo bộ nhận diện của Google (đường vẽ SVG chính thức, giữ nguyên màu và tỉ lệ, không đổi màu theo
 // chế độ tối). aria-hidden vì chữ bên cạnh đã nói rõ nút làm gì; trình đọc màn hình không đọc hình trang trí.
 function GoogleLogo() {
@@ -27,6 +30,21 @@ function GoogleLogo() {
 // chỉ khác chữ trên nút. Thẻ <a> thường, không dùng <Link>: đây là yêu cầu GET chuyển hướng sang Google do máy chủ xử
 // lý, phải tải trang đầy đủ.
 export default function GoogleSignIn({ label }: { label: string }) {
+  // Chỉ ẩn khi máy chủ nói rõ Google đang tắt (L6); chưa trả lời hoặc hỏi lỗi thì vẫn hiện để không giấu nhầm.
+  const [enabled, setEnabled] = useState(true)
+  useEffect(() => {
+    let cancelled = false
+    fetchGoogleEnabled()
+      .then((value) => {
+        if (!cancelled) setEnabled(value)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (!enabled) return null
   return (
     <div className="mt-6">
       {/* Đường kẻ hai bên chữ "hoặc" ngăn cách form mật khẩu với đăng nhập Google. */}

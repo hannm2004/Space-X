@@ -230,6 +230,8 @@ export type AdminLessonSummary = {
   summary: string | null
   status: LessonStatus
   sortOrder: number
+  // Module chứa bài; thiếu hoặc null là bài chưa gắn module.
+  moduleId?: number | null
 }
 export type AdminLesson = AdminLessonSummary & { contentMd: string }
 export type AdminLessonPage = { items: AdminLessonSummary[]; page: number; size: number; totalItems: number }
@@ -240,6 +242,8 @@ export type LessonInput = {
   summary: string
   contentMd: string
   sortOrder: number
+  // Bỏ trống là bài không thuộc module nào; máy chủ kiểm module có thuộc đúng khóa.
+  moduleId?: number
 }
 export type LessonFilter = { courseId: number | null; status: LessonStatus | null; page: number }
 
@@ -294,6 +298,7 @@ function parseLessonSummary(value: unknown): AdminLessonSummary {
     summary: asNullableString(record.summary),
     status: asLessonStatus(record.status),
     sortOrder: asNumber(record.sortOrder),
+    moduleId: record.moduleId === undefined || record.moduleId === null ? null : asNumber(record.moduleId),
   }
 }
 

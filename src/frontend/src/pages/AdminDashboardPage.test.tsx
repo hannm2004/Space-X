@@ -124,6 +124,8 @@ describe('AdminDashboardPage — số liệu', () => {
     const learning = within(screen.getByRole('region', { name: 'Học tập' }))
     expect(learning.getByText('4')).not.toBeNull()
     expect(learning.getByText('9')).not.toBeNull()
+    // L4: người học gọi là "học viên" trong toàn bộ giao diện.
+    expect(learning.getByText('Học viên đã bắt đầu học')).not.toBeNull()
   })
 
   it('mỗi khóa một dòng với số bài Đã đăng và Nháp, kể cả khóa chưa có bài', async () => {

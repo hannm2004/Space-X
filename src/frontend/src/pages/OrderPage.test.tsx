@@ -1,16 +1,26 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../client'
-import { fetchMyOrders, fetchOrder, type Order } from '../orderApi'
+import { redirectTo } from '../navigation'
+import { fetchMyOrders, fetchOrder, fetchPaymentOptions, startVnPay, type Order } from '../orderApi'
 import { AuthContext, type AuthState } from '../useAuth'
 import MyOrdersPage from './MyOrdersPage'
 import OrderPage from './OrderPage'
 
-vi.mock('../orderApi', () => ({ fetchOrder: vi.fn(), fetchMyOrders: vi.fn() }))
+vi.mock('../orderApi', () => ({
+  fetchOrder: vi.fn(),
+  fetchMyOrders: vi.fn(),
+  fetchPaymentOptions: vi.fn(),
+  startVnPay: vi.fn(),
+}))
+vi.mock('../navigation', () => ({ redirectTo: vi.fn() }))
 
 const fetchOrderMock = vi.mocked(fetchOrder)
 const fetchMyOrdersMock = vi.mocked(fetchMyOrders)
+const paymentOptionsMock = vi.mocked(fetchPaymentOptions)
+const startVnPayMock = vi.mocked(startVnPay)
+const redirectToMock = vi.mocked(redirectTo)
 
 const HOC_SINH: AuthState = {
   status: 'authenticated',
@@ -59,6 +69,10 @@ function renderAt(path: string, auth: AuthState = HOC_SINH) {
 beforeEach(() => {
   fetchOrderMock.mockReset()
   fetchMyOrdersMock.mockReset()
+  paymentOptionsMock.mockReset()
+  paymentOptionsMock.mockResolvedValue({ vnpay: false })
+  startVnPayMock.mockReset()
+  redirectToMock.mockReset()
 })
 
 describe('OrderPage — đơn đang chờ', () => {
@@ -173,5 +187,49 @@ describe('MyOrdersPage', () => {
 
     expect((await screen.findByTestId('vi-tri')).textContent).toContain('/dang-nhap')
     expect(fetchMyOrdersMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('OrderPage — thanh toán qua VNPay', () => {
+  beforeEach(() => {
+    fetchOrderMock.mockResolvedValue(CHO_TRA)
+  })
+
+  it('cổng tắt thì không có nút VNPay, chỉ còn chuyển khoản', async () => {
+    renderAt('/don-hang/SXABCDEFGH')
+
+    await screen.findByRole('heading', { level: 1, name: 'Thanh toán đơn SXABCDEFGH' })
+    expect(screen.queryByRole('button', { name: /VNPay/ })).toBeNull()
+  })
+
+  it('cổng bật thì bấm nút sẽ chuyển sang trang trả tiền của VNPay', async () => {
+    paymentOptionsMock.mockResolvedValue({ vnpay: true })
+    startVnPayMock.mockResolvedValue('https://sandbox.vnpayment.vn/pay?x=1')
+
+    renderAt('/don-hang/SXABCDEFGH')
+    fireEvent.click(await screen.findByRole('button', { name: 'Thanh toán thử qua VNPay' }))
+
+    await waitFor(() => expect(redirectToMock).toHaveBeenCalledWith('https://sandbox.vnpayment.vn/pay?x=1'))
+    expect(startVnPayMock).toHaveBeenCalledWith('SXABCDEFGH')
+  })
+
+  it('không tạo được đường dẫn thì báo lỗi và ở lại trang', async () => {
+    paymentOptionsMock.mockResolvedValue({ vnpay: true })
+    startVnPayMock.mockRejectedValue(new ApiError(503, 'x'))
+
+    renderAt('/don-hang/SXABCDEFGH')
+    fireEvent.click(await screen.findByRole('button', { name: 'Thanh toán thử qua VNPay' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Chưa mở được trang thanh toán')
+    expect(redirectToMock).not.toHaveBeenCalled()
+  })
+
+  it('không hỏi được cổng có bật không thì coi như tắt, trang vẫn dùng được', async () => {
+    paymentOptionsMock.mockRejectedValue(new ApiError(500, 'x'))
+
+    renderAt('/don-hang/SXABCDEFGH')
+
+    expect(await screen.findByText('NGAN HANG THU NGHIEM')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: /VNPay/ })).toBeNull()
   })
 })

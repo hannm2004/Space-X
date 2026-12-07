@@ -17,7 +17,7 @@ import java.util.Optional;
 
 public interface CourseOrderRepository extends JpaRepository<CourseOrder, Long> {
 
-    // Hết hạn đơn khi có người đọc hay tạo đơn (tác vụ định kỳ làm sau). Điều kiện nằm trong câu UPDATE nên đơn vừa
+    // Hết hạn đơn khi có người đọc hay tạo đơn, và định kỳ bởi OrderExpiryJob. Điều kiện nằm trong câu UPDATE nên đơn vừa
     // được xác nhận không bị đổi ngược.
     @Transactional
     @Modifying(clearAutomatically = true)
@@ -34,6 +34,11 @@ public interface CourseOrderRepository extends JpaRepository<CourseOrder, Long> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from CourseOrder o where o.id = :id")
     Optional<CourseOrder> findForUpdate(@Param("id") Long id);
+
+    // Như findForUpdate nhưng tìm theo mã đơn: thông báo của cổng chỉ mang mã đơn.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from CourseOrder o where o.code = :code")
+    Optional<CourseOrder> findForUpdateByCode(@Param("code") String code);
 
     // Các lần trả thừa còn nằm ở đơn đã thanh toán của cùng người, cùng khóa; cũ nhất trước.
     @Query("""

@@ -38,6 +38,10 @@ public class Lesson {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
+    // Null: bài chưa gắn module. Cột có từ V7.
+    @Column(name = "module_id")
+    private Long moduleId;
+
     protected Lesson() {
     }
 
@@ -67,5 +71,9 @@ public class Lesson {
 
     public int getSortOrder() {
         return sortOrder;
+    }
+
+    public Long getModuleId() {
+        return moduleId;
     }
 }

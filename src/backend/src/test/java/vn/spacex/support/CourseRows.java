@@ -12,7 +12,7 @@ public final class CourseRows {
     public static long insert(JdbcTemplate jdbc, String slug, String title, String description, int sortOrder) {
         jdbc.update("""
                 INSERT INTO courses (category_id, code, slug, title, description, sort_order, status, access_type)
-                VALUES ((SELECT id FROM categories WHERE slug = 'khoa-cho-thieu-nien'),
+                VALUES ((SELECT id FROM categories WHERE slug = 'tin-hoc-pho-thong'),
                         UPPER(REPLACE(?, '-', '')), ?, ?, ?, ?, 'PUBLISHED', 'FREE')""",
                 slug, slug, title, description, sortOrder);
         return jdbc.queryForObject("SELECT id FROM courses WHERE slug = ?", Long.class, slug);

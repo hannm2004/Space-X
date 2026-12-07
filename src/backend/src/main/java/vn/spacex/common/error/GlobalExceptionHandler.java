@@ -35,8 +35,10 @@ import vn.spacex.image.ImageTooLargeException;
 import vn.spacex.image.UnsupportedImageTypeException;
 import vn.spacex.lesson.LessonNotFoundException;
 import vn.spacex.lesson.LessonSlugAlreadyExistsException;
+import vn.spacex.lesson.ModuleNotFoundException;
 import vn.spacex.order.OrderConflictException;
 import vn.spacex.order.OrderNotFoundException;
+import vn.spacex.payment.PaymentGatewayUnavailableException;
 import vn.spacex.user.NoPasswordAccountException;
 import vn.spacex.user.UserActionNotAllowedException;
 import vn.spacex.user.UserNotFoundException;
@@ -65,6 +67,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(CourseSlugAlreadyExistsException.class)
     ProblemDetail xuLySlugKhoaHocTrung() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Slug khóa học đã tồn tại");
+    }
+
+    @ExceptionHandler(ModuleNotFoundException.class)
+    ProblemDetail xuLyKhongTimThayModule() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Không tìm thấy module");
     }
 
     @ExceptionHandler(CategoryNotFoundException.class)
@@ -109,6 +116,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(OrderConflictException.class)
     ProblemDetail xuLyDonKhongThucHienDuoc(OrderConflictException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(PaymentGatewayUnavailableException.class)
+    ProblemDetail xuLyCongThanhToanTat(PaymentGatewayUnavailableException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
     }
 
     @ExceptionHandler(LessonSlugAlreadyExistsException.class)

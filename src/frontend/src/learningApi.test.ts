@@ -101,7 +101,14 @@ describe('fetchLessons', () => {
 
     expect(apiRequestMock).toHaveBeenCalledWith('GET', '/api/courses/tin-hoc-10/lessons')
     expect(lessons).toHaveLength(2)
-    expect(lessons[1]).toEqual({ id: 2, slug: 'mang-may-tinh', title: 'Mạng máy tính', summary: null, coverImageUrl: null })
+    expect(lessons[1]).toEqual({
+      id: 2,
+      slug: 'mang-may-tinh',
+      title: 'Mạng máy tính',
+      summary: null,
+      coverImageUrl: null,
+      moduleId: null,
+    })
   })
 
   it('mã hóa slug trong đường dẫn để ký tự lạ không đổi đích của yêu cầu', async () => {
@@ -220,7 +227,7 @@ describe('searchLessons', () => {
     )
     expect(result).toEqual({
       ...PAGE,
-      items: [{ ...PAGE.items[0], coverImageUrl: null }],
+      items: [{ ...PAGE.items[0], coverImageUrl: null, moduleId: null }],
     })
   })
 

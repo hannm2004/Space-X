@@ -61,6 +61,19 @@ beforeEach(() => {
 })
 
 describe('ChatWidget — mở, đóng, nơi hiển thị', () => {
+  // L3: màn hẹp (dưới 640 px) khung chat phủ toàn màn hình; từ breakpoint sm trở lên mới là hộp nổi ở góc.
+  it('khung chat phủ toàn màn hình ở màn hẹp và chỉ thành hộp nổi từ breakpoint sm', () => {
+    renderChat()
+    mo()
+
+    const lop = screen.getByRole('dialog', { name: 'Trợ lý SPACE-X' }).className.split(/\s+/)
+    expect(lop).toContain('inset-0')
+    expect(lop).toContain('w-full')
+    expect(lop).toContain('sm:inset-auto')
+    expect(lop).toContain('sm:bottom-20')
+    expect(lop).not.toContain('rounded-2xl')
+  })
+
   it('mặc định đóng; mở thì focus vào ô nhập; Esc đóng và trả focus về nút', () => {
     renderChat()
     const nut = screen.getByRole('button', { name: 'Hỏi trợ lý' })

@@ -55,4 +55,15 @@ public class PaymentEvent {
         event.result = "REFUNDED";
         return event;
     }
+
+    // Thông báo IPN đã qua kiểm chữ ký. orderId rỗng khi mã đơn không khớp đơn nào.
+    public static PaymentEvent vnpay(Long orderId, String result, String reference, long amountVnd) {
+        PaymentEvent event = new PaymentEvent();
+        event.orderId = orderId;
+        event.source = PaymentEventSource.VNPAY;
+        event.result = result;
+        event.reference = reference;
+        event.amountVnd = amountVnd;
+        return event;
+    }
 }
