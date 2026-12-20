@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
+import AuthShell from '../AuthShell'
 import { readRedirectPath } from '../authRedirect'
 import { errorMessages } from '../formErrors'
 import { ErrorAlert, SubmitButton, TextField } from '../FormParts'
@@ -62,7 +63,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
+    <AuthShell>
       <h1 className="text-4xl font-bold leading-tight tracking-tight">Đăng nhập</h1>
       {justRegistered(location.state) && (
         <p
@@ -92,6 +93,6 @@ export default function LoginPage() {
           Đăng ký
         </Link>
       </p>
-    </div>
+    </AuthShell>
   )
 }

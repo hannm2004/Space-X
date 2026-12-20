@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { SECONDARY } from '../buttons'
 import { ApiError } from '../client'
+import LessonOutline from '../LessonOutline'
 import LessonProgressControl from '../LessonProgressControl'
 import LoadError from '../LoadError'
 import { fetchLesson, type Lesson } from '../learningApi'
@@ -102,38 +103,41 @@ function LessonArticle({ lesson }: { lesson: Lesson }) {
   }, [hash, key])
 
   return (
-    <article className="mx-auto max-w-2xl">
-      <Breadcrumb lesson={lesson} />
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="mt-5 text-4xl font-bold leading-tight tracking-tight focus:outline-none sm:text-5xl"
-      >
-        {lesson.title}
-      </h1>
-      <p className="mt-3 text-sm text-muted">{`Khoảng ${readingMinutes(body)} phút đọc`}</p>
-      {lesson.summary && (
-        <p data-testid="lesson-summary" className="mt-4 text-xl leading-relaxed text-muted">
-          {lesson.summary}
-        </p>
-      )}
-      {lesson.coverImageUrl && (
-        <img
-          data-testid="lesson-cover"
-          src={lesson.coverImageUrl}
-          alt=""
-          className="mt-6 max-h-80 w-full rounded-xl border border-line object-cover"
-        />
-      )}
-      <div className="mt-6">
-        <MarkdownContent source={body} />
-      </div>
-      {/* Bài chỉ tải được khi đã đăng nhập nên ở đây chắc chắn có tài khoản. key để sang bài khác thì gắn lại từ đầu. */}
-      <div className="mt-12 border-t border-line pt-6">
-        <LessonProgressControl key={lesson.id} lessonId={lesson.id} />
-      </div>
-      <LessonPager lesson={lesson} />
-    </article>
+    <div className="lg:flex lg:items-start lg:justify-center lg:gap-10">
+      <LessonOutline courseSlug={lesson.course.slug} currentSlug={lesson.slug} />
+      <article className="mx-auto w-full min-w-0 max-w-2xl lg:mx-0">
+        <Breadcrumb lesson={lesson} />
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="mt-5 text-4xl font-bold leading-tight tracking-tight focus:outline-none sm:text-5xl"
+        >
+          {lesson.title}
+        </h1>
+        <p className="mt-3 text-sm text-muted">{`Khoảng ${readingMinutes(body)} phút đọc`}</p>
+        {lesson.summary && (
+          <p data-testid="lesson-summary" className="mt-4 text-xl leading-relaxed text-muted">
+            {lesson.summary}
+          </p>
+        )}
+        {lesson.coverImageUrl && (
+          <img
+            data-testid="lesson-cover"
+            src={lesson.coverImageUrl}
+            alt=""
+            className="mt-6 max-h-80 w-full rounded-xl border border-line object-cover"
+          />
+        )}
+        <div className="mt-6">
+          <MarkdownContent source={body} />
+        </div>
+        {/* Bài chỉ tải được khi đã đăng nhập nên ở đây chắc chắn có tài khoản. key để sang bài khác thì gắn lại từ đầu. */}
+        <div className="mt-12 border-t border-line pt-6">
+          <LessonProgressControl key={lesson.id} lessonId={lesson.id} />
+        </div>
+        <LessonPager lesson={lesson} />
+      </article>
+    </div>
   )
 }
 

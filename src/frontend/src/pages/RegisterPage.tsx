@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { register } from '../authApi'
+import AuthShell from '../AuthShell'
 import { errorMessages } from '../formErrors'
 import { ErrorAlert, SubmitButton, TextField } from '../FormParts'
 import GoogleSignIn from '../GoogleSignIn'
@@ -49,7 +50,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
+    <AuthShell>
       <h1 className="text-4xl font-bold leading-tight tracking-tight">Đăng ký</h1>
       <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-4">
         <ErrorAlert messages={messages} />
@@ -87,6 +88,6 @@ export default function RegisterPage() {
           Đăng nhập
         </Link>
       </p>
-    </div>
+    </AuthShell>
   )
 }

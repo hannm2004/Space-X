@@ -3,30 +3,22 @@ import { Link, useLocation } from 'react-router'
 import { fetchCatalog, type CatalogCourse, type Category } from '../catalogApi'
 import CourseCard from '../CourseCard'
 import HeroArt from '../HeroArt'
+import { CategoryTiles, LatestNews, LearningSteps } from '../HomeSections'
 import LoadError from '../LoadError'
 import SearchForm from '../SearchForm'
+import SectionHeading from '../SectionHeading'
 import { useAuth } from '../useAuth'
 import { useLoad } from '../useLoad'
 import { useMyProgress } from '../useMyProgress'
 
 type Status = 'loading' | 'error' | 'ok'
 
+// Trang chủ chỉ giới thiệu hai hàng thẻ; đầy đủ và bộ lọc ở trang danh sách.
+const HOME_CARDS = 8
+
 // Các nhóm đang có khóa, theo thứ tự xuất hiện trong danh sách (nhóm rỗng không cần nút).
 function categoriesOf(courses: CatalogCourse[]): Category[] {
   return [...new Map(courses.map((course) => [course.category.id, course.category])).values()]
-}
-
-// Tiêu đề một mục lớn của trang chủ: tiêu đề căn giữa, vạch màu ngắn và một dòng mô tả.
-function SectionHeading({ id, title, subtitle }: { id: string; title: string; subtitle?: string }) {
-  return (
-    <div className="text-center">
-      <h2 id={id} className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-        {title}
-      </h2>
-      <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-highlight" />
-      {subtitle && <p className="mx-auto mt-3 max-w-2xl text-muted">{subtitle}</p>}
-    </div>
-  )
 }
 
 // Banner đầu trang, tràn hết chiều ngang: lời giới thiệu, hai nút, ô tìm bài, số liệu thật và hình minh họa.
@@ -87,7 +79,10 @@ function Courses({ courses, status, onReload }: { courses: CatalogCourse[] | nul
   const mine = progress.state.kind === 'ok' ? (progress.state.data ?? []) : []
   // null là "Tất cả".
   const [selected, setSelected] = useState<Category | null>(null)
-  const shown = (courses ?? []).filter((course) => selected === null || course.category.id === selected.id)
+  // Khóa trả phí đứng trước (giống menu "Khóa học"); trong mỗi loại giữ thứ tự do Admin đặt.
+  const shown = (courses ?? [])
+    .filter((course) => selected === null || course.category.id === selected.id)
+    .sort((a, b) => Number(a.accessType === 'FREE') - Number(b.accessType === 'FREE'))
   const listPath = selected ? `/danh-sach-khoa-hoc?nhom=${encodeURIComponent(selected.slug)}` : '/danh-sach-khoa-hoc'
 
   return (
@@ -116,7 +111,7 @@ function Courses({ courses, status, onReload }: { courses: CatalogCourse[] | nul
             })}
           </div>
           <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {shown.map((course) => (
+            {shown.slice(0, HOME_CARDS).map((course) => (
               <CourseCard
                 key={course.id}
                 course={course}
@@ -127,7 +122,7 @@ function Courses({ courses, status, onReload }: { courses: CatalogCourse[] | nul
           </ul>
           <p className="mt-8 text-center">
             <Link to={listPath} className="btn btn-primary">
-              Lọc và so sánh khóa học
+              {shown.length > HOME_CARDS ? `Xem tất cả ${shown.length} khóa học` : 'Lọc và so sánh khóa học'}
             </Link>
           </p>
         </>
@@ -275,7 +270,10 @@ export default function HomePage() {
     <>
       <Hero courses={courses} />
       <Courses courses={courses} status={state.kind} onReload={reload} />
+      {courses && <CategoryTiles courses={courses} />}
+      <LearningSteps />
       <Features />
+      <LatestNews />
       <Faq />
       <SignUpBand />
     </>

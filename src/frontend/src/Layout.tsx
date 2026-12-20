@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { SECONDARY } from './buttons'
 import { fetchCategories } from './catalogApi'
 import { useCart } from './cartStore'
 import ChatWidget from './ChatWidget'
 import CourseMenu from './CourseMenu'
-import { CartIcon, HomeIcon } from './icons'
+import { CartIcon, CloseIcon, HomeIcon, MenuIcon } from './icons'
 import { useLoad } from './useLoad'
 import HealthStatus from './HealthStatus'
 import HeaderSearch from './HeaderSearch'
@@ -42,9 +42,13 @@ function PrimaryNav({ isSignedIn, isAdmin }: { isSignedIn: boolean; isAdmin: boo
   ]
 
   return (
-    <nav aria-label="Chính" className="flex flex-wrap items-center gap-x-1">
+    // Màn hẹp xếp dọc (nằm trong menu gập), từ md trở lên là một hàng.
+    <nav aria-label="Chính" className="flex flex-col items-start md:flex-row md:flex-wrap md:items-center md:gap-x-1">
       <Link to="/" aria-label="Trang chủ" title="Trang chủ" className={`${NAV_LINK} flex items-center`} aria-current={current(pathname === '/')}>
         <HomeIcon />
+        <span aria-hidden="true" className="ml-2 md:hidden">
+          Trang chủ
+        </span>
       </Link>
       <CourseMenu active={inCourses} linkClass={NAV_LINK} />
       {links.map(({ to, label, active }) => (
@@ -177,6 +181,17 @@ export default function Layout() {
   const { state } = useAuth()
   const isSignedIn = state.status === 'authenticated'
   const isAdmin = state.status === 'authenticated' && state.user.role === 'ADMIN'
+  // Menu gập của màn hẹp. Nhớ mở ở trang nào để chuyển trang thì tự đóng.
+  const { key: pageKey } = useLocation()
+  const [menuAt, setMenuAt] = useState<string | null>(null)
+  const menuOpen = menuAt === pageKey
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+
+  function closeMenuOnEscape(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !menuOpen) return
+    setMenuAt(null)
+    menuButtonRef.current?.focus()
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -191,8 +206,8 @@ export default function Layout() {
       <p className="border-b border-warn/40 bg-sunken px-4 py-1 text-center text-xs font-medium text-warn sm:py-1.5 sm:text-sm">
         Môi trường thử nghiệm: đồ án sinh viên, không thu tiền thật.
       </p>
-      <header className="site-header relative z-30 shadow-lift md:sticky md:top-0">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6">
+      <header onKeyDown={closeMenuOnEscape} className="site-header relative z-30 shadow-lift md:sticky md:top-0">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo />
             <span className="flex flex-col leading-none">
@@ -205,16 +220,27 @@ export default function Layout() {
               </span>
             </span>
           </Link>
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-            <div className="flex items-center gap-2">
-              <HeaderSearch />
-              <ThemeToggle />
-              <CartLink />
-            </div>
+          <div className="ml-auto flex items-center gap-2">
+            <HeaderSearch />
+            <ThemeToggle />
+            <CartLink />
+            <button
+              ref={menuButtonRef}
+              type="button"
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+              aria-controls="menu-tai-khoan menu-chinh"
+              onClick={() => setMenuAt(menuOpen ? null : pageKey)}
+              className="btn-icon md:hidden"
+            >
+              {menuOpen ? <CloseIcon /> : <MenuIcon />}
+            </button>
+          </div>
+          <div id="menu-tai-khoan" className={`${menuOpen ? 'flex' : 'hidden'} w-full justify-end md:flex md:w-auto`}>
             <AccountNav />
           </div>
         </div>
-        <div className="border-t border-white/10">
+        <div id="menu-chinh" className={`${menuOpen ? 'block' : 'hidden'} border-t border-white/10 md:block`}>
           <div className="mx-auto max-w-6xl px-2 py-1 sm:px-4">
             <PrimaryNav isSignedIn={isSignedIn} isAdmin={isAdmin} />
           </div>

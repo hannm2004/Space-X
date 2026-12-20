@@ -20,7 +20,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
       <h2 id={headingId} className="text-lg font-semibold">
         {title}
       </h2>
-      <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">{children}</dl>
+      <dl className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{children}</dl>
     </section>
   )
 }

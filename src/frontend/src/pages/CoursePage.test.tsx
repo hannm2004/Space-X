@@ -77,7 +77,7 @@ describe('CoursePage — ảnh bìa khóa học', () => {
     renderCourse()
 
     await screen.findByRole('heading', { level: 1, name: 'Tin học 10' })
-    const cover = screen.getByTestId('course-cover')
+    const cover = screen.getAllByTestId('course-cover')[0]
     expect(cover.querySelector('img')?.getAttribute('src')).toBe('/api/courses/tin-hoc-10/cover?v=3')
     // Ảnh nằm ngay màn hình đầu: tải ngay, không tải lười.
     expect(cover.querySelector('img')?.getAttribute('loading')).toBe('eager')
@@ -89,7 +89,7 @@ describe('CoursePage — ảnh bìa khóa học', () => {
     renderCourse()
 
     await screen.findByRole('heading', { level: 1, name: 'Tin học 10' })
-    expect(screen.getByTestId('course-cover').getAttribute('data-kind')).toBe('generated')
+    expect(screen.getAllByTestId('course-cover')[0].getAttribute('data-kind')).toBe('generated')
   })
 })
 

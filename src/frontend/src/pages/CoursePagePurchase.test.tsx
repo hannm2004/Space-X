@@ -282,3 +282,24 @@ describe('CoursePage — giỏ hàng', () => {
     }
   })
 })
+
+describe('CoursePage — quyền lợi trong khung ghi danh', () => {
+  it('nói rõ người học nhận được gì, số bài lấy từ danh mục', async () => {
+    fetchCatalogMock.mockResolvedValue([{ ...khoa('PAID', 299000), lessonCount: 3 }])
+
+    renderCourse(ANONYMOUS)
+
+    const quyenLoi = (await khung()).getByRole('list', { name: 'Bạn nhận được' })
+    expect(within(quyenLoi).getByText('3 bài học đọc trực tuyến')).not.toBeNull()
+    expect(within(quyenLoi).getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('khóa chưa có bài thì không hứa số bài', async () => {
+    fetchCatalogMock.mockResolvedValue([{ ...khoa('FREE', 0), lessonCount: 0 }])
+
+    renderCourse(ANONYMOUS)
+
+    const quyenLoi = (await khung()).getByRole('list', { name: 'Bạn nhận được' })
+    expect(within(quyenLoi).queryByText(/bài học đọc trực tuyến/)).toBeNull()
+  })
+})

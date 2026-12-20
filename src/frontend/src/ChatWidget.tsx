@@ -186,7 +186,8 @@ function ChatSession({ owner }: { owner: string }) {
         className="btn btn-highlight chat-toggle fixed bottom-4 right-4 z-40"
       >
         <BotAvatar className="size-10" />
-        Hỏi trợ lý
+        {/* Màn hẹp chỉ để hình tròn cho khỏi che nội dung; tên nút vẫn đọc được bằng trình đọc màn hình. */}
+        <span className="sr-only sm:not-sr-only">Hỏi trợ lý</span>
       </button>
       {open && (
         <div

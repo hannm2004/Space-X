@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import CodeBlock from './CodeBlock'
 import { rehypeHeadingIds } from './headingId'
 
 // Chỉ nhận ảnh do chính hệ thống lưu (/api/images/{id}). Ảnh từ trang ngoài có thể dùng để theo dõi người học.
@@ -31,11 +32,19 @@ const components: Components = {
   blockquote: ({ children }) => (
     <blockquote className="mt-6 rounded-r-lg border-l-4 border-accent bg-sunken px-5 py-1 text-muted">{children}</blockquote>
   ),
-  pre: ({ children }) => (
-    <pre className="mt-5 overflow-x-auto rounded-lg border border-line bg-sunken p-4 text-sm [&>code]:border-0 [&>code]:bg-transparent [&>code]:p-0">
-      {children}
-    </pre>
-  ),
+  pre: ({ children, node }) => {
+    // Khối mã luôn là <pre><code>: lấy chữ và tên ngôn ngữ (class language-...) từ cây HTML để sao chép.
+    const code = node?.children[0]
+    const element = code?.type === 'element' ? code : undefined
+    const text = element?.children.map((child) => (child.type === 'text' ? child.value : '')).join('') ?? ''
+    const names = element?.properties.className
+    const language = Array.isArray(names) ? String(names[0] ?? '').replace('language-', '') : ''
+    return (
+      <CodeBlock language={language} code={text}>
+        {children}
+      </CodeBlock>
+    )
+  },
   code: ({ children }) => (
     <code className="rounded border border-line bg-sunken px-1 py-0.5 font-mono text-[0.9em]">{children}</code>
   ),

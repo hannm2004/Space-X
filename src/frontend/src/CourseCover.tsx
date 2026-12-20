@@ -50,11 +50,33 @@ function topicOf(slug: string): Topic {
   return 'computer'
 }
 
-// Chữ tắt của khóa: chữ đầu mỗi từ trong slug, số giữ nguyên ("tin-hoc-10" thành "TH10"), tối đa bốn ký tự.
-function initials(slug: string): string {
-  const parts = slug.split('-').filter(Boolean)
-  const text = parts.map((part) => (/^\d+$/.test(part) ? part : part.charAt(0))).join('')
-  return text.slice(0, 4).toUpperCase() || '·'
+// Công cụ có tên riêng: khóa nói về công cụ nào thì nhãn là tên công cụ đó.
+const TOOLS: Record<string, string> = {
+  python: 'Python',
+  excel: 'Excel',
+  word: 'Word',
+  powerpoint: 'PowerPoint',
+  sql: 'SQL',
+  java: 'Java',
+  react: 'React',
+}
+
+const TOPIC_LABELS: Record<Topic, string> = {
+  sheet: 'Bảng tính',
+  document: 'Văn bản',
+  data: 'Dữ liệu',
+  network: 'Mạng máy tính',
+  code: 'Lập trình',
+  ai: 'Trí tuệ AI',
+  computer: 'Tin học',
+}
+
+// Nhãn lớn trên ảnh bìa. Slug không có dấu nên không ghép chữ từ slug: chỉ dùng tên viết sẵn ở trên hoặc số lớp.
+function labelOf(slug: string): string {
+  const grade = /^tin-hoc-(\d+)$/.exec(slug)
+  if (grade) return `Lớp ${grade[1]}`
+  const tool = slug.split('-').find((word) => Object.hasOwn(TOOLS, word))
+  return tool ? TOOLS[tool] : TOPIC_LABELS[topicOf(slug)]
 }
 
 // Tổng mã ký tự của slug chọn màu, để cùng một khóa luôn ra cùng một hình và các thẻ cạnh nhau khác màu.
@@ -63,11 +85,12 @@ function paletteOf(slug: string): [string, string] {
   return PALETTES[sum % PALETTES.length]
 }
 
-// Hình mặc định khi khóa chưa có ảnh bìa: nền chuyển màu, biểu tượng theo chủ đề và chữ tắt. Nhờ vậy mọi khóa đều có
+// Hình mặc định khi khóa chưa có ảnh bìa: nền chuyển màu, biểu tượng theo chủ đề và nhãn ngắn. Nhờ vậy mọi khóa đều có
 // ảnh bìa, kể cả khi Admin chưa tải ảnh lên.
 function GeneratedCover({ slug }: { slug: string }) {
   const [from, to] = paletteOf(slug)
   const topic = topicOf(slug)
+  const label = labelOf(slug)
   return (
     <div className="h-full w-full" style={{ backgroundImage: `linear-gradient(135deg, ${from}, ${to})` }}>
       <svg
@@ -95,8 +118,9 @@ function GeneratedCover({ slug }: { slug: string }) {
         <text x={22} y={36} fontSize={12} fontWeight={700} letterSpacing={2} fill="#ffffff" opacity={0.85}>
           SPACE-X
         </text>
-        <text x={20} y={110} fontSize={48} fontWeight={800} letterSpacing={-1} fill="#ffffff">
-          {initials(slug)}
+        {/* Nhãn dài thì thu nhỏ để không đè lên ô biểu tượng. */}
+        <text data-testid="cover-label" x={20} y={104} fontSize={label.length > 7 ? 23 : 40} fontWeight={800} fill="#ffffff">
+          {label}
         </text>
       </svg>
     </div>

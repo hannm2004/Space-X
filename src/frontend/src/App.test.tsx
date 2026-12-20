@@ -663,3 +663,44 @@ describe('App — menu đầu trang, tin tức, trang thông tin và giỏ hàng
     }
   })
 })
+
+// Trên điện thoại thanh đầu trang gập menu lại (jsdom không áp CSS nên chỉ kiểm trạng thái của nút).
+describe('App — nút Menu trên màn hình hẹp', () => {
+  const nutMenu = () => within(screen.getByRole('banner')).getByRole('button', { name: 'Menu' })
+
+  it('lúc đầu đóng; bấm thì mở, bấm lại thì đóng; nút trỏ đúng tới vùng nó điều khiển', async () => {
+    renderAt('/khong-co-trang-nay')
+    await screen.findByRole('banner')
+
+    expect(nutMenu().getAttribute('aria-expanded')).toBe('false')
+    const ids = (nutMenu().getAttribute('aria-controls') ?? '').split(' ')
+    expect(ids.map((id) => document.getElementById(id))).not.toContain(null)
+
+    fireEvent.click(nutMenu())
+    expect(nutMenu().getAttribute('aria-expanded')).toBe('true')
+
+    fireEvent.click(nutMenu())
+    expect(nutMenu().getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('chuyển trang thì menu tự đóng', async () => {
+    renderAt('/khong-co-trang-nay')
+    const header = await screen.findByRole('banner')
+
+    fireEvent.click(nutMenu())
+    fireEvent.click(within(header).getByRole('link', { name: 'Tin tức' }))
+
+    expect(nutMenu().getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('phím Escape đóng menu và trả focus về nút', async () => {
+    renderAt('/khong-co-trang-nay')
+    const header = await screen.findByRole('banner')
+
+    fireEvent.click(nutMenu())
+    fireEvent.keyDown(within(header).getByRole('link', { name: 'Tin tức' }), { key: 'Escape' })
+
+    expect(nutMenu().getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(nutMenu())
+  })
+})

@@ -144,7 +144,7 @@ function OrderDetail({ code }: { code: string }) {
   const order = state.data
   const pending = order.status === 'PENDING_PAYMENT'
   return (
-    <div className="max-w-3xl">
+    <div className="mx-auto max-w-3xl">
       <Link to="/don-hang" className={SECONDARY}>
         <span aria-hidden="true">← </span>Đơn hàng của tôi
       </Link>
