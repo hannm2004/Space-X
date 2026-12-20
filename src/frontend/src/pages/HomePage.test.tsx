@@ -314,3 +314,17 @@ describe('HomePage — tiến độ học', () => {
     expect(document.body.textContent).not.toContain('SQLException')
   })
 })
+
+describe('HomePage — số thẻ khóa ở trang chủ', () => {
+  it('chỉ hiện tám thẻ, còn lại xem ở trang danh sách', async () => {
+    fetchCatalogMock.mockResolvedValue(
+      Array.from({ length: 10 }, (_, i) => khoa(i + 1, `khoa-${i + 1}`, `Khóa số ${i + 1}`)),
+    )
+
+    renderHome()
+
+    await screen.findByRole('link', { name: /Khóa số 8/ })
+    expect(screen.queryByRole('link', { name: /Khóa số 9/ })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Xem tất cả 10 khóa học' }).getAttribute('href')).toBe('/danh-sach-khoa-hoc')
+  })
+})

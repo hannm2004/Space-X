@@ -53,6 +53,14 @@ export function TrashIcon() {
   )
 }
 
+export function MenuIcon() {
+  return (
+    <Icon>
+      <path d="M4 7h16 M4 12h16 M4 17h16" />
+    </Icon>
+  )
+}
+
 export function CloseIcon() {
   return (
     <Icon>

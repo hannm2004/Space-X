@@ -170,7 +170,8 @@ function SearchBox({ onClose }: { onClose: CloseHandler }) {
         const next = event.relatedTarget
         if (next instanceof Node && !event.currentTarget.contains(next)) onClose(false)
       }}
-      className="relative"
+      // Màn hẹp: không tạo mốc định vị ở đây để ô gợi ý trải theo cả thanh đầu trang, khỏi tràn ra ngoài mép trái.
+      className="sm:relative"
     >
       <input
         ref={inputRef}
@@ -193,7 +194,7 @@ function SearchBox({ onClose }: { onClose: CloseHandler }) {
         className="field w-44 py-1.5 text-sm sm:w-64"
       />
       {(options.length > 0 || status !== null) && (
-        <div className="absolute right-0 top-full z-20 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line bg-surface shadow-lift text-sm">
+        <div className="absolute inset-x-4 top-full z-20 mt-2 overflow-hidden rounded-xl border border-line bg-surface shadow-lift text-sm sm:inset-x-auto sm:right-0 sm:w-80">
           {status !== null && (
             <p role="status" className="px-3 py-2 text-muted">
               {status}

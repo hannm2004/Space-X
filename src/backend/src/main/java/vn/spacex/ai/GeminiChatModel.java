@@ -62,6 +62,22 @@ public class GeminiChatModel implements ChatModel {
                 + "khi mô hình chính quá tải thì chatbot sẽ báo lỗi. Hãy đặt GEMINI_FALLBACK_MODEL.");
     }
 
+    // Tên biến đang thiếu, không có giá trị biến. Thiếu biến thì mọi câu hỏi trả 502; không ghi log thì người xem log
+    // Render không biết vì sao.
+    static Optional<String> missingConfig(String apiKey, String model) {
+        List<String> missing = new ArrayList<>();
+        if (apiKey.isBlank()) {
+            missing.add("GEMINI_API_KEY");
+        }
+        if (model.isBlank()) {
+            missing.add("GEMINI_MODEL");
+        }
+        if (missing.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of("Chatbot không gọi được Gemini vì chưa đặt " + String.join(" và ", missing));
+    }
+
     GeminiChatModel(RestClient.Builder builder, String baseUrl, String apiKey, String model) {
         this(builder, baseUrl, apiKey, model, "");
     }
@@ -94,8 +110,10 @@ public class GeminiChatModel implements ChatModel {
 
     @Override
     public ModelReply reply(ModelRequest request) {
-        if (apiKey.isEmpty() || model.isEmpty()) {
-            throw new AiUnavailableException("Chưa đặt GEMINI_API_KEY và GEMINI_MODEL");
+        Optional<String> missing = missingConfig(apiKey, model);
+        if (missing.isPresent()) {
+            log.warn(missing.get());
+            throw new AiUnavailableException(missing.get());
         }
         try {
             Map<String, Object> response = client.post()

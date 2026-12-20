@@ -22,6 +22,15 @@ type Props = {
   onEnrolled: () => void
 }
 
+// Chỉ ghi những điều ứng dụng thật sự làm được; khóa chưa có bài thì không nêu số bài.
+function benefits(course: CatalogCourse): string[] {
+  return [
+    course.lessonCount > 0 ? `${course.lessonCount} bài học đọc trực tuyến` : 'Bài học đọc trực tuyến khi được đăng',
+    'Lưu tiến độ, bấm "Học tiếp" để vào bài đang dở',
+    'Đọc được trên điện thoại và máy tính',
+  ]
+}
+
 function priceLabel(course: CatalogCourse): string {
   if (course.accessType === 'FREE') return 'Miễn phí'
   return course.tuitionVnd > 0 ? formatVnd(course.tuitionVnd) : 'Học phí đang cập nhật'
@@ -139,9 +148,21 @@ export default function CoursePurchasePanel({ course, myCourses, onRetry, onEnro
 
   return (
     <section aria-label="Ghi danh khóa học" className="space-y-3 rounded-xl border border-line bg-surface p-5 shadow-card">
-      <p className="text-2xl font-bold tabular-nums">{priceLabel(course)}</p>
+      <p className={`text-3xl font-extrabold tabular-nums ${free ? 'text-success' : forSale ? 'text-highlight' : 'text-muted'}`}>
+        {priceLabel(course)}
+      </p>
       {body}
       <ErrorAlert messages={messages} />
+      <ul aria-label="Bạn nhận được" className="space-y-1.5 border-t border-line pt-3 text-sm text-muted">
+        {benefits(course).map((benefit) => (
+          <li key={benefit} className="flex gap-2">
+            <span aria-hidden="true" className="font-bold text-success">
+              ✓
+            </span>
+            <span>{benefit}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

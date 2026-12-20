@@ -191,6 +191,17 @@ class GeminiChatModelTest {
         assertThat(loi).contains("GEMINI_FALLBACK_MODEL").doesNotContain("khoa-bi-mat");
     }
 
+    // Trên Render thiếu biến thì chatbot trả 502 mà log im lặng (Tuần 9): lúc gọi phải ghi rõ biến nào đang thiếu.
+    @Test
+    void nenGhiRoBienNaoDangThieu() {
+        assertThat(GeminiChatModel.missingConfig("khoa", "mo-hinh")).isEmpty();
+        assertThat(GeminiChatModel.missingConfig(" ", "mo-hinh").orElseThrow()).contains("GEMINI_API_KEY")
+                .doesNotContain("GEMINI_MODEL");
+        assertThat(GeminiChatModel.missingConfig("khoa", "").orElseThrow()).contains("GEMINI_MODEL")
+                .doesNotContain("GEMINI_API_KEY");
+        assertThat(GeminiChatModel.missingConfig("", " ").orElseThrow()).contains("GEMINI_API_KEY", "GEMINI_MODEL");
+    }
+
     // Đọc tệp cấu hình thô, không qua biến môi trường của máy chạy test: kiểm tra giá trị mặc định khi biến không được đặt.
     @Test
     void macDinhModelDuPhongLaFlashLiteKhiKhongDatBienMoiTruong() throws Exception {

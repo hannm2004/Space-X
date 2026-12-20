@@ -1,5 +1,7 @@
 import { Link } from 'react-router'
 import { PRIMARY, SECONDARY } from '../buttons'
+import { fetchCatalog } from '../catalogApi'
+import CourseCover from '../CourseCover'
 import LoadError from '../LoadError'
 import LoginGate from '../LoginGate'
 import { fetchMyCourses, type EnrollmentSource } from '../orderApi'
@@ -19,6 +21,9 @@ function CourseList() {
   // Tiến độ chỉ là phần phụ: đang tải hoặc lỗi thì danh sách khóa vẫn hiện.
   const progress = useMyProgress()
   const mine = progress.state.kind === 'ok' ? (progress.state.data ?? []) : []
+  // Ảnh bìa cũng là phần phụ: lấy từ danh mục công khai, không có thì dùng hình mặc định.
+  const catalog = useLoad(async () => fetchCatalog(), 'catalog')
+  const courses = catalog.state.kind === 'ok' ? catalog.state.data : []
 
   if (state.kind === 'loading') {
     return <p className="mt-6 text-muted">Đang tải...</p>
@@ -37,32 +42,35 @@ function CourseList() {
     )
   }
   return (
-    <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+    <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {state.data.map((course) => {
         const done = mine.find((p) => p.courseId === course.courseId)
         return (
-          <li key={course.courseId} className="flex flex-col rounded-xl border border-line bg-surface p-5 shadow-card">
-            <span className="self-start rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
-              {SOURCE_LABELS[course.source]}
-            </span>
-            <h2 className="mt-3 text-lg font-bold tracking-tight">
-              <Link to={`/khoa-hoc/${encodeURIComponent(course.courseSlug)}`} className="hover:text-accent">
-                {course.courseTitle}
-              </Link>
-            </h2>
-            {done && done.totalLessons > 0 && (
-              <div className="mt-3">
-                <ProgressBar percent={done.percent} label={`Tiến độ ${course.courseTitle}`} />
-                <p className="mt-1.5 text-sm text-muted">
-                  {done.completedLessons}/{done.totalLessons} bài hoàn thành
-                </p>
-              </div>
-            )}
-            {done?.continueLesson && (
-              <Link to={`/bai/${encodeURIComponent(done.continueLesson.slug)}`} className={`${SECONDARY} mt-4 self-start`}>
-                Học tiếp: {done.continueLesson.title}
-              </Link>
-            )}
+          <li key={course.courseId} className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+            <CourseCover slug={course.courseSlug} coverImageUrl={courses.find((c) => c.slug === course.courseSlug)?.coverImageUrl} />
+            <div className="flex flex-1 flex-col p-5">
+              <span className="self-start rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
+                {SOURCE_LABELS[course.source]}
+              </span>
+              <h2 className="mt-3 text-lg font-bold tracking-tight">
+                <Link to={`/khoa-hoc/${encodeURIComponent(course.courseSlug)}`} className="hover:text-accent">
+                  {course.courseTitle}
+                </Link>
+              </h2>
+              {done && done.totalLessons > 0 && (
+                <div className="mt-3">
+                  <ProgressBar percent={done.percent} label={`Tiến độ ${course.courseTitle}`} />
+                  <p className="mt-1.5 text-sm text-muted">
+                    {done.completedLessons}/{done.totalLessons} bài hoàn thành
+                  </p>
+                </div>
+              )}
+              {done?.continueLesson && (
+                <Link to={`/bai/${encodeURIComponent(done.continueLesson.slug)}`} className={`${SECONDARY} mt-4 self-start`}>
+                  Học tiếp: {done.continueLesson.title}
+                </Link>
+              )}
+            </div>
           </li>
         )
       })}

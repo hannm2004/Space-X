@@ -35,28 +35,38 @@ describe('CourseCover', () => {
     expect(img.getAttribute('fetchpriority')).toBe('high')
   })
 
-  it('chưa có ảnh bìa thì hiện hình mặc định mang tên trung tâm và chữ tắt của khóa', () => {
+  const nhan = (slug: string) =>
+    render(<CourseCover slug={slug} />).container.querySelector('[data-testid="cover-label"]')?.textContent
+
+  it('chưa có ảnh bìa thì hiện hình mặc định mang tên trung tâm và nhãn đọc được của khóa', () => {
     const { container } = render(<CourseCover slug="tin-hoc-10" coverImageUrl={null} />)
 
     expect(container.querySelector('img')).toBeNull()
     expect(cover(container).dataset.kind).toBe('generated')
     expect(cover(container).textContent).toContain('SPACE-X')
-    expect(cover(container).textContent).toContain('TH10')
+    expect(cover(container).textContent).toContain('Lớp 10')
   })
 
   it('thiếu coverImageUrl (máy chủ cũ) cũng dùng hình mặc định', () => {
     const { container } = render(<CourseCover slug="excel" />)
 
     expect(cover(container).dataset.kind).toBe('generated')
-    expect(cover(container).textContent).toContain('E')
+    expect(cover(container).textContent).toContain('Excel')
   })
 
-  it('chữ tắt lấy chữ đầu mỗi từ, giữ nguyên số và dài tối đa bốn ký tự', () => {
-    const chu = (slug: string) => render(<CourseCover slug={slug} />).container.querySelectorAll('text')[1].textContent
+  it('khóa nói về một công cụ thì nhãn là tên công cụ đó', () => {
+    expect(nhan('python-co-ban')).toBe('Python')
+    expect(nhan('sql-nhap-mon')).toBe('SQL')
+    expect(nhan('excel-van-phong')).toBe('Excel')
+    expect(nhan('thiet-ke-web-voi-react')).toBe('React')
+  })
 
-    expect(chu('lap-trinh-python')).toBe('LTP')
-    expect(chu('thiet-ke-web-voi-react')).toBe('TKWV')
-    expect(chu('python-3')).toBe('P3')
+  it('không có công cụ cụ thể thì nhãn là tên chủ đề bằng tiếng Việt, không ghép chữ tắt', () => {
+    expect(nhan('mang-may-tinh-co-ban')).toBe('Mạng máy tính')
+    expect(nhan('phan-tich-du-lieu')).toBe('Dữ liệu')
+    expect(nhan('lap-trinh-can-ban')).toBe('Lập trình')
+    expect(nhan('ai-cho-nguoi-di-lam')).toBe('Trí tuệ AI')
+    expect(nhan('ky-nang-so')).toBe('Tin học')
   })
 
   it('hình mặc định của cùng một khóa luôn giống nhau, của hai khóa thì khác nhau', () => {

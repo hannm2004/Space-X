@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fetchCatalog, type CatalogCourse } from '../catalogApi'
 import { ApiError } from '../client'
 import { fetchProgress } from '../learningApi'
 import { fetchMyCourses } from '../orderApi'
@@ -9,6 +10,7 @@ import MyCoursesPage from './MyCoursesPage'
 
 vi.mock('../learningApi', () => ({ fetchProgress: vi.fn() }))
 vi.mock('../orderApi', () => ({ fetchMyCourses: vi.fn() }))
+vi.mock('../catalogApi', () => ({ fetchCatalog: vi.fn() }))
 
 const fetchMyCoursesMock = vi.mocked(fetchMyCourses)
 const fetchProgressMock = vi.mocked(fetchProgress)
@@ -40,6 +42,8 @@ beforeEach(() => {
   fetchMyCoursesMock.mockReset()
   fetchProgressMock.mockReset()
   fetchProgressMock.mockResolvedValue([])
+  vi.mocked(fetchCatalog).mockReset()
+  vi.mocked(fetchCatalog).mockResolvedValue([])
 })
 
 describe('MyCoursesPage', () => {
@@ -69,6 +73,24 @@ describe('MyCoursesPage', () => {
     expect(within(excel).getByRole('link', { name: 'Học tiếp: Hàm' }).getAttribute('href')).toBe('/bai/ham')
     expect(within(word).getByText('Miễn phí')).not.toBeNull()
     expect(within(word).queryByRole('link', { name: /Học tiếp/ })).toBeNull()
+  })
+
+  it('thẻ khóa có ảnh bìa của danh mục; khóa không còn trong danh mục thì dùng hình mặc định', async () => {
+    fetchMyCoursesMock.mockResolvedValue([
+      { courseId: 7, courseSlug: 'excel', courseTitle: 'Excel', accessType: 'PAID', source: 'ORDER' },
+      { courseId: 8, courseSlug: 'word', courseTitle: 'Word', accessType: 'FREE', source: 'FREE' },
+    ])
+    vi.mocked(fetchCatalog).mockResolvedValue([
+      { slug: 'excel', coverImageUrl: '/api/courses/excel/cover?v=1' } as CatalogCourse,
+    ])
+
+    renderPage()
+
+    const [excel, word] = await screen.findAllByRole('listitem')
+    await vi.waitFor(() =>
+      expect(excel.querySelector('img')?.getAttribute('src')).toBe('/api/courses/excel/cover?v=1'),
+    )
+    expect(within(word).getByTestId('course-cover').dataset.kind).toBe('generated')
   })
 
   it('lỗi tiến độ không làm mất danh sách khóa', async () => {

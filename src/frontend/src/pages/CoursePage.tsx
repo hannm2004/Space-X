@@ -8,6 +8,7 @@ import CoursePurchasePanel from '../CoursePurchasePanel'
 import CourseProgressPanel from '../CourseProgressPanel'
 import LessonThumb from '../LessonThumb'
 import LoadError from '../LoadError'
+import RelatedCourses from '../RelatedCourses'
 import { fetchLessons, type LessonSummary } from '../learningApi'
 import { fetchModules, type CourseModule } from '../moduleApi'
 import { useAuth } from '../useAuth'
@@ -38,7 +39,7 @@ export default function CoursePage() {
   const { courseSlug = '' } = useParams()
   const { state, reload } = useLoad(async () => {
     const [courses, lessons] = await Promise.all([fetchCatalog(), fetchLessons(courseSlug)])
-    return { course: courses.find((c) => c.slug === courseSlug) ?? null, lessons }
+    return { courses, course: courses.find((c) => c.slug === courseSlug) ?? null, lessons }
   }, courseSlug)
   // Module tải riêng và chịu lỗi: không tải được thì bài hiển thị phẳng, không làm hỏng cả trang.
   const modulesLoad = useLoad(() => fetchModules(courseSlug).catch(() => [] as CourseModule[]), courseSlug)
@@ -67,7 +68,7 @@ export default function CoursePage() {
     return <LoadError message="Không tải được khóa học." onRetry={reload} />
   }
 
-  const { course, lessons } = state.data
+  const { courses, course, lessons } = state.data
   const groups = groupLessons(lessons, modulesLoad.state.kind === 'ok' ? modulesLoad.state.data : [])
   // Khóa đã lưu trữ không có trong danh mục công khai nhưng người còn quyền học vẫn mở được: lấy tên từ ghi danh.
   const mine = myCourses.state.kind === 'ok' ? myCourses.state.data?.find((c) => c.courseSlug === courseSlug) : undefined
@@ -86,7 +87,7 @@ export default function CoursePage() {
       {/* Đầu trang tràn viền: tên, mô tả và thông tin khóa bên trái, ảnh bìa bên phải (xếp dọc ở màn hẹp). Ảnh bìa khóa
           công khai, khách cũng thấy. */}
       <div className="full-bleed brand-surface -mt-8 py-8 sm:-mt-10 sm:py-10">
-        <Link to="/danh-sach-khoa-hoc" className={SECONDARY}>
+        <Link to="/danh-sach-khoa-hoc" className="btn btn-on-brand btn-sm">
           <span aria-hidden="true">← </span>Tất cả khóa học
         </Link>
         <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-center">
@@ -183,6 +184,8 @@ export default function CoursePage() {
           )}
         </div>
       </div>
+
+      {course && <RelatedCourses courses={courses} current={course} />}
     </>
   )
 }
