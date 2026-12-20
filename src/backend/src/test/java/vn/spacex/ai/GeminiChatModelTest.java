@@ -120,6 +120,33 @@ class GeminiChatModelTest {
         }
     }
 
+    // Trên Render bị 404 mà log chỉ ghi mã nên không biết model nào sai (Tuần 10): log phải nêu tên model, vẫn không lộ
+    // khóa hay thân phản hồi.
+    @Test
+    void logGhiTenModelKhiGeminiTraLoiHoacQuaThoiGianCho() {
+        ch.qos.logback.classic.Logger logger =
+                (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(GeminiChatModel.class);
+        ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent> logs =
+                new ch.qos.logback.core.read.ListAppender<>();
+        logs.start();
+        logger.addAppender(logs);
+        try {
+            server.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.NOT_FOUND).body("{\"error\":\"chi tiet noi bo\"}"));
+            assertThatThrownBy(() -> model.reply(cauHoi())).isInstanceOf(AiUnavailableException.class);
+            server.reset();
+            server.expect(requestTo(URL)).andRespond(withException(new HttpTimeoutException("request timed out")));
+            assertThatThrownBy(() -> model.reply(cauHoi())).isInstanceOf(AiTimeoutException.class);
+
+            List<String> dong = logs.list.stream().map(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage)
+                    .toList();
+            assertThat(dong).anyMatch(d -> d.contains("404") && d.contains("mo-hinh"));
+            assertThat(dong).anyMatch(d -> d.contains("thời gian chờ") && d.contains("mo-hinh"));
+            assertThat(dong).noneMatch(d -> d.contains("khoa-bi-mat") || d.contains("chi tiet noi bo"));
+        } finally {
+            logger.detachAppender(logs);
+        }
+    }
+
     @Test
     void phanHoiKhongDocDuocThanhAiUnavailable() {
         server.expect(requestTo(URL)).andRespond(withSuccess("khong phai json", MediaType.APPLICATION_JSON));

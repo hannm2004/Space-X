@@ -127,14 +127,14 @@ public class GeminiChatModel implements ChatModel {
             return parse(response);
         } catch (RestClientResponseException e) {
             int status = e.getStatusCode().value();
-            log.warn("Gemini trả mã {}", status);
+            log.warn("Gemini trả mã {} (model {})", status, model);
             throw new AiUnavailableException("Gemini trả mã " + status);
         } catch (RestClientException e) {
             if (isTimeout(e)) {
-                log.warn("Gemini quá thời gian chờ");
+                log.warn("Gemini quá thời gian chờ (model {})", model);
                 throw new AiTimeoutException();
             }
-            log.warn("Không gọi được Gemini: {}", e.getClass().getSimpleName());
+            log.warn("Không gọi được Gemini (model {}): {}", model, e.getClass().getSimpleName());
             throw new AiUnavailableException("Không gọi được Gemini");
         }
     }
