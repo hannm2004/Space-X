@@ -95,6 +95,15 @@ class SeedDataTest {
         }
     }
 
+    // Thiếu categorySlug thì khóa vào nhóm mặc định "Tin học văn phòng": database mới sẽ khác production (migration V9).
+    @Test
+    void bayKhoaTinHocThuocNhomTinHocPhoThong() throws IOException {
+        assertThat(readList("courses.json"))
+                .filteredOn(c -> BAY_KHOA_TIN_HOC.contains(str(c, "slug")))
+                .hasSize(7)
+                .allSatisfy(c -> assertThat(str(c, "categorySlug")).isEqualTo("tin-hoc-pho-thong"));
+    }
+
     @Test
     void coBayKhoaTinHocLop6Den12VaBaKhoaTraPhiMau() throws IOException {
         List<String> slugs = readList("courses.json").stream().map(c -> str(c, "slug")).toList();
@@ -166,6 +175,19 @@ class SeedDataTest {
         for (Map<String, Object> course : readList("courses.json")) {
             long soBai = baiMau.stream().filter(l -> str(l, "courseSlug").equals(str(course, "slug"))).count();
             assertThat(soBai).as("số bài của %s", str(course, "slug")).isGreaterThanOrEqualTo(2);
+        }
+    }
+
+    // Khóa trả phí là khóa người học bỏ tiền mua: ba bài như bản đầu thì quá mỏng.
+    @Test
+    void moiKhoaTraPhiMauCoItNhatBayBai() throws IOException {
+        List<Map<String, Object>> baiMau = readList("lessons.json");
+
+        for (Map<String, Object> course : readList("courses.json")) {
+            if ("PAID".equals(str(course, "accessType"))) {
+                long soBai = baiMau.stream().filter(l -> str(l, "courseSlug").equals(str(course, "slug"))).count();
+                assertThat(soBai).as("số bài của %s", str(course, "slug")).isGreaterThanOrEqualTo(7);
+            }
         }
     }
 

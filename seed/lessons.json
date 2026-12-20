@@ -318,5 +318,101 @@
     "summary": "Sắp xếp nhiều cấp, lọc, tô màu theo điều kiện, chọn loại biểu đồ và tổng hợp nhanh bằng PivotTable.",
     "sortOrder": 3,
     "file": "excel-van-phong/excel-sap-xep-loc-va-bieu-do.md"
+  },
+  {
+    "courseSlug": "python-co-ban",
+    "slug": "nhap-du-lieu-va-xu-ly-loi-trong-python",
+    "title": "Nhập dữ liệu, ép kiểu và xử lý lỗi",
+    "summary": "Đọc dữ liệu người dùng gõ vào, đổi chuỗi thành số và dùng try/except để chương trình không dừng giữa chừng.",
+    "sortOrder": 4,
+    "file": "python-co-ban/nhap-du-lieu-va-xu-ly-loi-trong-python.md"
+  },
+  {
+    "courseSlug": "python-co-ban",
+    "slug": "doc-va-ghi-tep-trong-python",
+    "title": "Đọc và ghi tệp",
+    "summary": "Lưu dữ liệu ra tệp văn bản và tệp CSV để chương trình tắt đi vẫn không mất.",
+    "sortOrder": 5,
+    "file": "python-co-ban/doc-va-ghi-tep-trong-python.md"
+  },
+  {
+    "courseSlug": "python-co-ban",
+    "slug": "module-va-thu-vien-chuan-python",
+    "title": "Module và thư viện chuẩn",
+    "summary": "Dùng lại mã đã viết sẵn bằng import, làm quen math, random, datetime và tự tách module của mình.",
+    "sortOrder": 6,
+    "file": "python-co-ban/module-va-thu-vien-chuan-python.md"
+  },
+  {
+    "courseSlug": "python-co-ban",
+    "slug": "du-an-nho-so-chi-tieu-python",
+    "title": "Dự án nhỏ: sổ chi tiêu",
+    "summary": "Ghép danh sách, từ điển, hàm, tệp và xử lý lỗi thành một chương trình quản lý chi tiêu chạy trong terminal.",
+    "sortOrder": 7,
+    "file": "python-co-ban/du-an-nho-so-chi-tieu-python.md"
+  },
+  {
+    "courseSlug": "sql-nhap-mon",
+    "slug": "them-sua-xoa-du-lieu-trong-sql",
+    "title": "Thêm, sửa và xóa dữ liệu",
+    "summary": "INSERT, UPDATE, DELETE và cách dùng giao dịch để không lỡ tay làm hỏng dữ liệu.",
+    "sortOrder": 4,
+    "file": "sql-nhap-mon/them-sua-xoa-du-lieu-trong-sql.md"
+  },
+  {
+    "courseSlug": "sql-nhap-mon",
+    "slug": "thiet-ke-bang-khoa-chinh-khoa-ngoai",
+    "title": "Thiết kế bảng: khóa chính, khóa ngoại và ràng buộc",
+    "summary": "Chọn kiểu dữ liệu, đặt khóa và ràng buộc để database tự chặn dữ liệu sai.",
+    "sortOrder": 5,
+    "file": "sql-nhap-mon/thiet-ke-bang-khoa-chinh-khoa-ngoai.md"
+  },
+  {
+    "courseSlug": "sql-nhap-mon",
+    "slug": "truy-van-long-va-case",
+    "title": "Truy vấn lồng và biểu thức CASE",
+    "summary": "Đặt một câu SELECT bên trong câu khác và phân loại dữ liệu ngay trong truy vấn bằng CASE.",
+    "sortOrder": 6,
+    "file": "sql-nhap-mon/truy-van-long-va-case.md"
+  },
+  {
+    "courseSlug": "sql-nhap-mon",
+    "slug": "thuc-hanh-bao-cao-ban-hang-bang-sql",
+    "title": "Thực hành: báo cáo bán hàng",
+    "summary": "Ghép JOIN, GROUP BY và CASE để trả lời các câu hỏi kinh doanh của một cửa hàng nhỏ.",
+    "sortOrder": 7,
+    "file": "sql-nhap-mon/thuc-hanh-bao-cao-ban-hang-bang-sql.md"
+  },
+  {
+    "courseSlug": "excel-van-phong",
+    "slug": "excel-ham-dieu-kien-va-tra-cuu",
+    "title": "Hàm điều kiện và hàm tra cứu",
+    "summary": "IF, COUNTIF, SUMIF, VLOOKUP, XLOOKUP và IFERROR cho bảng dữ liệu hằng ngày.",
+    "sortOrder": 4,
+    "file": "excel-van-phong/excel-ham-dieu-kien-va-tra-cuu.md"
+  },
+  {
+    "courseSlug": "excel-van-phong",
+    "slug": "excel-xu-ly-van-ban-va-ngay-thang",
+    "title": "Xử lý văn bản và ngày tháng",
+    "summary": "Làm sạch họ tên, tách và ghép chuỗi, tính tuổi, hạn nộp và số ngày làm việc.",
+    "sortOrder": 5,
+    "file": "excel-van-phong/excel-xu-ly-van-ban-va-ngay-thang.md"
+  },
+  {
+    "courseSlug": "excel-van-phong",
+    "slug": "excel-kiem-soat-du-lieu-va-in-an",
+    "title": "Kiểm soát dữ liệu nhập và in ấn",
+    "summary": "Tạo danh sách chọn, chặn nhập sai, cố định tiêu đề và in bảng gọn trên giấy.",
+    "sortOrder": 6,
+    "file": "excel-van-phong/excel-kiem-soat-du-lieu-va-in-an.md"
+  },
+  {
+    "courseSlug": "excel-van-phong",
+    "slug": "excel-thuc-hanh-bang-theo-doi-ban-hang",
+    "title": "Thực hành: bảng theo dõi bán hàng",
+    "summary": "Dựng một tệp theo dõi bán hàng hoàn chỉnh: bảng nhập, công thức, tổng hợp và biểu đồ.",
+    "sortOrder": 7,
+    "file": "excel-van-phong/excel-thuc-hanh-bang-theo-doi-ban-hang.md"
   }
 ]
