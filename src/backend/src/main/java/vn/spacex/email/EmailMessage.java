@@ -1,5 +1,9 @@
 package vn.spacex.email;
 
-// Một thư văn bản thuần gửi tới một người nhận.
-public record EmailMessage(String to, String subject, String text) {
+// text luôn có (trình đọc thư không hiện HTML); html có thể null.
+public record EmailMessage(String to, String subject, String text, String html) {
+
+    public EmailMessage(String to, String subject, String text) {
+        this(to, subject, text, null);
+    }
 }

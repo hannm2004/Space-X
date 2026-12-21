@@ -7,6 +7,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -32,13 +33,20 @@ public class ResendEmailSender implements EmailSender {
 
     @Override
     public void send(EmailMessage message) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("from", from);
+        body.put("to", List.of(message.to()));
+        body.put("subject", message.subject());
+        body.put("text", message.text());
+        if (message.html() != null) {
+            body.put("html", message.html());
+        }
         try {
             client.post()
                     .uri("/emails")
                     .header("Authorization", "Bearer " + apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("from", from, "to", List.of(message.to()), "subject", message.subject(),
-                            "text", message.text()))
+                    .body(body)
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientResponseException e) {

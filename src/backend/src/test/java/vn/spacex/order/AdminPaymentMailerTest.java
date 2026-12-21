@@ -11,6 +11,7 @@ import vn.spacex.email.EmailMessage;
 import vn.spacex.email.EmailSendException;
 import vn.spacex.email.EmailSender;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,12 +37,14 @@ class AdminPaymentMailerTest {
     private static final OrderPaidEvent SU_KIEN = new OrderPaidEvent("SXABCDEFGH", 7L, 3L);
 
     private AdminPaymentMailer mailer(String nguoiNhan) {
-        return new AdminPaymentMailer(orderRepository, courseRepository, emailSender, nguoiNhan);
+        return new AdminPaymentMailer(orderRepository, courseRepository, emailSender, nguoiNhan, "https://trang.test");
     }
 
     private void coDonVaKhoa() {
         CourseOrder order = mock(CourseOrder.class);
         when(order.getAmountVnd()).thenReturn(499000L);
+        // Database lưu giờ UTC; thư hiện giờ Việt Nam.
+        when(order.getPaidAt()).thenReturn(LocalDateTime.of(2026, 12, 21, 14, 6));
         when(orderRepository.findByCode("SXABCDEFGH")).thenReturn(Optional.of(order));
         Course course = mock(Course.class);
         when(course.getTitle()).thenReturn("Excel văn phòng");
@@ -59,6 +62,18 @@ class AdminPaymentMailerTest {
         assertThat(thu.getValue().to()).isEqualTo("quantri@example.com");
         assertThat(thu.getValue().subject()).contains("SXABCDEFGH");
         assertThat(thu.getValue().text()).contains("SXABCDEFGH").contains("Excel văn phòng").contains("499.000 đ");
+    }
+
+    @Test
+    void banHtmlCoSoTienGioVietNamVaNutMoTrangDonHang() {
+        coDonVaKhoa();
+
+        mailer("quantri@example.com").onOrderPaid(SU_KIEN);
+
+        ArgumentCaptor<EmailMessage> thu = ArgumentCaptor.forClass(EmailMessage.class);
+        verify(emailSender).send(thu.capture());
+        assertThat(thu.getValue().html()).contains("SXABCDEFGH", "Excel văn phòng", "499.000 đ",
+                "21:06 21/12/2026", "href=\"https://trang.test/quan-tri/don-hang\"");
     }
 
     @Test
