@@ -350,6 +350,57 @@
   }
 }
 
+/* Danh sách trong thẻ của trang thông tin: danh sách số thành các bước, danh sách chấm có dấu màu nhấn. Để ngoài @layer để
+   thắng các class list-disc, pl-6 mà MarkdownContent gắn sẵn. */
+.doc-body ol,
+.doc-body ul {
+  list-style: none;
+  padding-left: 0;
+}
+.doc-body ol {
+  counter-reset: step;
+}
+.doc-body li {
+  position: relative;
+}
+.doc-body li + li {
+  margin-top: 0.75rem;
+}
+.doc-body ol > li {
+  counter-increment: step;
+  min-height: 2rem;
+  padding-left: 2.75rem;
+  padding-top: 0.2rem;
+}
+.doc-body ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+.doc-body ul > li {
+  padding-left: 1.5rem;
+}
+.doc-body ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0.25rem;
+  top: 0.65em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-accent);
+}
+
 /* Viền nổi khi dùng bàn phím: cùng một kiểu ở mọi phần tử tương tác. Phần tử tabindex="-1" (vùng nội dung chính, tiêu đề
    bài) chỉ nhận focus bằng mã sau khi đổi trang nên không có viền. */
 :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
