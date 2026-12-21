@@ -256,6 +256,16 @@ describe('HomePage', () => {
     )
   })
 
+  it('khung hỏi đáp chỉ đường tới hướng dẫn thanh toán và liên hệ khi chưa thấy câu trả lời', async () => {
+    renderHome()
+
+    const vung = await screen.findByRole('region', { name: 'Câu hỏi thường gặp' })
+    const dich = within(vung)
+      .getAllByRole('link')
+      .map((lienKet) => lienKet.getAttribute('href'))
+    expect(dich).toEqual(expect.arrayContaining(['/huong-dan-thanh-toan', '/lien-he']))
+  })
+
   it('câu hỏi quên mật khẩu chỉ tới email quản trị viên, không bảo đăng yêu cầu ở trang góp ý công khai', async () => {
     renderHome()
 

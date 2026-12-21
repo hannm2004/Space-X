@@ -10,6 +10,7 @@ import SectionHeading from '../SectionHeading'
 import { useAuth } from '../useAuth'
 import { useLoad } from '../useLoad'
 import { useMyProgress } from '../useMyProgress'
+import { HelpIcon } from '../icons'
 
 type Status = 'loading' | 'error' | 'ok'
 
@@ -204,27 +205,47 @@ function Faq() {
   return (
     <section id="hoi-dap" aria-labelledby="faq-title" className="mt-16 scroll-mt-20 sm:mt-20">
       <SectionHeading id="faq-title" title="Câu hỏi thường gặp" />
-      <div className="mx-auto mt-8 max-w-3xl divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-        {items.map(([question, answer]) => (
-          <details key={question} className="group px-5 py-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
-              {question}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="size-5 shrink-0 text-muted transition group-open:rotate-180"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </summary>
-            <p className="mt-3 max-w-3xl text-muted">{answer}</p>
-          </details>
-        ))}
+      <div className="mt-8 grid items-start gap-5 lg:grid-cols-[18rem_1fr]">
+        <div className="brand-surface rounded-xl p-6 shadow-card lg:sticky lg:top-40">
+          <span aria-hidden="true" className="grid size-12 place-items-center rounded-xl border border-white/30">
+            <HelpIcon />
+          </span>
+          <p className="mt-4 text-lg font-bold leading-snug">Chưa thấy câu trả lời?</p>
+          <p className="mt-2 text-sm text-on-brand-muted">Xem hướng dẫn chi tiết hoặc trang liên hệ của trung tâm.</p>
+          <div className="mt-5 flex flex-col gap-3">
+            <Link to="/huong-dan-thanh-toan" className="btn btn-highlight">
+              Cách mua khóa học
+            </Link>
+            <Link to="/lien-he" className="btn btn-on-brand">
+              Liên hệ trung tâm
+            </Link>
+          </div>
+        </div>
+        <div className="space-y-3">
+          {items.map(([question, answer], index) => (
+            <details key={question} className="group rounded-xl border border-line bg-surface px-5 py-4 shadow-card open:border-accent">
+              <summary className="flex cursor-pointer list-none items-center gap-4 font-semibold">
+                <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-sm text-accent">
+                  {index + 1}
+                </span>
+                <span className="flex-1">{question}</span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-5 shrink-0 text-muted transition group-open:rotate-180"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </summary>
+              <p className="mt-3 text-muted sm:pl-12">{answer}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   )
