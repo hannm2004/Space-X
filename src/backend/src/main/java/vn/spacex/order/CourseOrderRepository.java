@@ -30,6 +30,9 @@ public interface CourseOrderRepository extends JpaRepository<CourseOrder, Long> 
 
     boolean existsByUserIdAndCourseIdAndStatus(Long userId, Long courseId, OrderStatus status);
 
+    // Chỉ đọc, không khóa dòng (thư báo quản trị).
+    Optional<CourseOrder> findByCode(String code);
+
     // Khóa dòng đến hết transaction: hai lần xác nhận cùng lúc phải xếp hàng, lần sau thấy đơn đã PAID.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from CourseOrder o where o.id = :id")
