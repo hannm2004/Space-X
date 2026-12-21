@@ -23,7 +23,6 @@ export default function AuthShell({ children }: { children: ReactNode }) {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-sm text-on-brand-muted">Đồ án sinh viên, môi trường thử nghiệm, không thu tiền thật.</p>
       </aside>
     </div>
   )

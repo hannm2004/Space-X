@@ -531,7 +531,7 @@ describe('App — chân trang và trang chính sách', () => {
     expect(link.getAttribute('rel')).toContain('noopener')
   })
 
-  it('chân trang liệt kê nhóm chương trình, ghi rõ đồ án không thu tiền thật, không còn cột theo lớp', async () => {
+  it('chân trang liệt kê nhóm chương trình, không còn dòng thử nghiệm và cột theo lớp', async () => {
     renderAt('/khong-co-trang-nay')
 
     const footer = await screen.findByRole('contentinfo')
@@ -540,7 +540,7 @@ describe('App — chân trang và trang chính sách', () => {
     expect(within(footer).getByRole('link', { name: 'Tất cả khóa học' }).getAttribute('href')).toBe(
       '/danh-sach-khoa-hoc',
     )
-    expect(footer.textContent).toContain('Đồ án sinh viên, môi trường thử nghiệm, không thu tiền thật')
+    expect(footer.textContent).not.toContain('không thu tiền thật')
     expect(footer.textContent).not.toMatch(/Trung học|Lớp \d|GDPT|miễn phí/i)
   })
 
@@ -576,11 +576,12 @@ describe('App — chân trang và trang chính sách', () => {
 describe('App — mua khóa và khóa học của tôi', () => {
   const HOC_SINH = { displayName: 'Học sinh', email: 'hs@example.com', role: 'LEARNER' as const }
 
-  it('mọi trang có dải báo môi trường thử nghiệm', async () => {
+  it('không còn dải báo thử nghiệm ở đầu trang', async () => {
     for (const path of ['/', '/khoa-hoc/tin-hoc-10', '/khong-co-trang-nay']) {
       renderAt(path)
 
-      expect(await screen.findByText(/Môi trường thử nghiệm/)).not.toBeNull()
+      await screen.findByRole('contentinfo')
+      expect(screen.queryByText(/Môi trường thử nghiệm: đồ án sinh viên/)).toBeNull()
       cleanup()
     }
   })

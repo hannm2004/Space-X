@@ -16,6 +16,6 @@ describe('AuthShell', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Đăng nhập' })).not.toBeNull()
     const gioiThieu = within(screen.getByRole('complementary', { name: 'Tài khoản học viên' }))
     expect(gioiThieu.getAllByRole('listitem')).toHaveLength(3)
-    expect(gioiThieu.getByText(/không thu tiền thật/)).not.toBeNull()
+    expect(gioiThieu.queryByText(/không thu tiền thật/)).toBeNull()
   })
 })
