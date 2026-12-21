@@ -40,9 +40,22 @@ class ResendEmailSenderTest {
                 .andExpect(jsonPath("$.to[0]").value("hocvien@example.com"))
                 .andExpect(jsonPath("$.subject").value("Xác nhận"))
                 .andExpect(jsonPath("$.text").value("Nội dung thư"))
+                .andExpect(jsonPath("$.html").doesNotExist())
                 .andRespond(withSuccess("{\"id\":\"abc\"}", MediaType.APPLICATION_JSON));
 
         sender.send(THU);
+
+        server.verify();
+    }
+
+    @Test
+    void guiKemBanHtmlKhiThuCoHtml() {
+        server.expect(requestTo(URL))
+                .andExpect(jsonPath("$.text").value("Nội dung thư"))
+                .andExpect(jsonPath("$.html").value("<p>Nội dung thư</p>"))
+                .andRespond(withSuccess("{\"id\":\"abc\"}", MediaType.APPLICATION_JSON));
+
+        sender.send(new EmailMessage("hocvien@example.com", "Xác nhận", "Nội dung thư", "<p>Nội dung thư</p>"));
 
         server.verify();
     }

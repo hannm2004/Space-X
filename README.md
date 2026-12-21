@@ -6,7 +6,7 @@ Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền t�
 
 **Bản chạy thật:** https://space-x-47f1.onrender.com — gói Free tự ngủ, lần mở đầu có thể chậm 30–60 giây.
 
-**Hiện tại (2026-11-29):** bản đã deploy có danh mục khóa theo nhóm chương trình (7 khóa, 31 bài). Mua khóa và trợ lý AI đã chạy và kiểm ở máy, **chưa deploy**. Mã nguồn có 882 test backend và 732 test frontend.
+**Hiện tại (2026-12-21):** bản đã deploy có 10 khóa theo nhóm chương trình (3 khóa trả phí), mua khóa bằng chuyển khoản do Admin xác nhận và trợ lý AI trả lời kèm trích dẫn. Dữ liệu mẫu trong repo có 52 bài; 12 bài mới chưa nạp lên bản thật. Số liệu kiểm thử ở [docs/TESTING.md](docs/TESTING.md).
 
 ## Tính năng
 
@@ -20,15 +20,15 @@ Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền t�
 | | Module bài học: nhóm bài trong khóa, đề cương công khai theo module; Admin quản lý module | Tested |
 | | Bài trước/sau, đường dẫn, thời gian đọc, số bài của khóa | Tested |
 | | Tiến độ học: hoàn thành bài, phần trăm theo khóa, học tiếp, học lại | Deployed |
-| | Trợ lý AI: RAG trả lời kèm trích dẫn tới đúng mục, đúng quyền đọc bài; trả lời cả câu hỏi thanh toán, liên hệ, chính sách | Tested |
-| | AI Agent với 3 công cụ chỉ đọc (tìm khóa, chi tiết khóa, tìm trong bài) | Tested |
+| | Trợ lý AI: RAG trả lời kèm trích dẫn tới đúng mục, đúng quyền đọc bài; trả lời cả câu hỏi thanh toán, liên hệ, chính sách | Deployed |
+| | AI Agent với 3 công cụ chỉ đọc (tìm khóa, chi tiết khóa, tìm trong bài) | Deployed |
 | Trang | Menu đầu trang xổ danh mục; tin tức (bài cố định), hướng dẫn thanh toán, liên hệ | Tested |
 | Mua khóa | Khóa miễn phí hoặc trả phí; quyền đọc bài theo loại khóa và ghi danh; giới hạn số lần đăng nhập sai | Tested |
 | | Nút "Học miễn phí", "Khóa học của tôi" | Tested |
-| | Đơn hàng, chuyển khoản VietQR do Admin xác nhận (thử nghiệm) | Tested |
+| | Đơn hàng, chuyển khoản VietQR do Admin xác nhận (thử nghiệm) | Deployed |
 | | Giỏ hàng lưu ở trình duyệt, mỗi khóa một đơn | Tested |
 | | Thanh toán thử qua VNPay sandbox (ký HMAC-SHA512, nhận IPN; cổng tắt khi chưa có mã sandbox, test dùng cổng giả) | Tested |
-| | Email xác nhận thanh toán qua API HTTPS của Resend (tắt khi chưa có khóa API, test dùng bản giả) | Tested |
+| | Email qua API HTTPS của Resend: xác nhận cho người mua và thư báo cho quản trị khi đơn đã thanh toán (tắt khi chưa cấu hình, test dùng bản giả) | Tested |
 | | Đơn quá 24 giờ tự chuyển `EXPIRED` theo lịch (cộng với kiểm khi đọc đơn) | Tested |
 | Quản trị | Dashboard thống kê | Deployed |
 | | Quản lý khóa học (trạng thái, nhóm, trình độ, số giờ, học phí), bài học, ảnh và ảnh bìa | Deployed |
@@ -46,7 +46,10 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`
 
 - Hệ thống chỉ phát hiện trả trùng khi là hai đơn khác nhau. Khoản chuyển dư cho cùng một đơn đã thanh toán không được ghi trong hệ thống; quản trị viên xử lý ngoài hệ thống.
 - Chưa làm: thanh toán tại quầy, ưu đãi học phí, tra cứu điểm.
-- Email mới có thư xác nhận thanh toán; chưa có xác minh email và email tự đặt lại mật khẩu. VNPay và Resend chỉ chạy thật khi có mã sandbox và khóa API (biến môi trường); bản hiện tại mới kiểm bằng cổng và bản gửi giả. Trang Liên hệ chỉ có địa chỉ email hư cấu của quản trị viên, nên bản chạy thử chưa có kênh thật để xin cấp lại mật khẩu ngoài trang góp ý công khai.
+- Email chỉ liên quan thanh toán; chưa có xác minh email và email tự đặt lại mật khẩu. Chưa có tên miền đã xác minh ở Resend nên thư chỉ tới được hộp thư của chủ tài khoản Resend; thư cho người mua khác bị từ chối (chỉ ghi log, đơn không bị ảnh hưởng).
+- VNPay sandbox chưa thử thật vì chưa có mã; mới kiểm bằng cổng giả.
+- Trợ lý AI có thể trả lời chậm (đã đo một câu 26 giây, giới hạn 45 giây) khi model chính quá tải.
+- Trang Liên hệ chỉ có địa chỉ email hư cấu của quản trị viên, nên bản chạy thử chưa có kênh thật để xin cấp lại mật khẩu ngoài trang góp ý công khai.
 
 ## Công nghệ
 
@@ -68,11 +71,11 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`
 | 4 | API khóa học, bài học; Admin quản lý bài và ảnh; dữ liệu mẫu | Done |
 | 5 | Giao diện đọc bài và tài khoản, tìm kiếm, tiến độ học, quản lý người dùng | Done |
 | 6 | Dashboard, đăng nhập Google, giao diện quản trị, thiết kế lại giao diện, nội dung lớp 6–12, ảnh bìa | Done |
-| 7 | Chuyển sang Trung tâm Tin học SPACE-X, danh mục khóa; bản chạy được tối thiểu của mua khóa và chatbot (đến 29/11) | In progress |
-| 8 | Làm kỹ ghi danh, đơn hàng, thanh toán thử nghiệm, hoàn tiền, email | Planned |
-| 9 | Module bài học, danh mục và trang khóa, làm kỹ chatbot RAG | Planned |
-| 10 | Làm kỹ AI Agent, VNPay sandbox, doanh thu trên dashboard | Planned |
-| 11 | Dừng thêm tính năng: kiểm thử, rà soát bảo mật, báo cáo | Planned |
+| 7 | Chuyển sang Trung tâm Tin học SPACE-X, danh mục khóa; bản chạy được tối thiểu của mua khóa và chatbot (đến 29/11) | Done |
+| 8 | Làm kỹ ghi danh, đơn hàng, thanh toán thử nghiệm, hoàn tiền, email (chưa làm xác minh email, quên mật khẩu) | Done |
+| 9 | Module bài học, danh mục và trang khóa, làm kỹ chatbot RAG | Done |
+| 10 | Làm kỹ AI Agent, VNPay sandbox (chưa thử thật), doanh thu trên dashboard | Done |
+| 11 | Dừng thêm tính năng: kiểm thử, rà soát bảo mật, báo cáo | In progress |
 
 ## Chạy ở máy
 
@@ -92,12 +95,14 @@ cd src\frontend
 npm install
 npm run dev                      # http://localhost:5173
 
-# 4. Nạp dữ liệu mẫu (7 khóa, 31 bài) khi backend đang chạy
+# 4. Nạp dữ liệu mẫu (10 khóa, 52 bài) khi backend đang chạy
 .\scripts\seed-sample-data.ps1 -FromEnv -DryRun   # xem trước, chưa tạo gì
 .\scripts\seed-sample-data.ps1 -FromEnv           # nạp thật
 ```
 
 Trợ lý AI cần `GEMINI_API_KEY` và `GEMINI_MODEL` trong `.env`; thiếu thì khung chat báo lỗi, phần còn lại chạy bình thường. Ngày 2026-11-29 `gemini-3.5-flash` quá tải (`503`, quá thời gian chờ), `gemini-3.5-flash-lite` trả lời được. Khi model chính lỗi hoặc quá chậm, cả lượt hỏi được hỏi lại bằng `GEMINI_FALLBACK_MODEL` (mặc định `gemini-3.5-flash-lite`; đặt rỗng hoặc trùng model chính thì tắt dự phòng và lúc khởi động có cảnh báo trong log). Đăng nhập Google chỉ bật khi `.env` có `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`. Script nạp chạy lại an toàn (khóa và bài đã có theo `slug` thì bỏ qua); muốn nạp lên bản deploy thì thêm `-BaseUrl https://<địa-chỉ>` và gõ `yes` khi được hỏi.
+
+Email là tùy chọn: đặt `RESEND_API_KEY` và `EMAIL_FROM` để gửi thư; đặt thêm `EMAIL_ADMIN_NOTIFY` để nhận thư báo khi có đơn đã thanh toán. Ứng dụng tự đọc `.env`, nên chạy ở máy có khóa thì thư gửi thật; khi chạy test email luôn tắt.
 
 **Kiểm thử**
 
