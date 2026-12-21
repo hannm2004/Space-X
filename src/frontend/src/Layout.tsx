@@ -202,10 +202,6 @@ export default function Layout() {
       >
         Bỏ qua tới nội dung
       </a>
-      {/* Mọi trang đều báo đây là môi trường thử nghiệm (D40). */}
-      <p className="border-b border-warn/40 bg-sunken px-4 py-1 text-center text-xs font-medium text-warn sm:py-1.5 sm:text-sm">
-        Môi trường thử nghiệm: đồ án sinh viên, không thu tiền thật.
-      </p>
       <header onKeyDown={closeMenuOnEscape} className="site-header relative z-30 shadow-lift md:sticky md:top-0">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
@@ -259,7 +255,6 @@ export default function Layout() {
               <span translate="no">SPACE-X</span>
             </p>
             <p className="mt-3 max-w-xs">Trung tâm Tin học SPACE-X: khóa học và học liệu trực tuyến.</p>
-            <p className="mt-2 max-w-xs">Đồ án sinh viên, môi trường thử nghiệm, không thu tiền thật.</p>
           </div>
           <CourseColumn />
           <FooterColumn title="Hỗ trợ">
