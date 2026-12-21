@@ -82,7 +82,7 @@ Người dùng phải hiểu và tự giải thích được mọi phần của 
 - **Hoàn tiền** do Admin thao tác tay: đơn thành `REFUNDED`, enrollment thành `REVOKED` (khi không còn đơn `PAID` nào khác của khóa), giữ tiến độ học; không gọi API hoàn tiền của cổng. Mỗi khoản thừa chỉ hoàn một lần: hoàn đơn gốc thì một đơn thừa cùng khóa thôi báo cần hoàn.
 - **Dữ liệu cá nhân** (năm sinh, điện thoại, email) chỉ chủ đơn và Admin xem; không ghi log; không gửi cho nhà cung cấp AI. Chatbot che số điện thoại và email trong câu hỏi trước khi gửi; không bao giờ đưa tiến độ học, đơn hàng, thông tin tài khoản vào prompt.
 - **Test không gọi VNPay, Resend hay AI thật**: dùng fake sau `PaymentGateway`, `EmailSender` và provider AI.
-- Trang có dải báo "Môi trường thử nghiệm". Trang thanh toán và chân trang ghi "Đồ án sinh viên, môi trường thử nghiệm, không thu tiền thật"; không có ô nhập số thẻ trên trang của mình.
+- Không đặt dải báo thử nghiệm ở đầu trang, chân trang hay khung đăng nhập/đăng ký (người dùng quyết, PR #75). Ghi chú "không thu tiền thật" **vẫn giữ** ở chỗ liên quan mua hàng: khung mua khóa, giỏ hàng, trang đơn hàng, và các trang Giới thiệu, Chính sách, Hướng dẫn thanh toán, Hỏi đáp. Không có ô nhập số thẻ trên trang của mình.
 - Không sửa migration `V1`–`V6` (Flyway kiểm checksum, đã chạy trên Aiven). `V7`: `courses.access_type`, `lessons.module_id`, bảng `enrollments`, migration bù quyền. `V8`: `orders`, `payments`, `payment_events`. Bản nháp `V7`–`V10` cũ về lịch khai giảng đã bỏ.
 
 ## Quy tắc code
