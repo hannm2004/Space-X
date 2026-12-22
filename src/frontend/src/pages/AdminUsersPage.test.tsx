@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchAdminUsers, resetUserPassword, setUserEnabled, type AdminUser, type AdminUserPage } from '../adminApi'
@@ -128,7 +128,8 @@ describe('AdminUsersPage — danh sách', () => {
     renderPage()
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Quản lý người dùng' })).not.toBeNull()
-    expect(fetchAdminUsersMock).toHaveBeenCalledWith('', 0)
+    // Tiêu đề hiện trước khi hiệu ứng tải dữ liệu kịp chạy, nên phải chờ lời gọi API chứ không kiểm ngay.
+    await waitFor(() => expect(fetchAdminUsersMock).toHaveBeenCalledWith('', 0))
 
     const hs = await rowOf('hs@example.com')
     expect(hs.getByText('Học sinh Một')).not.toBeNull()
