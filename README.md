@@ -4,9 +4,9 @@
 
 Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền tảng **tự học Tin học trực tuyến** bằng tiếng Việt. Đồ án chuyên ngành 11 tuần: danh mục khóa học, đọc và tìm bài, theo dõi tiến độ, mua khóa (thanh toán thử nghiệm), trợ lý AI trả lời kèm trích dẫn, trang quản trị. Môi trường thử nghiệm, không thu tiền thật.
 
-**Bản chạy thật:** https://space-x-47f1.onrender.com — gói Free tự ngủ, lần mở đầu có thể chậm 30–60 giây.
+**Bản chạy thật đã dừng (2026-12-23):** Aiven ngừng gói MySQL miễn phí (không tạo mới được từ 2026-11-06, dịch vụ cũ bị xóa cùng dữ liệu ngày 2026-12-21), nên bản trên Render (https://space-x-47f1.onrender.com) không còn database và không hoạt động. Ứng dụng chạy đầy đủ ở máy, xem mục [Chạy ở máy](#chạy-ở-máy). Dữ liệu production cũ (người dùng, đơn, tiến độ học) đã mất; dữ liệu mẫu nạp lại bằng script.
 
-**Hiện tại (2026-12-21):** bản đã deploy có 10 khóa theo nhóm chương trình (3 khóa trả phí), mua khóa bằng chuyển khoản do Admin xác nhận và trợ lý AI trả lời kèm trích dẫn. Dữ liệu mẫu trong repo có 52 bài; 12 bài mới chưa nạp lên bản thật. Số liệu kiểm thử ở [docs/TESTING.md](docs/TESTING.md).
+**Trước khi dừng (2026-12-21):** bản đã deploy có 10 khóa theo nhóm chương trình (3 khóa trả phí), mua khóa bằng chuyển khoản do Admin xác nhận và trợ lý AI trả lời kèm trích dẫn. Dữ liệu mẫu trong repo có 52 bài. Số liệu kiểm thử ở [docs/TESTING.md](docs/TESTING.md).
 
 ## Tính năng
 
@@ -40,7 +40,7 @@ Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền t�
 | | Dựng lại chỉ mục tri thức (API) | Tested |
 | Hệ thống | Giao diện sáng/tối, kiểm tra sống `GET /api/health` | Deployed |
 
-Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`. Ngoài phạm vi: lớp học và lịch khai giảng, giữ chỗ, chứng nhận, mã giảm giá, trang quản trị bài viết, MoMo, ZaloPay, đăng nhập Facebook. Thanh toán chỉ chạy thử nghiệm, không thu tiền thật.
+Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`. `Deployed` nghĩa là đã từng chạy và được kiểm trên bản Render đến 2026-12-21; hiện không còn bản deploy nào (xem đầu trang). Ngoài phạm vi: lớp học và lịch khai giảng, giữ chỗ, chứng nhận, mã giảm giá, trang quản trị bài viết, MoMo, ZaloPay, đăng nhập Facebook. Thanh toán chỉ chạy thử nghiệm, không thu tiền thật.
 
 **Hạn chế đã biết:**
 
@@ -49,6 +49,7 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`
 - Email chỉ liên quan thanh toán; chưa có xác minh email và email tự đặt lại mật khẩu. Chưa có tên miền đã xác minh ở Resend nên thư chỉ tới được hộp thư của chủ tài khoản Resend; thư cho người mua khác bị từ chối (chỉ ghi log, đơn không bị ảnh hưởng).
 - VNPay sandbox chưa thử thật vì chưa có mã; mới kiểm bằng cổng giả.
 - Trợ lý AI có thể trả lời chậm (đã đo một câu 26 giây, giới hạn 45 giây) khi model chính quá tải.
+- Không có bản chạy công khai thường trực: Aiven ngừng gói MySQL miễn phí (D47) nên ứng dụng chỉ chạy ở máy, và chỉ truy cập được từ ngoài khi máy đang bật kèm tunnel. Dữ liệu production cũ đã mất.
 - Trang Liên hệ chỉ có địa chỉ email hư cấu của quản trị viên, nên bản chạy thử chưa có kênh thật để xin cấp lại mật khẩu ngoài trang góp ý công khai.
 
 ## Công nghệ
@@ -57,10 +58,10 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`
 |---|---|
 | Backend | Java 21, Spring Boot, Spring Security, Spring Data JPA, Flyway, Maven |
 | Frontend | React, TypeScript, Vite, Tailwind CSS (build rồi đóng chung vào Spring Boot: 1 ứng dụng, 1 địa chỉ) |
-| Database | MySQL 8.4 (Docker ở máy, Aiven ở production); tìm bài bằng FULLTEXT |
+| Database | MySQL 8.4 (Docker ở máy; Aiven đã dùng ở production đến 2026-12-21 rồi ngừng gói free); tìm bài bằng FULLTEXT |
 | Xác thực | Session cookie + CSRF; email và mật khẩu hoặc Google (OAuth2); vai trò `LEARNER`, `ADMIN` |
 | AI | Gemini API (tool calling); truy xuất đoạn xếp hạng BM25 trong Java |
-| Triển khai | Docker, Render, GitHub Actions (build/test, gitleaks, CodeQL) |
+| Triển khai | Docker, GitHub Actions (build/test, gitleaks, CodeQL); Render đã dùng, hiện dừng vì không còn database miễn phí |
 
 ## Lộ trình
 
