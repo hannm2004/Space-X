@@ -123,7 +123,9 @@ Máy ít RAM nên chạy hai đợt: `.\mvnw test "-Dtest=!*IntegrationTest"` r�
 Chưa làm; không thuộc phạm vi bản nộp.
 
 - **Cho khách đọc thử:** hiện mọi bài đều cần đăng nhập, kể cả khóa miễn phí (quy tắc quyền đọc ở `CLAUDE.md`). Có thể mở một vài bài đầu của khóa miễn phí cho khách để giảm bước đăng nhập; việc này đổi quy tắc quyền đọc nên phải sửa truy vấn dùng chung (`AccessRules`) và test quyền.
-- Tìm kiếm theo ngữ nghĩa (vector) khi bộ đo cho thấy từ khóa chưa đủ; câu hỏi ôn tập từ bài học; nhắc học tiếp bằng email (cần tên miền đã xác minh ở Resend).
+- Tìm kiếm theo ngữ nghĩa (vector) khi bộ đo cho thấy từ khóa chưa đủ; nhắc học tiếp bằng email (cần tên miền đã xác minh ở Resend).
+- **Câu hỏi tự kiểm tra cho khóa Tin học 10:** hiện 5 bài của khóa Tin học 11 có 3 câu trắc nghiệm mỗi bài (`lessonActivities.ts`); các bài khác chưa có thì không hiện khung này.
+- **"Cần ôn lại":** gom các câu trả lời sai thành danh sách ôn ở trang "Khóa học của tôi". Nếu làm chỉ lưu trên thiết bị (`localStorage` theo người dùng); lưu ở máy chủ thì phải thêm bảng và migration.
 - Xác minh email và email đặt lại mật khẩu; sao lưu database tự động; chuyển bộ đếm giới hạn từ bộ nhớ sang database để chạy được nhiều bản.
 
 ## Quy trình phát triển
