@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { ApiError } from './client'
 import { PRIMARY } from './buttons'
 import { recordProgress } from './learningApi'
@@ -26,7 +26,19 @@ export type CompletionGate = { answered: number; total: number }
 
 // Chỉ được gắn khi bài đã tải được, mà bài chỉ tải được khi đã đăng nhập (D19). Trang bài đặt key={lessonId} để
 // sang bài khác là gắn lại từ đầu. Trạng thái luôn lấy từ máy chủ: mở lại bài đã hoàn thành vẫn nhận COMPLETED.
-export default function LessonProgressControl({ lessonId, gate }: { lessonId: number; gate?: CompletionGate }) {
+// doneExtra: phần hiện thêm khi bài đã hoàn thành (kết quả tự kiểm tra, nút "Học tiếp").
+export default function LessonProgressControl({
+  lessonId,
+  gate,
+  doneExtra,
+  onCompleted,
+}: {
+  lessonId: number
+  gate?: CompletionGate
+  doneExtra?: ReactNode
+  /** Gọi khi máy chủ đã ghi nhận "hoàn thành" (để nơi khác tải lại số bài đã xong). */
+  onCompleted?: () => void
+}) {
   const [state, setState] = useState<State>({ kind: 'loading' })
   const reasonId = useId()
   const [attempt, setAttempt] = useState(0)
@@ -54,16 +66,22 @@ export default function LessonProgressControl({ lessonId, gate }: { lessonId: nu
   function complete() {
     setState({ kind: 'saving' })
     recordProgress(lessonId, 'COMPLETED').then(
-      () => setState({ kind: 'done' }),
+      () => {
+        setState({ kind: 'done' })
+        onCompleted?.()
+      },
       (error: unknown) => setState({ kind: 'save-error', unauthorized: isUnauthorized(error) }),
     )
   }
 
   if (state.kind === 'done') {
     return (
-      <p role="status" className="font-medium text-success">
-        <span aria-hidden="true">✓ </span>Bạn đã hoàn thành bài này.
-      </p>
+      <div>
+        <p role="status" className="font-medium text-success">
+          <span aria-hidden="true">✓ </span>Bạn đã hoàn thành bài này.
+        </p>
+        {doneExtra}
+      </div>
     )
   }
 

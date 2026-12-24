@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { askAssistant, type ChatAnswer, type ChatTurn } from './agentApi'
+import { maxTypedLength, useAssistantDraft, useLessonContext, withLessonContext } from './assistantContext'
 import { SECONDARY } from './buttons'
 import { clearChat, loadChat, saveChat, type ChatMessage } from './chatStorage'
 import { ApiError } from './client'
@@ -10,7 +11,6 @@ import { errorMessages } from './formErrors'
 import { BotAvatar, CloseIcon, SendIcon, TrashIcon } from './icons'
 import { useAuth } from './useAuth'
 
-const MAX_LENGTH = 500
 const UNREACHABLE = 'Không kết nối được trợ lý, bạn thử lại nhé.'
 const SUGGESTIONS = [
   'Khóa nào cho người mới bắt đầu?',
@@ -124,11 +124,30 @@ function ChatSession({ owner }: { owner: string }) {
   const [draft, setDraft] = useState('')
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
+  // Ngữ cảnh bài do trang bài khai báo (assistantContext). Người dùng tắt được; ghi nhớ tắt theo bài, và quên khi rời trang bài.
+  const lessonContext = useLessonContext()
+  const [contextOffFor, setContextOffFor] = useState<string | null>(null)
+  // Rời trang bài thì quên việc đã tắt (đặt lại ngay lúc render, không cần effect).
+  if (lessonContext === null && contextOffFor !== null) setContextOffFor(null)
+  const activeContext = lessonContext !== null && lessonContext.slug !== contextOffFor ? lessonContext : null
+  const maxLength = maxTypedLength(activeContext?.title ?? null)
+  const suggestions = activeContext ? activeContext.suggestions : SUGGESTIONS
+  const requestedDraft = useAssistantDraft()
+  const handledDraft = useRef(requestedDraft?.id ?? 0)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => saveChat(owner, messages), [owner, messages])
+
+  // Câu hỏi điền sẵn từ nút "Hỏi trợ lý" ở câu làm sai: mở khung và điền vào ô nhập, người dùng tự bấm Gửi.
+  useEffect(() => {
+    if (requestedDraft === null || requestedDraft.id === handledDraft.current) return
+    handledDraft.current = requestedDraft.id
+    setOpen(true)
+    setDraft(requestedDraft.text.slice(0, maxLength))
+    inputRef.current?.focus()
+  }, [requestedDraft, maxLength])
 
   useEffect(() => {
     if (open) inputRef.current?.focus()
@@ -144,7 +163,9 @@ function ChatSession({ owner }: { owner: string }) {
     setPending(true)
     setFailure(null)
     try {
-      const answer = await askAssistant(question, toTurns(previous))
+      // Màn hình và lịch sử chỉ có câu người dùng gõ; tên bài chỉ được kèm vào câu gửi đi.
+      const message = activeContext ? withLessonContext(activeContext.title, question) : question
+      const answer = await askAssistant(message, toTurns(previous))
       setMessages((current) => [...current, { role: 'assistant', answer }])
     } catch (error) {
       setFailure(toFailure(error, question))
@@ -200,10 +221,7 @@ function ChatSession({ owner }: { owner: string }) {
             <BotAvatar className="size-11 shrink-0 rounded-full ring-2 ring-white/40" />
             <div className="min-w-0 flex-1">
               <p className="font-bold">Trợ lý SPACE-X</p>
-              <p className="flex items-center gap-1.5 text-xs text-on-brand-muted">
-                <span aria-hidden="true" className="size-2 rounded-full bg-[#53d58a]" />
-                Trả lời kèm nguồn trích dẫn
-              </p>
+              <p className="text-xs text-on-brand-muted">Trả lời kèm nguồn trích dẫn</p>
             </div>
             {messages.length > 0 && (
               <button
@@ -222,6 +240,36 @@ function ChatSession({ owner }: { owner: string }) {
             </button>
           </div>
 
+          {lessonContext && (
+            <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-2 text-sm">
+              {activeContext ? (
+                <>
+                  <p className="min-w-0 flex-1">
+                    <span className="text-muted">Đang hỏi về bài: </span>
+                    <span className="font-semibold">{activeContext.title}</span>
+                  </p>
+                  <button type="button" onClick={() => setContextOffFor(activeContext.slug)} className="link shrink-0">
+                    Tắt ngữ cảnh bài
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="min-w-0 flex-1 text-muted">Đang hỏi chung, không kèm bài đang đọc.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setContextOffFor(null)
+                      setDraft((current) => current.slice(0, maxTypedLength(lessonContext.title)))
+                    }}
+                    className="link shrink-0"
+                  >
+                    Bật lại ngữ cảnh bài
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper px-3 py-3">
             <p className="rounded-lg bg-sunken px-3 py-2 text-xs text-muted">
               Trợ lý AI có thể sai. Đừng nhập thông tin cá nhân. Học phí trên thẻ lấy trực tiếp từ hệ thống.
@@ -238,7 +286,7 @@ function ChatSession({ owner }: { owner: string }) {
                 <BotAvatar className="mx-auto size-16" />
                 <p className="mt-2 font-semibold">Xin chào! Bạn muốn hỏi gì?</p>
                 <ul aria-label="Câu hỏi gợi ý" className="mt-3 flex flex-wrap justify-center gap-2">
-                  {SUGGESTIONS.map((suggestion) => (
+                  {suggestions.map((suggestion) => (
                     <li key={suggestion}>
                       <button type="button" onClick={() => void ask(suggestion, [])} className="btn btn-pill btn-sm">
                         {suggestion}
@@ -288,7 +336,7 @@ function ChatSession({ owner }: { owner: string }) {
                 ref={inputRef}
                 id="chat-question"
                 value={draft}
-                maxLength={MAX_LENGTH}
+                maxLength={maxLength}
                 placeholder="Nhập câu hỏi"
                 autoComplete="off"
                 onChange={(event) => setDraft(event.target.value)}
@@ -299,7 +347,7 @@ function ChatSession({ owner }: { owner: string }) {
               </button>
             </div>
             <p className="mt-1 text-right text-xs text-muted">
-              {draft.length}/{MAX_LENGTH}
+              {draft.length}/{maxLength}
             </p>
           </form>
         </div>

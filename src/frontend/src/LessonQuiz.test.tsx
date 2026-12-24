@@ -168,3 +168,77 @@ describe('LessonQuiz', () => {
     expect(onStatusChange).toHaveBeenLastCalledWith({ answered: 0, total: 3 })
   })
 })
+
+describe('LessonQuiz — hỏi trợ lý và điểm', () => {
+  function renderWithAsk() {
+    const onAsk = vi.fn()
+    const onScoreChange = vi.fn()
+    render(
+      <MemoryRouter>
+        <LessonQuiz questions={QUESTIONS} onAsk={onAsk} onScoreChange={onScoreChange} />
+      </MemoryRouter>,
+    )
+    return { onAsk, onScoreChange }
+  }
+
+  it('câu làm sai có nút "Hỏi trợ lý": gọi onAsk với câu hỏi điền sẵn gồm đề, lựa chọn của mình và đáp án đúng', () => {
+    const { onAsk } = renderWithAsk()
+    choose(1, '3')
+    check(1)
+
+    fireEvent.click(within(question(1)).getByRole('button', { name: 'Hỏi trợ lý về câu này' }))
+
+    expect(onAsk).toHaveBeenCalledTimes(1)
+    const text = onAsk.mock.calls[0][0] as string
+    expect(text).toContain('Bảng có bao nhiêu trường?')
+    expect(text).toContain('"3"')
+    expect(text).toContain('"4"')
+    expect(text.length).toBeLessThanOrEqual(400)
+  })
+
+  it('không có nút "Hỏi trợ lý" trước khi kiểm hoặc khi trả lời đúng', () => {
+    renderWithAsk()
+    expect(screen.queryByRole('button', { name: /Hỏi trợ lý/ })).toBeNull()
+
+    choose(1, '4')
+    check(1)
+
+    expect(screen.queryByRole('button', { name: /Hỏi trợ lý/ })).toBeNull()
+  })
+
+  it('không truyền onAsk thì không hiện nút (bài dùng lẻ vẫn chạy)', () => {
+    renderQuiz()
+    choose(1, '3')
+    check(1)
+
+    expect(screen.queryByRole('button', { name: /Hỏi trợ lý/ })).toBeNull()
+  })
+
+  it('đề và đáp án dài vẫn cho ra câu hỏi không quá 400 ký tự', () => {
+    const dai = 'x'.repeat(300)
+    const q: QuizQuestion = { ...QUESTIONS[0], prompt: dai, options: [dai, dai, dai, dai], answer: 1 }
+    const onAsk = vi.fn()
+    render(
+      <MemoryRouter>
+        <LessonQuiz questions={[q]} onAsk={onAsk} />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getAllByRole('radio')[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hỏi trợ lý về câu này' }))
+
+    expect((onAsk.mock.calls[0][0] as string).length).toBeLessThanOrEqual(400)
+  })
+
+  it('báo số câu đúng qua onScoreChange (không đổi dạng của onStatusChange)', () => {
+    const { onScoreChange } = renderWithAsk()
+
+    choose(1, '4')
+    check(1)
+    choose(2, 'Luôn là chữ')
+    check(2)
+
+    expect(onScoreChange).toHaveBeenLastCalledWith(1)
+  })
+})

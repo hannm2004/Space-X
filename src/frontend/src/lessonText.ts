@@ -1,3 +1,5 @@
+import { headingId } from './headingId'
+
 // Bài viết thường mở đầu bằng "# Tên bài"; tên bài đã là h1 của trang nên bỏ dòng trùng đó để không lặp tiêu đề.
 // Id của các tiêu đề còn lại (muc-...) được tính trên phần nội dung sau khi bỏ dòng này, nên mọi nơi cần biết id
 // (trang bài, test dữ liệu câu hỏi) phải dùng đúng hàm này.
@@ -37,4 +39,34 @@ export function withoutQuickCheck(contentMd: string): string {
   }
   if (start < 0) return contentMd
   return [...lines.slice(0, start), ...lines.slice(end)].join('\n')
+}
+
+export type LessonSection = { id: string; text: string }
+
+// Mục "Kiểm tra ngắn" ở danh sách mục trỏ tới khung trắc nghiệm. Dùng id của tiêu đề "Kiểm tra nhanh" cũ (đã ẩn) để
+// liên kết và trích dẫn của trợ lý AI trỏ tới mục này vẫn cuộn đúng chỗ.
+export const QUIZ_SECTION: LessonSection = { id: 'muc-kiem-tra-nhanh', text: 'Kiểm tra ngắn' }
+
+// Các mục chính (# và ##) của bài để làm danh sách "Trong bài này". Id tính đúng như rehypeHeadingIds: mọi tiêu đề
+// (cả cấp thấp) đều tham gia đánh số khi trùng tên; dấu # trong khối code không phải tiêu đề. Chữ bỏ ký hiệu đậm,
+// nghiêng, code và địa chỉ liên kết cho khớp chữ hiển thị.
+export function lessonSections(contentMd: string): LessonSection[] {
+  const seen = new Map<string, number>()
+  const sections: LessonSection[] = []
+  let inFence = false
+  for (const line of contentMd.split(/\r?\n/)) {
+    if (FENCE.test(line)) {
+      inFence = !inFence
+      continue
+    }
+    if (inFence) continue
+    const match = /^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/.exec(line)
+    if (!match) continue
+    const text = match[2].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '')
+    const base = headingId(text)
+    const count = (seen.get(base) ?? 0) + 1
+    seen.set(base, count)
+    if (match[1].length <= 2) sections.push({ id: count === 1 ? base : `${base}-${count}`, text })
+  }
+  return sections
 }

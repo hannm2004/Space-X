@@ -120,12 +120,12 @@ describe('LessonPage — mục "Kiểm tra nhanh" của Markdown', () => {
   it('thời gian đọc tính theo phần thật sự hiển thị', async () => {
     fetchLessonMock.mockResolvedValue(withQuickCheck(WITH_QUIZ))
     const { unmount } = renderLesson('co-so-du-lieu-la-gi')
-    expect(await screen.findByText('Khoảng 1 phút đọc')).not.toBeNull()
+    expect(await screen.findByText(/^Khoảng 1 phút đọc/)).not.toBeNull()
     unmount()
 
     fetchLessonMock.mockResolvedValue(withQuickCheck(WITHOUT_QUIZ))
     renderLesson('viet-ham-trong-python')
-    expect(await screen.findByText('Khoảng 5 phút đọc')).not.toBeNull()
+    expect(await screen.findByText(/^Khoảng 5 phút đọc/)).not.toBeNull()
   })
 })
 

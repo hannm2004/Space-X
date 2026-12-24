@@ -9,6 +9,21 @@ type Props = {
   questions: readonly QuizQuestion[]
   /** Báo cho trang bài biết đã trả lời bao nhiêu câu (để quyết định bật nút "Hoàn thành bài"). */
   onStatusChange?: (status: QuizStatus) => void
+  /** Báo số câu đúng hiện tại (để trang bài hiện kết quả sau khi hoàn thành). */
+  onScoreChange?: (correct: number) => void
+  /** Có thì câu làm sai hiện nút "Hỏi trợ lý về câu này", truyền câu hỏi điền sẵn. */
+  onAsk?: (text: string) => void
+}
+
+// Câu hỏi điền sẵn cho trợ lý (người học còn sửa được trước khi gửi). Giữ dưới 400 ký tự để vừa giới hạn 500 ký tự
+// của một câu hỏi sau khi trợ lý kèm tên bài: đề cắt ngắn, mỗi lựa chọn cũng cắt.
+const MAX_ASK_PROMPT = 150
+const MAX_ASK_OPTION = 80
+function clip(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
+}
+function askText(question: QuizQuestion, picked: number): string {
+  return `Mình chọn "${clip(question.options[picked], MAX_ASK_OPTION)}" cho câu: ${clip(question.prompt, MAX_ASK_PROMPT)} Vì sao đáp án đúng là "${clip(question.options[question.answer], MAX_ASK_OPTION)}"?`
 }
 
 // Một câu hỏi: người học chọn một phương án rồi bấm "Kiểm tra". Kiểm ngay trên trình duyệt; máy chủ không biết gì về
@@ -18,12 +33,15 @@ function Question({
   question,
   checked,
   onCheck,
+  onAsk,
 }: {
   index: number
   question: QuizQuestion
   /** Lựa chọn đã kiểm (khóa lại), hoặc undefined nếu chưa kiểm. */
   checked: number | undefined
   onCheck: (choice: number) => void
+  /** Có thì câu làm sai hiện nút "Hỏi trợ lý"; nút chỉ điền sẵn câu hỏi, không tự gửi. */
+  onAsk?: (text: string) => void
 }) {
   const name = useId()
   const [selected, setSelected] = useState<number | null>(null)
@@ -96,10 +114,15 @@ function Question({
                 {!correct && <span className="font-normal text-ink">{`. Đáp án đúng: ${question.options[question.answer]}`}</span>}
               </p>
               <p className="mt-1 text-sm">{question.explanation}</p>
-              <p className="mt-1 text-sm">
+              <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                 <Link to={`#${question.sectionId}`} className="link">
                   Xem lại mục này
                 </Link>
+                {!correct && onAsk && (
+                  <button type="button" onClick={() => onAsk(askText(question, checked))} className="link">
+                    Hỏi trợ lý về câu này
+                  </button>
+                )}
               </p>
             </div>
           )}
@@ -110,7 +133,7 @@ function Question({
 }
 
 // Id muc-kiem-tra-nhanh trùng id mà tiêu đề "Kiểm tra nhanh" của Markdown từng có: trích dẫn của trợ lý AI vẫn trỏ được tới đây.
-export default function LessonQuiz({ questions, onStatusChange }: Props) {
+export default function LessonQuiz({ questions, onStatusChange, onScoreChange, onAsk }: Props) {
   // Chỉ số lựa chọn đã kiểm, theo mã câu. "Làm lại" đổi round để mọi câu dựng lại từ đầu (xóa cả lựa chọn chưa kiểm).
   const [results, setResults] = useState<Record<string, number>>({})
   const [round, setRound] = useState(0)
@@ -121,6 +144,10 @@ export default function LessonQuiz({ questions, onStatusChange }: Props) {
   useEffect(() => {
     onStatusChange?.({ answered, total })
   }, [answered, total, onStatusChange])
+
+  useEffect(() => {
+    onScoreChange?.(correctCount)
+  }, [correctCount, onScoreChange])
 
   function reset() {
     setResults({})
@@ -143,6 +170,7 @@ export default function LessonQuiz({ questions, onStatusChange }: Props) {
             question={question}
             checked={results[question.id]}
             onCheck={(choice) => setResults((current) => ({ ...current, [question.id]: choice }))}
+            onAsk={onAsk}
           />
         ))}
       </div>
