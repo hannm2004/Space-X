@@ -1,23 +1,17 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { SECONDARY } from '../buttons'
 import { ApiError } from '../client'
+import { getLessonActivity } from '../lessonActivities'
 import LessonOutline from '../LessonOutline'
 import LessonProgressControl from '../LessonProgressControl'
+import LessonQuiz, { type QuizStatus } from '../LessonQuiz'
 import LoadError from '../LoadError'
 import { fetchLesson, type Lesson } from '../learningApi'
+import { withoutLeadingTitle, withoutQuickCheck } from '../lessonText'
 import MarkdownContent from '../MarkdownContent'
 import { readingMinutes } from '../readingTime'
 import { useLoad } from '../useLoad'
-
-// Bài viết thường mở đầu bằng "# Tên bài"; tên bài đã là h1 của trang nên bỏ dòng trùng đó để không lặp tiêu đề.
-function withoutLeadingTitle(contentMd: string, title: string): string {
-  const match = /^\s*#[ \t]+(.+?)[ \t]*(?:\r?\n|$)/.exec(contentMd)
-  if (match && match[1].normalize('NFC') === title.trim().normalize('NFC')) {
-    return contentMd.slice(match[0].length)
-  }
-  return contentMd
-}
 
 const NAV_LINK =
   'group flex flex-col rounded-xl border border-line bg-surface px-4 py-3 shadow-card transition hover:border-accent'
@@ -86,7 +80,12 @@ function LessonPager({ lesson }: { lesson: Lesson }) {
 
 function LessonArticle({ lesson }: { lesson: Lesson }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const body = withoutLeadingTitle(lesson.contentMd, lesson.title)
+  // Câu hỏi tự kiểm tra tra theo slug; bài chưa có dữ liệu thì không có mục này và nút hoàn thành hoạt động như cũ.
+  const activity = getLessonActivity(lesson.slug)
+  // Bài có trắc nghiệm thì ẩn mục "Kiểm tra nhanh" của Markdown (khung trắc nghiệm nhận id muc-kiem-tra-nhanh thay thế).
+  const withoutTitle = withoutLeadingTitle(lesson.contentMd, lesson.title)
+  const body = activity ? withoutQuickCheck(withoutTitle) : withoutTitle
+  const [quizStatus, setQuizStatus] = useState<QuizStatus>({ answered: 0, total: activity?.questions.length ?? 0 })
 
   // Chuyển sang bài khác trong cùng trang: đưa về đầu trang và đặt focus vào tên bài để người dùng bàn phím và trình đọc
   // màn hình biết nội dung đã đổi (nếu không, trang vẫn giữ vị trí cuộn của bài trước).
@@ -131,9 +130,10 @@ function LessonArticle({ lesson }: { lesson: Lesson }) {
         <div className="mt-6">
           <MarkdownContent source={body} />
         </div>
+        {activity && <LessonQuiz questions={activity.questions} onStatusChange={setQuizStatus} />}
         {/* Bài chỉ tải được khi đã đăng nhập nên ở đây chắc chắn có tài khoản. key để sang bài khác thì gắn lại từ đầu. */}
-        <div className="mt-12 border-t border-line pt-6">
-          <LessonProgressControl key={lesson.id} lessonId={lesson.id} />
+        <div className={`${activity ? 'mt-8' : 'mt-12'} border-t border-line pt-6`}>
+          <LessonProgressControl key={lesson.id} lessonId={lesson.id} gate={activity ? quizStatus : undefined} />
         </div>
         <LessonPager lesson={lesson} />
       </article>

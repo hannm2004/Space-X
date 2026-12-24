@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { ApiError } from './client'
 import { PRIMARY } from './buttons'
 import { recordProgress } from './learningApi'
@@ -20,10 +20,15 @@ function failureText(unauthorized: boolean, fallback: string): string {
   return unauthorized ? 'Bạn cần đăng nhập để lưu tiến độ.' : fallback
 }
 
+// Bài có câu hỏi tự kiểm tra: phải trả lời hết (đúng hay sai đều được) thì nút "Hoàn thành bài" mới bật. Đây chỉ là gợi ý
+// học tập ở trình duyệt, không phải kiểm soát của máy chủ: máy chủ vẫn nhận COMPLETED từ bất kỳ ai đã đăng nhập.
+export type CompletionGate = { answered: number; total: number }
+
 // Chỉ được gắn khi bài đã tải được, mà bài chỉ tải được khi đã đăng nhập (D19). Trang bài đặt key={lessonId} để
 // sang bài khác là gắn lại từ đầu. Trạng thái luôn lấy từ máy chủ: mở lại bài đã hoàn thành vẫn nhận COMPLETED.
-export default function LessonProgressControl({ lessonId }: { lessonId: number }) {
+export default function LessonProgressControl({ lessonId, gate }: { lessonId: number; gate?: CompletionGate }) {
   const [state, setState] = useState<State>({ kind: 'loading' })
+  const reasonId = useId()
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -76,6 +81,9 @@ export default function LessonProgressControl({ lessonId }: { lessonId: number }
   }
 
   const busy = state.kind === 'loading' || state.kind === 'saving'
+  const locked = gate !== undefined && gate.answered < gate.total
+  // Lý do chỉ hiện khi đã biết bài chưa hoàn thành (không hiện lúc đang tải, vì lúc đó chưa biết có cần trả lời hay không).
+  const showReason = locked && state.kind !== 'loading'
   return (
     <div>
       {state.kind === 'save-error' && (
@@ -83,7 +91,19 @@ export default function LessonProgressControl({ lessonId }: { lessonId: number }
           {failureText(state.unauthorized, 'Không ghi nhận được, hãy thử lại.')}
         </p>
       )}
-      <button type="button" disabled={busy} aria-busy={busy} onClick={complete} className={PRIMARY}>
+      {showReason && (
+        <p id={reasonId} className="mb-2 text-sm text-muted">
+          {`Trả lời đủ ${gate.total} câu hỏi tự kiểm tra để hoàn thành bài (đã trả lời ${gate.answered}/${gate.total}, không cần đúng hết).`}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={busy || locked}
+        aria-busy={busy}
+        aria-describedby={showReason ? reasonId : undefined}
+        onClick={complete}
+        className={PRIMARY}
+      >
         Hoàn thành bài
       </button>
     </div>
