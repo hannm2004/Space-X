@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchCatalog, fetchCategories, type CatalogCourse } from '../catalogApi'
@@ -49,8 +49,13 @@ function renderPage(entry = '/danh-sach-khoa-hoc') {
   )
 }
 
-const select = (label: string) => screen.getByLabelText(label) as HTMLSelectElement
-const choose = (label: string, value: string) => fireEvent.change(select(label), { target: { value } })
+// Mỗi bộ lọc là một nhóm nút chọn (radio) có tên nhóm; value là giá trị đang chọn của nhóm.
+const group = (label: string) => within(screen.getByRole('group', { name: label }))
+const select = (label: string) => ({
+  value: (group(label).getAllByRole('radio') as HTMLInputElement[]).find((radio) => radio.checked)?.value,
+})
+const choose = (label: string, value: string) =>
+  fireEvent.click((group(label).getAllByRole('radio') as HTMLInputElement[]).find((radio) => radio.value === value)!)
 const address = () => screen.getByTestId('address').textContent
 
 beforeEach(() => {
@@ -73,7 +78,7 @@ describe('CourseListPage', () => {
     expect(screen.queryByRole('link', { name: 'Xóa bộ lọc' })).toBeNull()
   })
 
-  it('đọc đủ năm bộ lọc từ địa chỉ, gửi lên máy chủ và hiện đúng trong ô chọn', async () => {
+  it('đọc đủ năm bộ lọc từ địa chỉ, gửi lên máy chủ và hiện đúng ở các nút chọn', async () => {
     renderPage(
       '/danh-sach-khoa-hoc?nhom=van-phong&trinh-do=ADVANCED&thoi-luong=31-60&hoc-phi=1000000-3000000&sap-xep=price_asc',
     )
@@ -100,7 +105,7 @@ describe('CourseListPage', () => {
     expect(fetchCatalogMock).toHaveBeenCalledWith({})
   })
 
-  it('đổi ô chọn thì ghi vào địa chỉ, tải lại và giữ các bộ lọc khác', async () => {
+  it('đổi nút chọn thì ghi vào địa chỉ, tải lại và giữ các bộ lọc khác', async () => {
     renderPage('/danh-sach-khoa-hoc?trinh-do=BASIC')
     await screen.findByText('2 khóa học')
 
@@ -121,7 +126,7 @@ describe('CourseListPage', () => {
 
     await waitFor(() => expect(fetchCatalogMock).toHaveBeenLastCalledWith({ price: 'mien-phi' }))
     expect(address()).toBe('?hoc-phi=mien-phi')
-    expect((screen.getByRole('option', { name: 'Miễn phí' }) as HTMLOptionElement).value).toBe('mien-phi')
+    expect((group('Học phí').getByRole('radio', { name: 'Miễn phí' }) as HTMLInputElement).value).toBe('mien-phi')
   })
 
   it('chọn lại "Tất cả" thì bỏ tham số đó khỏi địa chỉ', async () => {
@@ -168,7 +173,7 @@ describe('CourseListPage', () => {
     renderPage()
 
     expect(await screen.findByText('2 khóa học')).not.toBeNull()
-    expect(Array.from(select('Chương trình').options).map((o) => o.textContent)).toEqual(['Tất cả chương trình'])
+    expect(group('Chương trình').getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)).toEqual([''])
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
