@@ -88,7 +88,7 @@ describe('HomePage', () => {
 
     renderHome()
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Khóa học Tin học tại SPACE-X' })).not.toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Ôn Tin học dễ hơn, học đến đâu chắc đến đó' })).not.toBeNull()
     expect(screen.getByText('Đang tải danh sách khóa học...')).not.toBeNull()
   })
 
@@ -98,6 +98,13 @@ describe('HomePage', () => {
     renderHome()
 
     expect(screen.getByRole('link', { name: 'Xem khóa học' }).getAttribute('href')).toBe('/#khoa-hoc')
+    const anh = screen.getByTestId('hero-photo')
+    expect(anh.getAttribute('aria-hidden')).toBe('true')
+    expect(anh.getAttribute('src')).toBe('/minh-hoa/hero.webp')
+    expect(anh.getAttribute('loading')).toBeNull()
+    expect(anh.getAttribute('width')).toBe('1200')
+    // Ảnh lỗi thì quay về hình vẽ.
+    fireEvent.error(anh)
     expect(screen.getByTestId('hero-art').getAttribute('aria-hidden')).toBe('true')
   })
 
@@ -176,38 +183,26 @@ describe('HomePage', () => {
   it('hàng số liệu tính từ dữ liệu thật và đọc đúng thứ tự thuật ngữ rồi định nghĩa', async () => {
     renderHome()
 
-    for (const so of ['3 khóa học', '2 nhóm chương trình', '12 bài học']) {
-      const dd = await screen.findByText(so)
-      expect(dd.tagName).toBe('DD')
-      expect(dd.previousElementSibling?.tagName).toBe('DT')
+    for (const [nhan, so] of [
+      ['khóa học đang mở', '3'],
+      ['lĩnh vực có khóa học', '2'],
+      ['bài học đã đăng', '12'],
+      ['khóa học miễn phí', '0'],
+    ]) {
+      const dt = await screen.findByText(nhan)
+      expect(dt.tagName).toBe('DT')
+      expect(dt.nextElementSibling?.tagName).toBe('DD')
+      expect(dt.nextElementSibling?.textContent).toBe(so)
     }
   })
 
-  it('chọn nhóm chương trình thì chỉ hiện khóa của nhóm đó, chọn "Tất cả" thì hiện lại', async () => {
+  it('mục "Khóa học nổi bật" có nút Tất cả dẫn tới danh sách đầy đủ, không còn nút chọn nhóm', async () => {
     renderHome()
     await theKhoa('Tin học 10')
-    const nhom = within(screen.getByRole('group', { name: 'Chọn nhóm chương trình' }))
-    expect(nhom.getByRole('button', { name: 'Tất cả' }).getAttribute('aria-pressed')).toBe('true')
 
-    fireEvent.click(nhom.getByRole('button', { name: 'Tin học văn phòng' }))
-
-    expect(nhom.getByRole('button', { name: 'Tin học văn phòng' }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.queryByRole('link', { name: /Tin học 10/ })).toBeNull()
-    expect(screen.getByRole('link', { name: /Excel nâng cao/ })).not.toBeNull()
-
-    fireEvent.click(nhom.getByRole('button', { name: 'Tất cả' }))
-    expect(screen.getByRole('link', { name: /Tin học 10/ })).not.toBeNull()
-  })
-
-  it('liên kết tới danh sách đầy đủ mang theo nhóm đang chọn', async () => {
-    renderHome()
-    await theKhoa('Tin học 10')
-    const lienKet = () => screen.getByRole('link', { name: 'Lọc và so sánh khóa học' }).getAttribute('href')
-    expect(lienKet()).toBe('/danh-sach-khoa-hoc')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Tin học văn phòng' }))
-
-    expect(lienKet()).toBe('/danh-sach-khoa-hoc?nhom=van-phong')
+    const vung = screen.getByRole('region', { name: 'Khóa học nổi bật' })
+    expect(within(vung).getByRole('link', { name: 'Tất cả' }).getAttribute('href')).toBe('/danh-sach-khoa-hoc')
+    expect(screen.queryByRole('group', { name: 'Chọn nhóm chương trình' })).toBeNull()
   })
 
   it('chưa có khóa nào thì báo rõ, không để trống', async () => {
@@ -216,7 +211,7 @@ describe('HomePage', () => {
     renderHome()
 
     expect(await screen.findByText('Chưa có khóa học nào.')).not.toBeNull()
-    expect(screen.queryByRole('group', { name: 'Chọn nhóm chương trình' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Số liệu của trung tâm' })).toBeNull()
   })
 
   it('lỗi tải thì báo lỗi và bấm Thử lại sẽ tải lại', async () => {
@@ -230,13 +225,16 @@ describe('HomePage', () => {
     expect(fetchCatalogMock).toHaveBeenCalledTimes(2)
   })
 
-  it('có phần "Học liệu trực tuyến" nêu những thứ đang có thật: bài viết, tiến độ, tìm kiếm', async () => {
+  it('có phần "Bốn việc bạn làm được" nêu những thứ đang có thật: đọc bài, tự kiểm tra, tiến độ, trợ lý', async () => {
     renderHome()
 
-    const vung = await screen.findByRole('region', { name: 'Học liệu trực tuyến' })
-    expect(within(vung).getByText(/Bài viết ngắn gọn/)).not.toBeNull()
-    expect(within(vung).getByText(/Lưu tiến độ/)).not.toBeNull()
-    expect(within(vung).getByText(/Tìm kiếm/)).not.toBeNull()
+    const vung = await screen.findByRole('region', { name: /Bốn việc bạn làm được/ })
+    const muc = within(within(vung).getByRole('list', { name: 'Các việc làm được' })).getAllByRole('listitem')
+    expect(muc).toHaveLength(4)
+    expect(vung.textContent).toMatch(/Đọc bài ngắn/)
+    expect(vung.textContent).toMatch(/Tự kiểm tra/)
+    expect(vung.textContent).toMatch(/Lưu tiến độ/)
+    expect(vung.textContent).toMatch(/trợ lý AI/)
   })
 
   it('câu hỏi thường gặp nói đúng hiện trạng: trung tâm hư cấu, tự học, có khóa miễn phí và trả phí, không thu tiền thật', async () => {
@@ -312,6 +310,25 @@ describe('HomePage — tiến độ học', () => {
     expect(fetchProgressMock).toHaveBeenCalledTimes(1)
   })
 
+  it('đã đăng nhập và có bài đang dở: hiện "Học tiếp" dẫn thẳng tới bài đó; chưa học gì thì không hiện', async () => {
+    fetchProgressMock.mockResolvedValue([
+      { ...tienDo(1, 'tin-hoc-10', 'Tin học 10', 1, 3), continueLesson: { id: 9, slug: 'bai-so-2', title: 'Bài số 2' } },
+    ])
+
+    renderHome(SIGNED_IN)
+
+    const vung = await screen.findByRole('region', { name: 'Học tiếp' })
+    expect(within(vung).getByText('Bài số 2')).not.toBeNull()
+    expect(within(vung).getByRole('link', { name: 'Vào học tiếp' }).getAttribute('href')).toBe('/bai/bai-so-2')
+  })
+
+  it('khách chưa đăng nhập không thấy "Học tiếp"', async () => {
+    renderHome()
+    await theKhoa('Tin học 10')
+
+    expect(screen.queryByRole('region', { name: 'Học tiếp' })).toBeNull()
+  })
+
   it('không tải được tiến độ thì danh sách khóa vẫn hiện bình thường, không báo lỗi chặn trang', async () => {
     fetchProgressMock.mockRejectedValue(new ApiError(500, 'SQLException: bí mật nội bộ'))
 
@@ -326,15 +343,16 @@ describe('HomePage — tiến độ học', () => {
 })
 
 describe('HomePage — số thẻ khóa ở trang chủ', () => {
-  it('chỉ hiện tám thẻ, còn lại xem ở trang danh sách', async () => {
+  it('chỉ hiện sáu thẻ (ba cột, hai hàng), còn lại xem ở trang danh sách', async () => {
     fetchCatalogMock.mockResolvedValue(
       Array.from({ length: 10 }, (_, i) => khoa(i + 1, `khoa-${i + 1}`, `Khóa số ${i + 1}`)),
     )
 
     renderHome()
 
-    await screen.findByRole('link', { name: /Khóa số 8/ })
-    expect(screen.queryByRole('link', { name: /Khóa số 9/ })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Xem tất cả 10 khóa học' }).getAttribute('href')).toBe('/danh-sach-khoa-hoc')
+    await screen.findByRole('link', { name: /Khóa số 6/ })
+    expect(screen.queryByRole('link', { name: /Khóa số 7/ })).toBeNull()
+    const vung = screen.getByRole('region', { name: 'Khóa học nổi bật' })
+    expect(within(vung).getByRole('link', { name: 'Tất cả' }).getAttribute('href')).toBe('/danh-sach-khoa-hoc')
   })
 })

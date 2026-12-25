@@ -35,7 +35,7 @@ function PaymentSteps() {
       {PAYMENT_STEPS.map(({ title, text, Icon }, index) => (
         <li key={title} className="rounded-xl border border-line bg-surface p-5 shadow-card">
           <div className="flex items-center justify-between">
-            <span aria-hidden="true" className="brand-surface grid size-11 place-items-center rounded-xl">
+            <span aria-hidden="true" className="grid size-11 place-items-center rounded-xl bg-accent-soft text-accent">
               <Icon />
             </span>
             <span aria-hidden="true" className="text-3xl font-extrabold text-accent">
@@ -97,13 +97,13 @@ export default function SitePage({ slug }: { slug: string }) {
             <SiteSection key={section.title} {...section} />
           ))}
           {extra && (
-            <div className="brand-surface rounded-xl px-6 py-7 shadow-lift sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div className="rounded-xl border border-line bg-accent-soft px-6 py-7 sm:flex sm:items-center sm:justify-between sm:gap-6">
               <p className="text-lg font-bold">Sẵn sàng bắt đầu học?</p>
               <div className="mt-4 flex flex-wrap gap-3 sm:mt-0">
-                <Link to="/danh-sach-khoa-hoc" className="btn btn-highlight">
+                <Link to="/danh-sach-khoa-hoc" className="btn btn-primary">
                   Xem khóa học
                 </Link>
-                <Link to={extra.next.to} className="btn btn-on-brand">
+                <Link to={extra.next.to} className="btn btn-secondary">
                   {extra.next.label}
                 </Link>
               </div>

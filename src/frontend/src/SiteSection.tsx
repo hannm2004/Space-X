@@ -94,7 +94,7 @@ export default function SiteSection({ title, body }: Section) {
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className={`grid size-11 shrink-0 place-items-center rounded-xl ${warning ? 'bg-sunken text-warn' : 'brand-surface'}`}
+          className={`grid size-11 shrink-0 place-items-center rounded-xl ${warning ? 'bg-sunken text-warn' : 'bg-accent-soft text-accent'}`}
         >
           <SectionIcon />
         </span>

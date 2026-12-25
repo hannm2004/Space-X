@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { fetchCatalog, fetchCategories, type CatalogQuery, type Category } from '../catalogApi'
+import { fetchCatalog, type CatalogQuery, type Category } from '../catalogApi'
 import { SECONDARY } from '../buttons'
+import Breadcrumb from '../Breadcrumb'
 import CourseCard from '../CourseCard'
 import { LEVEL_LABELS } from '../courseLabels'
 import LoadError from '../LoadError'
+import { useActiveCategories } from '../useActiveCategories'
 import { useLoad } from '../useLoad'
 import { useMyProgress } from '../useMyProgress'
 
@@ -62,30 +65,38 @@ function hrefFor(query: CatalogQuery): string {
   return search === '' ? PATH : `${PATH}?${search}`
 }
 
-type FilterSelectProps = {
-  id: string
-  label: string
+type FilterGroupProps = {
+  name: string
+  legend: string
   empty: string
   value: string
   options: Option[]
   onChange: (value: string) => void
 }
 
-function FilterSelect({ id, label, empty, value, options, onChange }: FilterSelectProps) {
+// Một nhóm lọc dạng nút chọn (radio): "Tất cả" (giá trị rỗng) đứng đầu, chọn thì ghi ngay vào địa chỉ trang.
+function FilterGroup({ name, legend, empty, value, options, onChange }: FilterGroupProps) {
   return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium">
-        {label}
-      </label>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="field mt-1 w-full">
-        <option value="">{empty}</option>
-        {options.map(([optionValue, optionLabel]) => (
-          <option key={optionValue} value={optionValue}>
-            {optionLabel}
-          </option>
+    <fieldset className="border-t border-line pt-4 first:border-t-0 first:pt-0">
+      <legend className="mb-2 text-sm font-bold uppercase tracking-wide">{legend}</legend>
+      <ul className="space-y-1.5">
+        {[['', empty] as Option, ...options].map(([optionValue, optionLabel]) => (
+          <li key={optionValue}>
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-1 py-1 hover:bg-sunken">
+              <input
+                type="radio"
+                name={name}
+                value={optionValue}
+                checked={value === optionValue}
+                onChange={() => onChange(optionValue)}
+                className="size-4 accent-accent"
+              />
+              <span>{optionLabel}</span>
+            </label>
+          </li>
         ))}
-      </select>
-    </div>
+      </ul>
+    </fieldset>
   )
 }
 
@@ -95,49 +106,26 @@ function Filters({ query, categories }: { query: CatalogQuery; categories: Categ
     navigate(hrefFor({ ...query, [key]: value === '' ? undefined : value }))
 
   return (
-    <form aria-label="Bộ lọc khóa học" onSubmit={(event) => event.preventDefault()}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <FilterSelect
-          id="filter-category"
-          label="Chương trình"
-          empty="Tất cả chương trình"
-          value={query.category ?? ''}
-          options={categories.map((category) => [category.slug, category.name])}
-          onChange={change('category')}
-        />
-        <FilterSelect
-          id="filter-level"
-          label="Trình độ"
-          empty="Tất cả trình độ"
-          value={query.level ?? ''}
-          options={LEVELS}
-          onChange={change('level')}
-        />
-        <FilterSelect
-          id="filter-duration"
-          label="Thời lượng"
-          empty="Mọi thời lượng"
-          value={query.duration ?? ''}
-          options={DURATIONS}
-          onChange={change('duration')}
-        />
-        <FilterSelect
-          id="filter-price"
-          label="Học phí"
-          empty="Mọi mức học phí"
-          value={query.price ?? ''}
-          options={PRICES}
-          onChange={change('price')}
-        />
-        <FilterSelect
-          id="filter-sort"
-          label="Sắp xếp"
-          empty="Mặc định"
-          value={query.sort ?? ''}
-          options={SORTS}
-          onChange={change('sort')}
-        />
-      </div>
+    <form aria-label="Bộ lọc khóa học" onSubmit={(event) => event.preventDefault()} className="space-y-4">
+      <FilterGroup
+        name="category"
+        legend="Chương trình"
+        empty="Tất cả chương trình"
+        value={query.category ?? ''}
+        options={categories.map((category) => [category.slug, category.name])}
+        onChange={change('category')}
+      />
+      <FilterGroup name="level" legend="Trình độ" empty="Tất cả trình độ" value={query.level ?? ''} options={LEVELS} onChange={change('level')} />
+      <FilterGroup
+        name="duration"
+        legend="Thời lượng"
+        empty="Mọi thời lượng"
+        value={query.duration ?? ''}
+        options={DURATIONS}
+        onChange={change('duration')}
+      />
+      <FilterGroup name="price" legend="Học phí" empty="Mọi mức học phí" value={query.price ?? ''} options={PRICES} onChange={change('price')} />
+      <FilterGroup name="sort" legend="Sắp xếp" empty="Mặc định" value={query.sort ?? ''} options={SORTS} onChange={change('sort')} />
     </form>
   )
 }
@@ -148,13 +136,13 @@ function Results({ query }: { query: CatalogQuery }) {
   // Tiến độ chỉ là phần phụ: chưa đăng nhập, đang tải hoặc lỗi thì thẻ khóa hiện như thường.
   const mine = progress.state.kind === 'ok' ? (progress.state.data ?? []) : []
 
-  if (state.kind === 'loading') return <p className="mt-6 text-muted">Đang tải danh sách khóa học...</p>
+  if (state.kind === 'loading') return <p className="mt-4 text-muted">Đang tải danh sách khóa học...</p>
   if (state.kind === 'error') return <LoadError message="Không tải được danh sách khóa học." onRetry={reload} />
   if (state.data.length === 0) return <p className="mt-6 text-lg">Không có khóa học phù hợp.</p>
   return (
     <>
       <p role="status" className="mt-6 text-muted">{`${state.data.length} khóa học`}</p>
-      <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-4 grid gap-6 sm:grid-cols-2">
         {state.data.map((course) => (
           <CourseCard
             key={course.id}
@@ -171,30 +159,45 @@ function Results({ query }: { query: CatalogQuery }) {
 export default function CourseListPage() {
   const [params] = useSearchParams()
   const query = parseQuery(params)
-  // Danh sách nhóm chỉ để đổ ô chọn; tải lỗi thì vẫn xem và lọc theo các tiêu chí khác được.
-  const categories = useLoad(fetchCategories, 'categories')
-  const categoryList = categories.state.kind === 'ok' ? categories.state.data : []
-  const filtered = Object.keys(query).length > 0
+  // Danh sách nhóm chỉ để đổ nút chọn; tải lỗi thì vẫn xem và lọc theo các tiêu chí khác được.
+  const categoryList = useActiveCategories(query.category)
+  const active = Object.keys(query).length
+  const [open, setOpen] = useState(false)
 
   return (
     <>
-      <div className="full-bleed brand-surface -mt-8 py-8 text-center sm:-mt-10 sm:py-10">
-        <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Danh sách khóa học</h1>
-        <p className="mx-auto mt-2 max-w-2xl text-on-brand-muted">
-          Chọn chương trình, trình độ, thời lượng và mức học phí phù hợp.
-        </p>
+      <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: 'Khóa học' }]} />
+      <h1 className="mt-8 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Danh sách khóa học</h1>
+      <p className="mt-2 max-w-2xl text-muted">Chọn chương trình, trình độ, thời lượng và mức học phí phù hợp.</p>
+      {/* Màn rộng: bộ lọc là cột bên phải. Màn hẹp: nút "Bộ lọc" nằm ngay trên danh sách, bấm để mở hoặc gập. */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_17rem] lg:items-start lg:gap-8">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="bo-loc"
+          onClick={() => setOpen((value) => !value)}
+          className="btn btn-secondary lg:hidden"
+        >
+          {active > 0 ? `Bộ lọc (${active} đang bật)` : 'Bộ lọc'}
+          <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+        </button>
+        <aside
+          id="bo-loc"
+          className={`rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:block ${open ? '' : 'hidden'}`}
+        >
+          <Filters query={query} categories={categoryList} />
+          {active > 0 && (
+            <p className="mt-4">
+              <Link to={PATH} className={SECONDARY}>
+                Xóa bộ lọc
+              </Link>
+            </p>
+          )}
+        </aside>
+        <div className="lg:col-start-1 lg:row-start-1">
+          <Results query={query} />
+        </div>
       </div>
-      <div className="mt-6 rounded-xl border border-line bg-surface p-4 shadow-card sm:p-5">
-        <Filters query={query} categories={categoryList} />
-        {filtered && (
-          <p className="mt-4">
-            <Link to={PATH} className={SECONDARY}>
-              Xóa bộ lọc
-            </Link>
-          </p>
-        )}
-      </div>
-      <Results query={query} />
     </>
   )
 }

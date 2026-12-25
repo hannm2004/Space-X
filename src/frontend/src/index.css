@@ -3,9 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Bảng thiết kế của Space-X, kiểu trang của một trung tâm đào tạo: khối thương hiệu xanh navy (đầu trang, banner, chân
-  trang), nền xám xanh rất nhạt, thẻ trắng có ảnh bìa nhiều màu; xanh lam cho liên kết và thao tác thường, cam cho nút
-  nổi bật và học phí. Chữ không chân, góc bo vừa (8 đến 16 px).
+  Bảng thiết kế của Space-X theo bố cục kiểu EduPress: nền trắng, khối phụ xám nhạt (#f5f5f5), viền #eaeaea. Nút và liên kết
+  dùng cam đậm #c2410c (đủ tương phản với chữ trắng); cam sáng #ff782d chỉ để trang trí (vạch, biểu tượng, hình), không
+  dùng cho chữ. Nút dạng viên thuốc, thẻ bo 16 px. Không còn khối xanh navy; dải đầu trang khóa học dùng xám gần đen.
   Mọi màu trong giao diện đều lấy từ các vai trò dưới đây (bg-paper, text-ink, border-line, bg-accent...), nên chế độ
   tối chỉ cần đổi giá trị ở khối `.dark`, không phải viết thêm `dark:` ở từng thành phần.
   Độ tương phản đã tính và đạt tối thiểu 4,5:1 cho chữ, 3:1 cho viền ô nhập (WCAG AA) ở cả hai chế độ.
@@ -13,63 +13,65 @@
 @theme {
   --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --color-paper: #f5f7fb; /* nền trang */
+  --color-paper: #ffffff; /* nền trang */
   --color-surface: #ffffff; /* thẻ, ô nhập, bảng, khung nổi trên nền */
-  --color-sunken: #e9eff8; /* nền chìm: mã, tiêu đề bảng, mục đang chọn, chân trang */
-  --color-ink: #0f1b2d; /* chữ chính */
-  --color-muted: #475972; /* chữ phụ */
-  --color-line: #dce4f0; /* đường kẻ mảnh, viền thẻ */
-  --color-line-strong: #7b8da6; /* viền ô nhập và nút phụ (cần 3:1 với nền) */
-  --color-accent: #1d5bd1; /* màu nhấn (xanh lam): liên kết, nút chính, tiến độ */
-  --color-accent-strong: #1648a8;
+  --color-sunken: #f5f5f5; /* khối phụ: mã, tiêu đề bảng, mục đang chọn, chân trang */
+  --color-ink: #1a1a1a; /* chữ chính */
+  --color-muted: #595959; /* chữ phụ */
+  --color-line: #eaeaea; /* đường kẻ mảnh, viền thẻ */
+  --color-line-strong: #8a8a8a; /* viền ô nhập và nút phụ (cần 3:1 với nền) */
+  --color-accent: #c2410c; /* màu nhấn (cam đậm): liên kết, nút chính, tiến độ */
+  --color-accent-strong: #9a3412;
   --color-on-accent: #ffffff;
-  --color-accent-soft: #e4edfc;
+  --color-accent-soft: #fff3ea;
   --color-danger: #b3261e;
   --color-danger-soft: #fdecea;
   --color-success: #1a7a43;
   --color-success-soft: #e3f4ea;
   --color-warn: #995900;
-  --color-brand: #0b2559; /* khối thương hiệu */
-  --color-brand-bright: #12489e; /* đầu sáng của dải chuyển màu */
+  --color-brand: #1a1a1a; /* dải tối (đầu trang khóa học, khung chat) */
+  --color-brand-bright: #2b2b2b;
   --color-on-brand: #ffffff;
-  --color-on-brand-muted: #d3e0f7;
-  --color-highlight: #c2410c; /* cam: nút nổi bật, học phí */
+  --color-on-brand-muted: #d4d4d4;
+  --color-highlight: #c2410c; /* học phí, nhãn nổi bật */
   --color-highlight-strong: #9a3412;
   --color-on-highlight: #ffffff;
+  --color-orange: #ff782d; /* CHỈ trang trí: vạch, biểu tượng, hình; không dùng cho chữ hay nút */
 
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
 
-  --shadow-card: 0 1px 2px rgb(15 27 45 / 0.06), 0 1px 3px rgb(15 27 45 / 0.08);
-  --shadow-lift: 0 8px 24px rgb(15 27 45 / 0.12);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04);
+  --shadow-lift: 0 8px 24px rgb(0 0 0 / 0.1);
 }
 
 .dark {
-  --color-paper: #0b1220;
-  --color-surface: #111b2e;
-  --color-sunken: #17233a;
-  --color-ink: #e8edf6;
-  --color-muted: #9fb0c8;
-  --color-line: #22314a;
-  --color-line-strong: #5d708d;
-  --color-accent: #7aa7ff;
-  --color-accent-strong: #a3c2ff;
-  --color-on-accent: #0b1220;
-  --color-accent-soft: #1a2b4d;
+  --color-paper: #121212;
+  --color-surface: #1c1c1c;
+  --color-sunken: #262626;
+  --color-ink: #f2f2f2;
+  --color-muted: #b3b3b3;
+  --color-line: #333333;
+  --color-line-strong: #7a7a7a;
+  --color-accent: #fb923c;
+  --color-accent-strong: #fdba74;
+  --color-on-accent: #1a0a00;
+  --color-accent-soft: #33200f;
   --color-danger: #ff8f86;
   --color-danger-soft: #3b1d1d;
   --color-success: #7bd49d;
   --color-success-soft: #14301f;
   --color-warn: #e8b44e;
-  --color-brand: #0a1a3d;
-  --color-brand-bright: #102f66;
+  --color-brand: #0a0a0a;
+  --color-brand-bright: #1a1a1a;
   --color-on-brand: #ffffff;
-  --color-on-brand-muted: #bfd0ee;
+  --color-on-brand-muted: #cfcfcf;
   --color-highlight: #fb923c;
   --color-highlight-strong: #fdba74;
-  --color-on-highlight: #1f0f03;
+  --color-on-highlight: #1a0a00;
+  --color-orange: #ff782d;
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-lift: 0 8px 24px rgb(0 0 0 / 0.45);
@@ -92,7 +94,7 @@
   a,
   button,
   summary {
-    -webkit-tap-highlight-color: rgb(29 91 209 / 0.15);
+    -webkit-tap-highlight-color: rgb(194 65 12 / 0.15);
   }
   html.dark {
     color-scheme: dark;
@@ -132,8 +134,8 @@
     /* Bỏ độ trễ chờ "chạm hai lần để phóng to" của trình duyệt điện thoại: bấm nút phản hồi ngay. */
     touch-action: manipulation;
     border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    padding: 0.5rem 1.25rem;
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.4;
@@ -154,12 +156,11 @@
   .btn-primary {
     background-color: var(--color-accent);
     color: var(--color-on-accent);
-    box-shadow: 0 1px 2px rgb(15 27 45 / 0.18);
   }
   .btn-primary:hover:not(:disabled) {
     background-color: var(--color-accent-strong);
   }
-  /* Nút phụ: nền trắng, viền xám xanh; di chuột thì nền chìm xuống một bậc. */
+  /* Nút phụ (nút viền): nền trắng, viền xám; di chuột thì nền chìm xuống một bậc. */
   .btn-secondary {
     border-color: var(--color-line-strong);
     color: var(--color-ink);
@@ -197,7 +198,6 @@
   .btn-highlight {
     background-color: var(--color-highlight);
     color: var(--color-on-highlight);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
   }
   .btn-highlight:hover:not(:disabled) {
     background-color: var(--color-highlight-strong);
@@ -209,6 +209,25 @@
   }
   .btn-on-brand:hover:not(:disabled) {
     background-color: rgb(255 255 255 / 0.12);
+  }
+  /* Thẻ tab của trang khóa: một dải liền, tab đang chọn (aria-selected) nền xám nhạt chữ màu nhấn. */
+  .btn-tab {
+    flex: 1 1 0%;
+    border-radius: 0;
+    padding: 0.75rem 1rem;
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+  .btn-tab:hover:not(:disabled) {
+    background-color: var(--color-sunken);
+  }
+  .btn-tab[aria-selected="true"] {
+    background-color: var(--color-sunken);
+    color: var(--color-accent);
+  }
+  /* Nút lớn ở hero. */
+  .btn-hero {
+    padding-inline: 1.75rem;
   }
   /* Nút chọn nhóm chương trình dạng viên thuốc; đang chọn (aria-pressed) thì tô màu nổi bật. */
   .btn-pill {
@@ -262,7 +281,7 @@
     align-items: center;
     justify-content: center;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
+    border-radius: 9999px;
     color: var(--color-ink);
     background-color: var(--color-surface);
     cursor: pointer;
@@ -316,28 +335,25 @@
     text-decoration-thickness: 2px;
   }
 
-  /* Khối thương hiệu. Đầu trang, banner và chân trang luôn nền navy ở cả hai chế độ. */
-  .site-header,
-  .site-footer {
-    background-color: var(--color-brand);
-    color: var(--color-on-brand-muted);
+  /* Đầu trang: nền trắng, đường kẻ mảnh phía dưới. Chân trang: xám nhạt. */
+  .site-header {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-line);
   }
+  .site-footer {
+    background-color: var(--color-sunken);
+    color: var(--color-muted);
+  }
+  /* Dải tối phẳng (đầu trang khóa học, khung chat): xám gần đen, không chuyển sắc. */
   .brand-surface {
-    background-image: linear-gradient(120deg, var(--color-brand) 0%, var(--color-brand-bright) 100%);
+    background-color: var(--color-brand);
     color: var(--color-on-brand);
   }
   /* Kéo nền ra hết chiều ngang màn hình trong khi nội dung vẫn thẳng hàng với phần còn lại của trang. */
   .full-bleed {
     margin-inline: calc(50% - 50vw);
     padding-inline: calc(50vw - 50%);
-  }
-  .site-header .btn-icon {
-    border-color: rgb(255 255 255 / 0.3);
-    background-color: transparent;
-    color: var(--color-on-brand);
-  }
-  .site-header .btn-icon:hover:not(:disabled) {
-    background-color: rgb(255 255 255 / 0.12);
   }
   /* Nút mũi tên cạnh mục menu: không viền. */
   .site-header .btn-icon-plain {
@@ -346,7 +362,7 @@
   }
 
   .site-footer .link {
-    color: var(--color-on-brand);
+    color: var(--color-ink);
   }
 
   /* Dòng nhỏ phía trên tiêu đề hoặc tiêu đề cột ở chân trang. */
@@ -415,8 +431,8 @@
   outline-offset: 2px;
 }
 
-/* Trên nền navy viền focus xanh lam khó thấy: dùng viền trắng. */
-:where(.site-header, .site-footer, .brand-surface) :where(a, button, summary):focus-visible {
+/* Trên dải tối viền focus màu cam đậm khó thấy: dùng viền trắng. */
+:where(.brand-surface) :where(a, button, summary):focus-visible {
   outline-color: #ffffff;
 }
 

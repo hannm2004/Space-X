@@ -84,7 +84,7 @@ export default function LoginPage() {
           onChange={setPassword}
           autoComplete="current-password"
         />
-        <SubmitButton pending={submitting} label="Đăng nhập" pendingLabel="Đang đăng nhập..." />
+        <SubmitButton pending={submitting} label="Đăng nhập" pendingLabel="Đang đăng nhập..." fullWidth />
       </form>
       <GoogleSignIn label="Đăng nhập bằng Google" />
       <p className="mt-6 text-muted">

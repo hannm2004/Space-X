@@ -1,9 +1,10 @@
 import { Link, useParams } from 'react-router'
 import { SECONDARY } from '../buttons'
+import Breadcrumb from '../Breadcrumb'
 import { fetchCatalog } from '../catalogApi'
 import { ApiError } from '../client'
 import CourseCover from '../CourseCover'
-import { LEVEL_LABELS } from '../courseLabels'
+import { formatVnd, LEVEL_LABELS } from '../courseLabels'
 import CoursePurchasePanel from '../CoursePurchasePanel'
 import CourseProgressPanel from '../CourseProgressPanel'
 import LessonThumb from '../LessonThumb'
@@ -11,6 +12,7 @@ import LoadError from '../LoadError'
 import RelatedCourses from '../RelatedCourses'
 import { fetchLessons, type LessonSummary } from '../learningApi'
 import { fetchModules, type CourseModule } from '../moduleApi'
+import Tabs from '../Tabs'
 import { useAuth } from '../useAuth'
 import { useLoad } from '../useLoad'
 import { useMyCourses } from '../useMyCourses'
@@ -82,46 +84,52 @@ export default function CoursePage() {
     (auth.status === 'anonymous' ||
       (auth.status === 'authenticated' && auth.user.role !== 'ADMIN' && myCourses.state.kind === 'ok'))
 
+  const facts = course
+    ? [
+        LEVEL_LABELS[course.level],
+        course.lessonCount > 0 ? `${course.lessonCount} bài` : 'Sắp có bài',
+        ...(course.totalHours > 0 ? [`${course.totalHours} giờ`] : []),
+      ]
+    : []
+
   return (
     <>
-      {/* Đầu trang tràn viền: tên, mô tả và thông tin khóa bên trái, ảnh bìa bên phải (xếp dọc ở màn hẹp). Ảnh bìa khóa
-          công khai, khách cũng thấy. */}
-      <div className="full-bleed brand-surface -mt-8 py-8 sm:-mt-10 sm:py-10">
-        <Link to="/danh-sach-khoa-hoc" className="btn btn-on-brand btn-sm">
-          <span aria-hidden="true">← </span>Tất cả khóa học
-        </Link>
-        <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-center">
-          <div>
-            <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{title}</h1>
-            {!course && (
-              <p className="mt-4 max-w-2xl text-lg text-on-brand-muted">
-                Khóa học này đã ngừng bán; người còn quyền học vẫn học tiếp được.
-              </p>
-            )}
-            {course?.description && <p className="mt-4 max-w-2xl text-lg text-on-brand-muted">{course.description}</p>}
-            {course && (
-              <ul aria-label="Thông tin khóa học" className="mt-5 flex flex-wrap gap-2.5 text-sm font-semibold">
-                {[
-                  course.category.name,
-                  LEVEL_LABELS[course.level],
-                  course.lessonCount > 0 ? `${course.lessonCount} bài` : 'Sắp có bài',
-                  ...(course.totalHours > 0 ? [`${course.totalHours} giờ`] : []),
-                ].map((fact) => (
-                  <li key={fact} className="rounded-full bg-white/15 px-3 py-1">
-                    {fact}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <CourseCover slug={courseSlug} coverImageUrl={course?.coverImageUrl} className="rounded-xl shadow-lift" priority />
-        </div>
-      </div>
+      <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: 'Tất cả khóa học', to: '/danh-sach-khoa-hoc' }, { label: title }]} />
 
-      {/* Hai cột ở màn rộng: mục lục bài bên trái, tiến độ bên phải. Ở màn hẹp tiến độ lên trước danh sách. */}
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_19rem]">
-        <div className="lg:col-start-2 lg:row-start-1">
+      {/* Màn rộng: dải tối nằm sau hàng đầu của lưới; thẻ giá và tiến độ nằm cột phải, bắt đầu trong dải và chảy xuống dưới nó.
+          Màn hẹp: dải tối chỉ ôm phần tên khóa, thẻ nằm ngay dưới. */}
+      <div className="lg:grid lg:grid-cols-[1fr_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-10">
+        <div aria-hidden="true" className="full-bleed brand-surface hidden lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:block" />
+        <header className="full-bleed brand-surface py-8 sm:py-10 lg:relative lg:col-start-1 lg:row-start-1 lg:mx-0 lg:bg-transparent lg:px-0">
+          {course && (
+            <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">{course.category.name}</p>
+          )}
+          <h1 className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{title}</h1>
+          {!course && (
+            <p className="mt-4 max-w-2xl text-lg text-on-brand-muted">
+              Khóa học này đã ngừng bán; người còn quyền học vẫn học tiếp được.
+            </p>
+          )}
+          {course?.description && <p className="mt-3 max-w-2xl text-lg text-on-brand-muted">{course.description}</p>}
+          {course && (
+            <ul aria-label="Thông tin khóa học" className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+              <li className="sr-only">{course.category.name}</li>
+              {facts.map((fact) => (
+                <li key={fact} className="flex items-center gap-2">
+                  <span aria-hidden="true" className="size-2 rounded-full bg-orange" />
+                  {fact}
+                </li>
+              ))}
+            </ul>
+          )}
+        </header>
+
+        <aside aria-label="Mua hoặc học khóa này" className="mt-6 lg:relative lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-8">
           <div className="space-y-4 lg:sticky lg:top-24">
+            <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
+              {/* Ảnh bìa khóa công khai, khách cũng thấy. */}
+              <CourseCover slug={courseSlug} coverImageUrl={course?.coverImageUrl} priority />
+            </div>
             {course && (
               <CoursePurchasePanel
                 course={course}
@@ -133,55 +141,95 @@ export default function CoursePage() {
                 }}
               />
             )}
-            <CourseProgressPanel
-              progress={progress.state}
-              courseSlug={courseSlug}
-              onChanged={progress.reload}
-            />
+            <CourseProgressPanel progress={progress.state} courseSlug={courseSlug} onChanged={progress.reload} />
           </div>
-        </div>
+        </aside>
 
-        <div className="lg:col-start-1 lg:row-start-1">
-          <h2 className="text-2xl font-bold tracking-tight">Nội dung khóa học</h2>
-          {locked && lessons.length > 0 && <p className="mt-2 text-muted">Nội dung bài mở sau khi bạn mua khóa.</p>}
-          {lessons.length === 0 ? (
-            <p className="mt-4 text-muted">Khóa học này chưa có bài học nào.</p>
-          ) : (
-            groups.map((group, groupIndex) => {
-              // Số thứ tự chạy liên tục qua các module.
-              const offset = groups.slice(0, groupIndex).reduce((sum, g) => sum + g.lessons.length, 0)
-              return (
-                <section key={group.key} className="mt-4">
-                  {group.title && <h3 className="text-lg font-bold tracking-tight">{group.title}</h3>}
-                  <ol
-                    aria-label={group.title ?? undefined}
-                    className="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-card"
-                  >
-                    {group.lessons.map((lesson, index) => (
-                      <li key={lesson.id}>
-                        <Link
-                          to={`/bai/${encodeURIComponent(lesson.slug)}`}
-                          className="group grid grid-cols-[2.25rem_1fr_auto] items-center gap-x-4 px-4 py-4 hover:bg-sunken sm:px-5"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="grid size-9 place-items-center rounded-full bg-accent-soft text-sm font-semibold tabular-nums text-accent"
-                          >
-                            {offset + index + 1}
-                          </span>
-                          <span className="block">
-                            <span className="font-semibold group-hover:text-accent">{lesson.title}</span>
-                            {lesson.summary && <span className="mt-0.5 block text-sm text-muted">{lesson.summary}</span>}
-                          </span>
-                          {showCovers && <LessonThumb url={lesson.coverImageUrl} />}
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              )
-            })
-          )}
+        <div className="mt-8 lg:col-start-1 lg:row-start-2">
+          <Tabs
+            tabs={[
+              {
+                id: 'de-cuong',
+                label: 'Đề cương',
+                panel: (
+                  <div>
+                    <h2 className="sr-only">Nội dung khóa học</h2>
+                    {locked && lessons.length > 0 && <p className="px-4 py-3 text-muted sm:px-5">Nội dung bài mở sau khi bạn mua khóa.</p>}
+                    {lessons.length === 0 ? (
+                      <p className="p-4 text-muted sm:p-5">Khóa học này chưa có bài học nào.</p>
+                    ) : (
+                      groups.map((group, groupIndex) => {
+                        // Số thứ tự chạy liên tục qua các module.
+                        const offset = groups.slice(0, groupIndex).reduce((sum, g) => sum + g.lessons.length, 0)
+                        return (
+                          <section key={group.key}>
+                            {group.title && (
+                              <div className="flex items-baseline justify-between gap-3 border-t border-line bg-sunken px-4 py-2.5 first:border-t-0 sm:px-5">
+                                <h3 className="text-base font-bold tracking-tight">{group.title}</h3>
+                                <span className="text-sm text-muted">{group.lessons.length} bài</span>
+                              </div>
+                            )}
+                            <ol
+                              aria-label={group.title ?? undefined}
+                              className={`divide-y divide-line ${group.title || groupIndex > 0 || locked ? 'border-t border-line' : ''}`}
+                            >
+                              {group.lessons.map((lesson, index) => (
+                                <li key={lesson.id}>
+                                  <Link
+                                    to={`/bai/${encodeURIComponent(lesson.slug)}`}
+                                    className="group grid grid-cols-[2.25rem_1fr_auto] items-center gap-x-4 px-4 py-3.5 hover:bg-sunken sm:px-5"
+                                  >
+                                    <span
+                                      aria-hidden="true"
+                                      className="grid size-9 place-items-center rounded-full bg-accent-soft text-sm font-semibold tabular-nums text-accent"
+                                    >
+                                      {offset + index + 1}
+                                    </span>
+                                    <span className="block">
+                                      <span className="font-semibold group-hover:text-accent">{lesson.title}</span>
+                                      {lesson.summary && <span className="mt-0.5 block text-sm text-muted">{lesson.summary}</span>}
+                                    </span>
+                                    {showCovers && <LessonThumb url={lesson.coverImageUrl} />}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ol>
+                          </section>
+                        )
+                      })
+                    )}
+                  </div>
+                ),
+              },
+              {
+                id: 'tong-quan',
+                label: 'Tổng quan',
+                panel: (
+                  <div className="p-4 sm:p-6">
+                    <h2 className="sr-only">Tổng quan khóa học</h2>
+                    <p className="text-muted">{course?.description ?? 'Khóa học chưa có mô tả.'}</p>
+                    {course && (
+                      <dl className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                        {[
+                          ['Lĩnh vực', course.category.name],
+                          ['Trình độ', LEVEL_LABELS[course.level]],
+                          ['Số bài', course.lessonCount > 0 ? `${course.lessonCount} bài` : 'Sắp có bài'],
+                          ['Thời lượng', course.totalHours > 0 ? `${course.totalHours} giờ` : 'Đang cập nhật'],
+                          ['Hình thức', course.accessType === 'FREE' ? 'Miễn phí' : 'Trả phí'],
+                          ...(course.accessType === 'PAID' && course.tuitionVnd > 0 ? [['Học phí', formatVnd(course.tuitionVnd)]] : []),
+                        ].map(([term, value]) => (
+                          <div key={term} className="flex justify-between gap-4 border-b border-line pb-2">
+                            <dt className="text-muted">{term}</dt>
+                            <dd className="font-semibold">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                ),
+              },
+            ]}
+          />
         </div>
       </div>
 

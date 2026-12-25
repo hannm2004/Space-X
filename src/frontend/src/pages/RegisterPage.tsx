@@ -79,7 +79,7 @@ export default function RegisterPage() {
           onChange={setConfirmPassword}
           autoComplete="new-password"
         />
-        <SubmitButton pending={submitting} label="Đăng ký" pendingLabel="Đang đăng ký..." />
+        <SubmitButton pending={submitting} label="Đăng ký" pendingLabel="Đang đăng ký..." fullWidth />
       </form>
       <GoogleSignIn label="Đăng ký bằng Google" />
       <p className="mt-6 text-muted">

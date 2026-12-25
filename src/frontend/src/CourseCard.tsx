@@ -67,7 +67,7 @@ export default function CourseCard({ course, mine, heading: Heading }: Props) {
         <span className="relative block">
           {/* Ảnh bìa công khai (khách cũng thấy). Khóa chưa có ảnh thì CourseCover vẽ hình mặc định. */}
           <CourseCover slug={course.slug} coverImageUrl={course.coverImageUrl} />
-          <span className="absolute bottom-2 left-2 max-w-[85%] truncate rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-accent shadow-card">
+          <span className="absolute bottom-2 left-2 max-w-[85%] truncate rounded-full bg-surface px-3 py-1 text-xs font-semibold text-ink shadow-card">
             {course.category.name}
           </span>
         </span>
@@ -97,18 +97,21 @@ export default function CourseCard({ course, mine, heading: Heading }: Props) {
               ) : (
                 <span className="text-sm font-medium text-muted">Học phí đang cập nhật</span>
               )}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="size-5 shrink-0 text-accent transition group-hover:translate-x-1"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12h14 M13 6l6 6-6 6" />
-              </svg>
+              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent">
+                Xem khóa
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-4 transition group-hover:translate-x-1"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12h14 M13 6l6 6-6 6" />
+                </svg>
+              </span>
             </span>
           </span>
         </span>

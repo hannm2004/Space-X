@@ -83,13 +83,13 @@ describe('CoursePage — ảnh bìa khóa học', () => {
     expect(cover.querySelector('img')?.getAttribute('loading')).toBe('eager')
   })
 
-  it('khóa chưa có ảnh bìa thì đầu trang hiện hình mặc định', async () => {
+  it('khóa chưa có ảnh bìa riêng thì đầu trang hiện ảnh minh họa theo slug', async () => {
     fetchLessonsMock.mockResolvedValue([])
 
     renderCourse()
 
     await screen.findByRole('heading', { level: 1, name: 'Tin học 10' })
-    expect(screen.getAllByTestId('course-cover')[0].getAttribute('data-kind')).toBe('generated')
+    expect(screen.getAllByTestId('course-cover')[0].getAttribute('data-kind')).toBe('photo')
   })
 })
 
@@ -132,6 +132,32 @@ describe('CoursePage', () => {
     expect(thongTin.getByText('2 bài')).not.toBeNull()
     // Chưa nhập số giờ thì không ghi "0 giờ".
     expect(thongTin.queryByText('0 giờ')).toBeNull()
+  })
+
+  it('có hai tab: "Đề cương" mở sẵn, "Tổng quan" ghi mô tả và thông tin khóa', async () => {
+    fetchLessonsMock.mockResolvedValue([])
+
+    renderCourse()
+
+    await screen.findByRole('heading', { level: 1, name: 'Tin học 10' })
+    expect(screen.getByRole('tab', { name: 'Đề cương' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(screen.getByRole('tab', { name: 'Tổng quan' }))
+
+    const vung = within(screen.getByRole('tabpanel'))
+    expect(vung.getByText('Khóa học lớp 10')).not.toBeNull()
+    expect(vung.getByText('Lĩnh vực').nextElementSibling?.textContent).toBe('Khóa cho thiếu niên')
+    expect(vung.getByText('Trình độ').nextElementSibling?.textContent).toBe('Cơ bản')
+    expect(vung.getByText('Số bài').nextElementSibling?.textContent).toBe('2 bài')
+  })
+
+  it('có đường dẫn Trang chủ › Tất cả khóa học › tên khóa, mục cuối là trang đang mở', async () => {
+    fetchLessonsMock.mockResolvedValue([])
+
+    renderCourse()
+
+    const duongDan = within(await screen.findByRole('navigation', { name: 'Đường dẫn' }))
+    expect(duongDan.getByRole('link', { name: 'Trang chủ' }).getAttribute('href')).toBe('/')
+    expect(duongDan.getByText('Tin học 10').getAttribute('aria-current')).toBe('page')
   })
 
   it('có liên kết quay về danh sách khóa', async () => {
@@ -203,9 +229,10 @@ describe('CoursePage — ảnh bìa bài học', () => {
     const { container } = renderCourse('/khoa-hoc/tin-hoc-10', NGUOI_DUNG)
 
     await screen.findByText('Bài A')
-    expect(container.querySelectorAll('img')).toHaveLength(1)
-    expect(container.querySelector('img')?.getAttribute('src')).toBe('/api/images/5')
-    expect(container.querySelector('img')?.getAttribute('loading')).toBe('lazy')
+    // Chỉ xét ảnh trong đề cương (ảnh bìa khóa ở đầu trang là chuyện khác).
+    expect(container.querySelectorAll('ol img')).toHaveLength(1)
+    expect(container.querySelector('ol img')?.getAttribute('src')).toBe('/api/images/5')
+    expect(container.querySelector('ol img')?.getAttribute('loading')).toBe('lazy')
   })
 
   it('khách chưa đăng nhập không thấy ảnh bìa (ảnh chỉ xem được khi đã đăng nhập)', async () => {
@@ -214,6 +241,6 @@ describe('CoursePage — ảnh bìa bài học', () => {
     const { container } = renderCourse('/khoa-hoc/tin-hoc-10', ANONYMOUS)
 
     await screen.findByText('Bài A')
-    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('ol img')).toBeNull()
   })
 })

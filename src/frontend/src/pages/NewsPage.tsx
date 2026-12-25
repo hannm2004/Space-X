@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { ARTICLES } from '../newsData'
 import { formatDate } from '../newsDate'
+import NewsCover from '../NewsCover'
 import PageBanner from '../PageBanner'
 
 const NEWEST_FIRST = [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date))
@@ -19,9 +20,7 @@ export default function NewsPage() {
               to={`/tin-tuc/${article.slug}`}
               className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition hover:-translate-y-1 hover:border-accent hover:shadow-lift"
             >
-              <span className={`flex h-28 items-end bg-linear-to-br p-4 ${BANDS[index % BANDS.length]}`}>
-                <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white">{article.tag}</span>
-              </span>
+              <NewsCover slug={article.slug} tag={article.tag} fallback={`bg-linear-to-br ${BANDS[index % BANDS.length]}`} />
               <span className="flex flex-1 flex-col p-4">
                 <span className="text-sm text-muted">{formatDate(article.date)}</span>
                 <h2 className="mt-1 text-lg font-bold leading-snug group-hover:text-accent">{article.title}</h2>

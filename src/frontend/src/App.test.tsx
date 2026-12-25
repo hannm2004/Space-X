@@ -104,7 +104,7 @@ describe('App — định tuyến', () => {
   it('đường dẫn / hiện trang chủ', async () => {
     renderAt('/')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Khóa học Tin học tại SPACE-X' })).not.toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Ôn Tin học dễ hơn, học đến đâu chắc đến đó' })).not.toBeNull()
     expect(await screen.findByText('Hệ thống hoạt động bình thường')).not.toBeNull()
   })
 
@@ -163,28 +163,34 @@ describe('App — định tuyến', () => {
     expect(brand.textContent).not.toContain('Space-X')
   })
 
-  it('đầu trang nền navy ở cả hai chế độ nên dùng bản logo cho nền tối, là hình trang trí', () => {
+  it('đầu trang nền trắng dùng hai bản logo (nét tối cho chế độ sáng, nét sáng cho chế độ tối), là hình trang trí', () => {
     renderAt('/khong-co-trang-nay')
 
     const header = screen.getByRole('banner')
     expect(header.classList.contains('site-header')).toBe(true)
     const logos = within(header).getByRole('link', { name: /SPACE-X/ }).querySelectorAll('img')
-    expect(logos).toHaveLength(1)
-    expect(logos[0].getAttribute('src')).toBe('/logo-mark-on-dark.svg')
-    // Tên đã có bằng chữ ngay bên cạnh nên ảnh để alt rỗng, trình đọc màn hình không đọc hai lần.
-    expect(logos[0].getAttribute('alt')).toBe('')
-    // Có sẵn width/height để trình duyệt giữ chỗ, trang không nhảy khi ảnh tải xong.
-    expect(logos[0].getAttribute('width')).toBeTruthy()
-    expect(logos[0].getAttribute('height')).toBeTruthy()
+    expect(logos).toHaveLength(2)
+    expect([...logos].map((logo) => logo.getAttribute('src'))).toEqual(['/logo-mark.svg', '/logo-mark-on-dark.svg'])
+    for (const logo of logos) {
+      // Tên đã có bằng chữ ngay bên cạnh nên ảnh để alt rỗng, trình đọc màn hình không đọc hai lần.
+      expect(logo.getAttribute('alt')).toBe('')
+      // Có sẵn width/height để trình duyệt giữ chỗ, trang không nhảy khi ảnh tải xong.
+      expect(logo.getAttribute('width')).toBeTruthy()
+      expect(logo.getAttribute('height')).toBeTruthy()
+    }
+    // Chỉ một ảnh hiện ở mỗi chế độ: bản nét sáng ẩn ở chế độ sáng, bản nét tối ẩn ở chế độ tối.
+    expect(logos[0].className).toContain('dark:hidden')
+    expect(logos[1].className).toMatch(/\bhidden\b/)
+    expect(logos[1].className).toContain('dark:block')
   })
 
-  it('chân trang nền navy cũng dùng logo nền tối và tên SPACE-X', async () => {
+  it('chân trang xám nhạt cũng có hai bản logo và tên SPACE-X', async () => {
     renderAt('/khong-co-trang-nay')
 
     const footer = await screen.findByRole('contentinfo')
     expect(footer.classList.contains('site-footer')).toBe(true)
     expect(footer.querySelector('img[src="/logo-mark-on-dark.svg"]')).not.toBeNull()
-    expect(footer.querySelector('img[src="/logo-mark.svg"]')).toBeNull()
+    expect(footer.querySelector('img[src="/logo-mark.svg"]')).not.toBeNull()
     expect(within(footer).getByText('SPACE-X')).not.toBeNull()
   })
 
@@ -208,7 +214,7 @@ describe('App — định tuyến', () => {
     expect(brand.querySelector('[translate="no"]')).not.toBeNull()
   })
 
-  it('tìm bài từ trang chủ: nhập từ khóa, bấm Tìm, sang trang kết quả và thấy bài khớp', async () => {
+  it('tìm bài từ trang chủ: mở ô tìm ở đầu trang, nhập từ khóa, sang trang kết quả và thấy bài khớp', async () => {
     vi.mocked(searchLessons).mockResolvedValue({
       items: [{ id: 1, slug: 'thong-tin-va-du-lieu', title: 'Thông tin và dữ liệu', summary: null }],
       page: 0,
@@ -217,10 +223,11 @@ describe('App — định tuyến', () => {
     })
     renderAt('/')
 
-    fireEvent.change(await screen.findByRole('searchbox', { name: 'Từ khóa' }), {
-      target: { value: 'thông tin' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Tìm' }))
+    const header = await screen.findByRole('banner')
+    fireEvent.click(within(header).getByRole('button', { name: 'Tìm bài học' }))
+    const input = within(header).getByRole('combobox', { name: 'Tìm bài học' })
+    fireEvent.change(input, { target: { value: 'thông tin' } })
+    fireEvent.submit(input.closest('form') as HTMLFormElement)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Tìm bài học' })).not.toBeNull()
     expect(await screen.findByText('Tìm thấy 1 bài')).not.toBeNull()
@@ -384,7 +391,7 @@ describe('App — thanh điều hướng theo trạng thái đăng nhập', () =
     expect(await screen.findByRole('link', { name: 'Đăng nhập' })).not.toBeNull()
     expect(logout).toHaveBeenCalledTimes(1)
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Khóa học Tin học tại SPACE-X' }),
+      await screen.findByRole('heading', { level: 1, name: 'Ôn Tin học dễ hơn, học đến đâu chắc đến đó' }),
     ).not.toBeNull()
     expect(screen.queryByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeNull()
   })
@@ -531,7 +538,47 @@ describe('App — chân trang và trang chính sách', () => {
     expect(link.getAttribute('rel')).toContain('noopener')
   })
 
+  it('chân trang chỉ liệt kê lĩnh vực đang có khóa, nhóm trống không hiện', async () => {
+    vi.mocked(fetchCategories).mockResolvedValue([
+      { id: 4, slug: 'van-phong', name: 'Tin học văn phòng' },
+      { id: 5, slug: 'nhom-trong', name: 'Nhóm chưa có khóa' },
+    ])
+    vi.mocked(fetchCatalog).mockResolvedValue([
+      {
+        id: 3,
+        slug: 'excel-van-phong',
+        title: 'Excel văn phòng',
+        description: null,
+        lessonCount: 1,
+        category: { id: 4, slug: 'van-phong', name: 'Tin học văn phòng' },
+        level: 'BASIC',
+        totalHours: 0,
+        tuitionVnd: 0,
+        accessType: 'FREE',
+      },
+    ])
+    renderAt('/khong-co-trang-nay')
+
+    const footer = await screen.findByRole('contentinfo')
+    await within(footer).findByRole('link', { name: 'Tin học văn phòng' })
+    expect(within(footer).queryByRole('link', { name: 'Nhóm chưa có khóa' })).toBeNull()
+  })
+
   it('chân trang liệt kê nhóm chương trình, không còn dòng thử nghiệm và cột theo lớp', async () => {
+    vi.mocked(fetchCatalog).mockResolvedValue([
+      {
+        id: 3,
+        slug: 'excel-van-phong',
+        title: 'Excel văn phòng',
+        description: null,
+        lessonCount: 1,
+        category: { id: 4, slug: 'van-phong', name: 'Tin học văn phòng' },
+        level: 'BASIC',
+        totalHours: 0,
+        tuitionVnd: 0,
+        accessType: 'FREE',
+      },
+    ])
     renderAt('/khong-co-trang-nay')
 
     const footer = await screen.findByRole('contentinfo')
