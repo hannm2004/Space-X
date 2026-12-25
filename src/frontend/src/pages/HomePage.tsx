@@ -1,72 +1,38 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
-import { fetchCatalog, type CatalogCourse, type Category } from '../catalogApi'
+import { fetchCatalog, type CatalogCourse } from '../catalogApi'
 import CourseCard from '../CourseCard'
 import HeroArt from '../HeroArt'
-import { CategoryTiles, LatestNews, LearningSteps } from '../HomeSections'
+import { AssistantBanner, CategoryTiles, Counters, LatestNews, ResumeBand, WhatYouCanDo } from '../HomeSections'
 import LoadError from '../LoadError'
-import SearchForm from '../SearchForm'
-import SectionHeading from '../SectionHeading'
+import SectionHead from '../SectionHead'
 import { useAuth } from '../useAuth'
+import type { CourseProgress } from '../learningApi'
 import { useLoad } from '../useLoad'
 import { useMyProgress } from '../useMyProgress'
 import { HelpIcon } from '../icons'
 
 type Status = 'loading' | 'error' | 'ok'
 
-// Trang chủ chỉ giới thiệu hai hàng thẻ; đầy đủ và bộ lọc ở trang danh sách.
-const HOME_CARDS = 8
+// Trang chủ chỉ giới thiệu hai hàng thẻ (3 cột); đầy đủ và bộ lọc ở trang danh sách.
+const HOME_CARDS = 6
 
-// Các nhóm đang có khóa, theo thứ tự xuất hiện trong danh sách (nhóm rỗng không cần nút).
-function categoriesOf(courses: CatalogCourse[]): Category[] {
-  return [...new Map(courses.map((course) => [course.category.id, course.category])).values()]
-}
-
-// Banner đầu trang, tràn hết chiều ngang: lời giới thiệu, hai nút, ô tìm bài, số liệu thật và hình minh họa.
-function Hero({ courses }: { courses: CatalogCourse[] | null }) {
+// Banner đầu trang, nền nhạt: lời giới thiệu và một nút bên trái, hình minh họa bên phải.
+function Hero() {
   return (
-    <section className="full-bleed brand-surface -mt-8 py-8 sm:-mt-10 sm:py-10">
-      <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
+    <section className="full-bleed -mt-8 overflow-hidden bg-accent-soft py-10 sm:-mt-10 sm:py-14">
+      <div className="grid items-center gap-8 lg:grid-cols-2">
         <div>
-          <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
-            Trung tâm Tin học SPACE-X
-          </p>
-          <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-            Khóa học Tin học <span className="block text-[#ffb27a]">tại SPACE-X</span>
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            Ôn Tin học dễ hơn, học đến đâu chắc đến đó
           </h1>
-          <p className="mt-4 max-w-xl text-lg text-on-brand-muted">
-            Xem chương trình, học phí và thời lượng từng khóa. Học viên đọc học liệu trực tuyến và theo dõi tiến độ của
-            mình.
+          <p className="mt-4 max-w-xl text-lg text-muted">
+            Bài viết ngắn có ví dụ, câu hỏi tự kiểm tra và trợ lý AI trả lời kèm nguồn trích dẫn. Dành cho học sinh ôn Tin
+            học và người mới học Python, SQL, Excel.
           </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link to="/#khoa-hoc" className="btn btn-highlight">
-              Xem khóa học
-            </Link>
-            <Link to="/danh-sach-khoa-hoc" className="btn btn-on-brand">
-              Lọc theo nhu cầu
-            </Link>
-          </div>
-          <section aria-labelledby="search-title" className="mt-5 max-w-xl">
-            <h2 id="search-title" className="sr-only">
-              Tìm bài học
-            </h2>
-            <SearchForm onBrand />
-          </section>
-          {courses && (
-            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
-              {[
-                [`${courses.length} khóa học`, 'đang mở'],
-                [`${categoriesOf(courses).length} nhóm chương trình`, 'chọn theo nhu cầu'],
-                [`${courses.reduce((sum, course) => sum + course.lessonCount, 0)} bài học`, 'học liệu đã đăng'],
-              ].map(([value, label]) => (
-                // Đọc theo thứ tự thuật ngữ rồi định nghĩa (dt trước dd); flex-col-reverse đảo lại để số nổi bật ở trên.
-                <div key={label} className="flex flex-col-reverse border-l-4 border-highlight pl-3">
-                  <dt className="text-xs text-on-brand-muted">{label}</dt>
-                  <dd className="whitespace-nowrap text-lg font-bold">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          <Link to="/#khoa-hoc" className="btn btn-primary mt-7 px-7">
+            Xem khóa học
+          </Link>
         </div>
         <HeroArt className="mx-auto hidden w-full max-w-lg lg:block" />
       </div>
@@ -74,100 +40,34 @@ function Hero({ courses }: { courses: CatalogCourse[] | null }) {
   )
 }
 
-function Courses({ courses, status, onReload }: { courses: CatalogCourse[] | null; status: Status; onReload: () => void }) {
-  const progress = useMyProgress()
-  // Tiến độ chỉ là phần phụ: chưa đăng nhập, đang tải hoặc lỗi thì thẻ khóa hiện như cũ, không báo lỗi.
-  const mine = progress.state.kind === 'ok' ? (progress.state.data ?? []) : []
-  // null là "Tất cả".
-  const [selected, setSelected] = useState<Category | null>(null)
+// Khóa nổi bật: ba cột; đầy đủ và bộ lọc ở trang danh sách.
+function Courses({
+  courses,
+  mine,
+  status,
+  onReload,
+}: {
+  courses: CatalogCourse[] | null
+  mine: CourseProgress[]
+  status: Status
+  onReload: () => void
+}) {
   // Khóa trả phí đứng trước (giống menu "Khóa học"); trong mỗi loại giữ thứ tự do Admin đặt.
-  const shown = (courses ?? [])
-    .filter((course) => selected === null || course.category.id === selected.id)
-    .sort((a, b) => Number(a.accessType === 'FREE') - Number(b.accessType === 'FREE'))
-  const listPath = selected ? `/danh-sach-khoa-hoc?nhom=${encodeURIComponent(selected.slug)}` : '/danh-sach-khoa-hoc'
+  const shown = [...(courses ?? [])].sort((a, b) => Number(a.accessType === 'FREE') - Number(b.accessType === 'FREE'))
 
   return (
-    <section id="khoa-hoc" aria-labelledby="courses-title" className="mt-12 scroll-mt-24 sm:mt-16">
-      <SectionHeading id="courses-title" title="Khóa học" subtitle="Chọn nhóm chương trình để xem các khóa đang mở." />
+    <section id="khoa-hoc" aria-labelledby="courses-title" className="mt-14 scroll-mt-24 sm:mt-16">
+      <SectionHead id="courses-title" title="Khóa học nổi bật" subtitle="Chọn khóa phù hợp, xem đề cương và học phí trước khi quyết định." to="/danh-sach-khoa-hoc" />
       {status === 'loading' && <p className="mt-4 text-muted">Đang tải danh sách khóa học...</p>}
       {status === 'error' && <LoadError message="Không tải được danh sách khóa học." onRetry={onReload} />}
       {status === 'ok' && courses?.length === 0 && <p className="mt-4 text-muted">Chưa có khóa học nào.</p>}
       {status === 'ok' && courses !== null && courses.length > 0 && (
-        <>
-          <div role="group" aria-label="Chọn nhóm chương trình" className="mt-7 flex flex-wrap justify-center gap-2.5">
-            {[null, ...categoriesOf(courses)].map((category) => {
-              const pressed = (selected?.id ?? null) === (category?.id ?? null)
-              return (
-                // Nút đang chọn được tô theo aria-pressed (index.css), đồng thời trình đọc màn hình biết nút nào đang bật.
-                <button
-                  key={category?.id ?? 0}
-                  type="button"
-                  aria-pressed={pressed}
-                  onClick={() => setSelected(category)}
-                  className="btn btn-pill"
-                >
-                  {category?.name ?? 'Tất cả'}
-                </button>
-              )
-            })}
-          </div>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {shown.slice(0, HOME_CARDS).map((course) => (
-              <CourseCard
-                key={course.id}
-                course={course}
-                heading="h3"
-                mine={mine.find((p) => p.courseSlug === course.slug)}
-              />
-            ))}
-          </ul>
-          <p className="mt-8 text-center">
-            <Link to={listPath} className="btn btn-primary">
-              {shown.length > HOME_CARDS ? `Xem tất cả ${shown.length} khóa học` : 'Lọc và so sánh khóa học'}
-            </Link>
-          </p>
-        </>
+        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.slice(0, HOME_CARDS).map((course) => (
+            <CourseCard key={course.id} course={course} heading="h3" mine={mine.find((p) => p.courseSlug === course.slug)} />
+          ))}
+        </ul>
       )}
-    </section>
-  )
-}
-
-// Biểu tượng nét mảnh 24x24 cho ba ô; chỉ trang trí nên ẩn với trình đọc màn hình.
-const FEATURES: { title: string; text: string; icon: ReactNode }[] = [
-  {
-    title: 'Bài viết ngắn gọn',
-    text: 'Mỗi bài có ví dụ, bảng và mã mẫu, đọc được trên điện thoại.',
-    icon: <path d="M6 3h8l5 5v13H6z M14 3v5h5 M9 13h6 M9 17h6" />,
-  },
-  {
-    title: 'Lưu tiến độ học',
-    text: 'Đánh dấu bài đã hoàn thành, xem phần trăm của từng khóa và bấm Học tiếp để vào đúng bài đang dở.',
-    icon: <path d="M4 20h16 M7 20v-7 M12 20V5 M17 20v-10" />,
-  },
-  {
-    title: 'Tìm kiếm toàn bộ bài',
-    text: 'Gõ từ khóa ở ô tìm kiếm, gợi ý hiện ngay trong lúc bạn gõ.',
-    icon: <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16 16l4 4" />,
-  },
-]
-
-function Features() {
-  return (
-    <section aria-labelledby="features-title" className="mt-16 sm:mt-20">
-      <SectionHeading id="features-title" title="Học liệu trực tuyến" subtitle="Ôn lại bài bất cứ lúc nào." />
-      <ul className="mt-8 grid gap-5 sm:grid-cols-3">
-        {FEATURES.map(({ title, text, icon }) => (
-          <li key={title} className="rounded-xl border border-line bg-surface p-6 text-center shadow-card">
-            <span aria-hidden="true" className="brand-surface mx-auto grid size-14 place-items-center rounded-2xl">
-              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                {icon}
-              </svg>
-            </span>
-            <h3 className="mt-4 font-semibold leading-snug">{title}</h3>
-            <p className="mt-2 text-sm text-muted">{text}</p>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
@@ -203,27 +103,27 @@ function Faq() {
     ],
   ]
   return (
-    <section id="hoi-dap" aria-labelledby="faq-title" className="mt-16 scroll-mt-20 sm:mt-20">
-      <SectionHeading id="faq-title" title="Câu hỏi thường gặp" />
+    <section id="hoi-dap" aria-labelledby="faq-title" className="mt-14 scroll-mt-20 sm:mt-16">
+      <SectionHead id="faq-title" title="Câu hỏi thường gặp" />
       <div className="mt-8 grid items-start gap-5 lg:grid-cols-[18rem_1fr]">
-        <div className="brand-surface rounded-xl p-6 shadow-card lg:sticky lg:top-40">
-          <span aria-hidden="true" className="grid size-12 place-items-center rounded-xl border border-white/30">
+        <div className="rounded-2xl border border-line bg-sunken p-6 lg:sticky lg:top-40">
+          <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-accent-soft text-orange">
             <HelpIcon />
           </span>
           <p className="mt-4 text-lg font-bold leading-snug">Chưa thấy câu trả lời?</p>
-          <p className="mt-2 text-sm text-on-brand-muted">Xem hướng dẫn chi tiết hoặc trang liên hệ của trung tâm.</p>
+          <p className="mt-2 text-sm text-muted">Xem hướng dẫn chi tiết hoặc trang liên hệ của trung tâm.</p>
           <div className="mt-5 flex flex-col gap-3">
-            <Link to="/huong-dan-thanh-toan" className="btn btn-highlight">
+            <Link to="/huong-dan-thanh-toan" className="btn btn-primary">
               Cách mua khóa học
             </Link>
-            <Link to="/lien-he" className="btn btn-on-brand">
+            <Link to="/lien-he" className="btn btn-secondary">
               Liên hệ trung tâm
             </Link>
           </div>
         </div>
         <div className="space-y-3">
           {items.map(([question, answer], index) => (
-            <details key={question} className="group rounded-xl border border-line bg-surface px-5 py-4 shadow-card open:border-accent">
+            <details key={question} className="group rounded-2xl border border-line bg-surface px-5 py-4 open:border-accent">
               <summary className="flex cursor-pointer list-none items-center gap-4 font-semibold">
                 <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-sm text-accent">
                   {index + 1}
@@ -257,19 +157,19 @@ function SignUpBand() {
   return (
     <section
       aria-labelledby="cta-title"
-      className="brand-surface mt-16 rounded-2xl px-6 py-10 shadow-lift sm:mt-20 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10"
+      className="mt-14 rounded-3xl bg-accent-soft px-6 py-10 sm:mt-16 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10"
     >
       <div>
         <h2 id="cta-title" className="text-2xl font-bold tracking-tight">
           Tạo tài khoản học viên
         </h2>
-        <p className="mt-1">Một phút là xong, dùng để đọc bài và lưu tiến độ.</p>
+        <p className="mt-1 text-muted">Một phút là xong, dùng để đọc bài và lưu tiến độ.</p>
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-4 sm:mt-0">
-        <Link to="/dang-ky" className="btn btn-highlight">
+        <Link to="/dang-ky" className="btn btn-primary">
           Tạo tài khoản
         </Link>
-        <Link to="/dang-nhap" className="text-sm font-semibold underline underline-offset-4">
+        <Link to="/dang-nhap" className="link text-sm font-semibold">
           Đã có tài khoản? Đăng nhập
         </Link>
       </div>
@@ -287,13 +187,18 @@ export default function HomePage() {
   }, [hash])
 
   const courses = state.kind === 'ok' ? state.data : null
+  // Tiến độ chỉ là phần phụ: chưa đăng nhập, đang tải hoặc lỗi thì không có "Học tiếp" và thẻ khóa hiện như cũ, không báo lỗi.
+  const progress = useMyProgress()
+  const mine = progress.state.kind === 'ok' ? (progress.state.data ?? []) : []
   return (
     <>
-      <Hero courses={courses} />
-      <Courses courses={courses} status={state.kind} onReload={reload} />
+      <Hero />
+      <ResumeBand progress={mine} />
       {courses && <CategoryTiles courses={courses} />}
-      <LearningSteps />
-      <Features />
+      <Courses courses={courses} mine={mine} status={state.kind} onReload={reload} />
+      <AssistantBanner />
+      {courses && <Counters courses={courses} />}
+      <WhatYouCanDo />
       <LatestNews />
       <Faq />
       <SignUpBand />

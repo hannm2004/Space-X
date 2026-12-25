@@ -53,6 +53,11 @@ export function askAboutLesson(text: string) {
   emit()
 }
 
+// Mở khung chat từ nơi khác (banner trợ lý ở trang chủ), không điền sẵn câu hỏi.
+export function openAssistant() {
+  askAboutLesson('')
+}
+
 export function useAssistantDraft(): { id: number; text: string } | null {
   return useSyncExternalStore(subscribe, () => draft)
 }

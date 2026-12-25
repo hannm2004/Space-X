@@ -1,10 +1,13 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { openAssistant } from './assistantContext'
 import { fetchCategories, type CatalogCourse } from './catalogApi'
-import { CategoryTiles, LatestNews, LearningSteps } from './HomeSections'
+import type { CourseProgress } from './learningApi'
+import { AssistantBanner, CategoryTiles, Counters, LatestNews, ResumeBand, WhatYouCanDo } from './HomeSections'
 
 vi.mock('./catalogApi', () => ({ fetchCatalog: vi.fn(), fetchCategories: vi.fn() }))
+vi.mock('./assistantContext', () => ({ openAssistant: vi.fn() }))
 
 const NHOM = [
   { id: 1, slug: 'lap-trinh', name: 'Lập trình' },
@@ -23,13 +26,14 @@ beforeEach(() => {
 describe('CategoryTiles', () => {
   const khoa = [{ category: NHOM[0] }, { category: NHOM[0] }] as CatalogCourse[]
 
-  it('mỗi lĩnh vực là một ô dẫn tới danh sách đã lọc, kèm số khóa thật', async () => {
+  it('mỗi lĩnh vực đang có khóa là một ô dẫn tới danh sách đã lọc, kèm số khóa thật; lĩnh vực chưa có khóa không hiện', async () => {
     ve(<CategoryTiles courses={khoa} />)
 
     const lapTrinh = await screen.findByRole('link', { name: /Lập trình/ })
     expect(lapTrinh.getAttribute('href')).toBe('/danh-sach-khoa-hoc?nhom=lap-trinh')
     expect(within(lapTrinh).getByText('2 khóa học')).not.toBeNull()
-    expect(within(screen.getByRole('link', { name: /Thiết kế web/ })).getByText('Chưa có khóa')).not.toBeNull()
+    expect(screen.queryByRole('link', { name: /Thiết kế web/ })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Tất cả' }).getAttribute('href')).toBe('/danh-sach-khoa-hoc')
   })
 
   it('không tải được lĩnh vực thì ẩn cả mục, không báo lỗi', async () => {
@@ -42,17 +46,71 @@ describe('CategoryTiles', () => {
   })
 })
 
-describe('LearningSteps', () => {
-  it('nói bốn bước học theo đúng thứ tự', () => {
-    ve(<LearningSteps />)
+describe('WhatYouCanDo', () => {
+  it('nêu bốn việc làm được theo đúng thứ tự và có nút tới danh sách khóa', () => {
+    ve(<WhatYouCanDo />)
 
-    const buoc = within(screen.getByRole('list', { name: 'Các bước học' })).getAllByRole('listitem')
-    expect(buoc.map((li) => li.querySelector('h3')?.textContent)).toEqual([
-      'Chọn khóa học',
-      'Ghi danh',
-      'Đọc bài và làm bài tập',
-      'Theo dõi tiến độ',
+    const muc = within(screen.getByRole('list', { name: 'Các việc làm được' })).getAllByRole('listitem')
+    expect(muc.map((li) => li.textContent)).toEqual([
+      'Đọc bài ngắn có ví dụ, bảng và mã mẫu, cả trên điện thoại.',
+      'Tự kiểm tra bằng câu hỏi trắc nghiệm cuối bài (hiện có ở một số bài).',
+      'Lưu tiến độ và bấm "Học tiếp" để vào đúng bài đang dở.',
+      'Hỏi trợ lý AI khi vướng, câu trả lời kèm nguồn trích dẫn từ bài học.',
     ])
+    expect(screen.getByRole('link', { name: 'Xem tất cả khóa học' }).getAttribute('href')).toBe('/danh-sach-khoa-hoc')
+  })
+})
+
+describe('AssistantBanner', () => {
+  it('nút "Hỏi trợ lý" mở khung chat', () => {
+    ve(<AssistantBanner />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hỏi trợ lý' }))
+
+    expect(openAssistant).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Counters', () => {
+  it('đếm khóa, lĩnh vực, bài và khóa miễn phí từ dữ liệu thật', () => {
+    const khoa = [
+      { category: NHOM[0], lessonCount: 4, accessType: 'FREE' },
+      { category: NHOM[0], lessonCount: 3, accessType: 'PAID' },
+      { category: NHOM[1], lessonCount: 5, accessType: 'FREE' },
+    ] as CatalogCourse[]
+    ve(<Counters courses={khoa} />)
+
+    const so = (nhan: string) => screen.getByText(nhan).nextElementSibling?.textContent
+    expect(so('khóa học đang mở')).toBe('3')
+    expect(so('lĩnh vực có khóa học')).toBe('2')
+    expect(so('bài học đã đăng')).toBe('12')
+    expect(so('khóa học miễn phí')).toBe('2')
+  })
+})
+
+describe('ResumeBand', () => {
+  const tienDo = (them: Partial<CourseProgress>): CourseProgress => ({
+    courseId: 1,
+    courseSlug: 'a',
+    courseTitle: 'Khóa A',
+    completedLessons: 0,
+    totalLessons: 4,
+    percent: 0,
+    continueLesson: { id: 1, slug: 'bai-1', title: 'Bài 1' },
+    ...them,
+  })
+
+  it('ưu tiên khóa đã học dở và dẫn thẳng tới bài tiếp theo', () => {
+    ve(<ResumeBand progress={[tienDo({ courseTitle: 'Chưa học' }), tienDo({ courseTitle: 'Học dở', completedLessons: 2, percent: 50, continueLesson: { id: 3, slug: 'bai-3', title: 'Bài 3' } })]} />)
+
+    expect(screen.getByText(/Học dở · 2\/4 bài hoàn thành/)).not.toBeNull()
+    expect(screen.getByRole('link', { name: 'Vào học tiếp' }).getAttribute('href')).toBe('/bai/bai-3')
+  })
+
+  it('không hiện khi mọi khóa đã học xong hoặc không có bài nào để học tiếp', () => {
+    const { container } = ve(<ResumeBand progress={[tienDo({ percent: 100, completedLessons: 4, continueLesson: null })]} />)
+
+    expect(container.textContent).toBe('')
   })
 })
 
@@ -63,6 +121,6 @@ describe('LatestNews', () => {
     const links = within(screen.getByRole('list', { name: 'Tin mới' })).getAllByRole('link')
     expect(links).toHaveLength(3)
     for (const link of links) expect(link.getAttribute('href')).toMatch(/^\/tin-tuc\//)
-    expect(screen.getByRole('link', { name: 'Xem tất cả tin' }).getAttribute('href')).toBe('/tin-tuc')
+    expect(screen.getByRole('link', { name: 'Tất cả' }).getAttribute('href')).toBe('/tin-tuc')
   })
 })
