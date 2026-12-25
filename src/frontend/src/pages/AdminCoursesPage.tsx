@@ -348,10 +348,12 @@ function CourseRow({ course, categories, onChanged }: CourseRowProps) {
         />
       ) : (
         <div className="flex flex-col gap-4 sm:flex-row">
-          {/* Ảnh bìa hiện cho mọi khóa: ảnh đã tải lên, hoặc hình mặc định khi chưa có. */}
+          {/* Ảnh bìa hiện cho mọi khóa: ảnh đã tải lên, hoặc hình mặc định khi chưa có (không lấy ảnh minh họa của trang
+              công khai, để Admin thấy đúng khóa nào chưa tải ảnh). */}
           <CourseCover
             slug={course.slug}
             coverImageUrl={course.coverImageUrl}
+            sitePhoto={false}
             className="w-full shrink-0 rounded-lg border border-line sm:w-44 sm:self-start"
           />
           <div className="min-w-0 flex-1">

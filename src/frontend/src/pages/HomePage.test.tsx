@@ -98,6 +98,13 @@ describe('HomePage', () => {
     renderHome()
 
     expect(screen.getByRole('link', { name: 'Xem khóa học' }).getAttribute('href')).toBe('/#khoa-hoc')
+    const anh = screen.getByTestId('hero-photo')
+    expect(anh.getAttribute('aria-hidden')).toBe('true')
+    expect(anh.getAttribute('src')).toBe('/minh-hoa/hero.webp')
+    expect(anh.getAttribute('loading')).toBeNull()
+    expect(anh.getAttribute('width')).toBe('1200')
+    // Ảnh lỗi thì quay về hình vẽ.
+    fireEvent.error(anh)
     expect(screen.getByTestId('hero-art').getAttribute('aria-hidden')).toBe('true')
   })
 

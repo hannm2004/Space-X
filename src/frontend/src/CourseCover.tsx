@@ -5,12 +5,29 @@ type Props = {
   /** Ảnh bìa do Admin tải lên; thiếu hoặc null thì vẽ hình mặc định. */
   coverImageUrl?: string | null
   className?: string
+  /** Có ảnh minh họa theo slug thì dùng khi khóa chưa có ảnh bìa riêng. Trang quản trị tắt để thấy đúng khóa nào chưa tải ảnh. */
+  sitePhoto?: boolean
   /** Ảnh nằm ở màn hình đầu (đầu trang khóa): tải ngay và ưu tiên cao. Mặc định tải lười cho ảnh nằm dưới. */
   priority?: boolean
 }
 
 const WIDTH = 320
 const HEIGHT = 180
+
+// Ảnh minh họa chụp sẵn (public/minh-hoa/<slug>.webp, nguồn ghi ở docs/NGUON-ANH.md). Chỉ liệt kê khóa có file để
+// không gọi đường dẫn không có.
+const SITE_PHOTOS = new Set([
+  'tin-hoc-6',
+  'tin-hoc-7',
+  'tin-hoc-8',
+  'tin-hoc-9',
+  'tin-hoc-10',
+  'tin-hoc-11',
+  'tin-hoc-12',
+  'python-co-ban',
+  'sql-nhap-mon',
+  'excel-van-phong',
+])
 
 // Cặp màu chuyển sắc của hình mặc định; chữ và hình trắng đọc được trên cả sáu.
 const PALETTES: [string, string][] = [
@@ -127,31 +144,41 @@ function GeneratedCover({ slug }: { slug: string }) {
   )
 }
 
-// Ảnh bìa khóa học, tỉ lệ 16:9. Ảnh là phần trang trí (tên khóa luôn nằm ngay cạnh) nên alt để trống.
-export default function CourseCover({ slug, coverImageUrl = null, className = '', priority = false }: Props) {
-  // Nhớ đường dẫn đã lỗi để chuyển sang hình mặc định; đổi sang đường dẫn mới thì thử lại.
-  const [failedUrl, setFailedUrl] = useState<string | null>(null)
-  const showImage = coverImageUrl !== null && coverImageUrl !== failedUrl
+// Ảnh bìa khóa học, tỉ lệ 16:9, chọn theo thứ tự: ảnh Admin tải lên, rồi ảnh minh họa theo slug, rồi hình vẽ mặc định
+// (khi thiếu hoặc ảnh lỗi). Ảnh là phần trang trí (tên khóa luôn nằm ngay cạnh) nên alt để trống.
+export default function CourseCover({ slug, coverImageUrl = null, sitePhoto = true, className = '', priority = false }: Props) {
+  // Nhớ các đường dẫn đã lỗi để chuyển sang nguồn kế tiếp; đổi sang đường dẫn mới thì thử lại.
+  const [failed, setFailed] = useState<string[]>([])
+  const photoUrl = sitePhoto && SITE_PHOTOS.has(slug) ? `/minh-hoa/${slug}.webp` : null
+  const candidates = [coverImageUrl, photoUrl].filter((url): url is string => url !== null && !failed.includes(url))
+  const src = candidates[0] ?? null
+  const kind = src === null ? 'generated' : src === photoUrl ? 'photo' : 'image'
+  const grade = kind === 'photo' ? /^tin-hoc-(\d+)$/.exec(slug) : null
   return (
-    <div
-      data-testid="course-cover"
-      data-kind={showImage ? 'image' : 'generated'}
-      className={`aspect-video overflow-hidden bg-sunken ${className}`}
-    >
-      {showImage ? (
+    <div data-testid="course-cover" data-kind={kind} className={`relative aspect-video overflow-hidden bg-sunken ${className}`}>
+      {src !== null ? (
         <img
-          src={coverImageUrl}
+          src={src}
           alt=""
           width={WIDTH}
           height={HEIGHT}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           decoding="async"
-          onError={() => setFailedUrl(coverImageUrl)}
+          onError={() => setFailed((list) => [...list, src])}
           className="h-full w-full object-cover"
         />
       ) : (
         <GeneratedCover slug={slug} />
+      )}
+      {/* Khóa phổ thông giữ nhãn lớp trên ảnh chụp, như hình vẽ mặc định. */}
+      {grade && (
+        <span
+          data-testid="cover-label"
+          className="absolute left-3 top-3 rounded-full bg-surface px-3 py-1 text-sm font-bold text-ink shadow-card"
+        >
+          {`Lớp ${grade[1]}`}
+        </span>
       )}
     </div>
   )

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { fetchCategories, type CatalogCourse } from './catalogApi'
 import { openAssistant } from './assistantContext'
 import ProgressBar from './ProgressBar'
+import NewsCover from './NewsCover'
 import SectionHead from './SectionHead'
 import type { CourseProgress } from './learningApi'
 import { ARTICLES } from './newsData'
@@ -222,9 +223,7 @@ export function LatestNews(): ReactNode {
               to={`/tin-tuc/${article.slug}`}
               className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition hover:-translate-y-1 hover:shadow-lift"
             >
-              <span className="flex items-end bg-accent-soft px-5 pb-4 pt-10">
-                <span className="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-ink shadow-card">{article.tag}</span>
-              </span>
+              <NewsCover slug={article.slug} tag={article.tag} fallback="bg-accent-soft" />
               <span className="flex flex-1 flex-col p-5">
                 <span className="font-bold leading-snug group-hover:text-accent">{article.title}</span>
                 <span className="mt-2 line-clamp-3 text-sm text-muted">{article.summary}</span>

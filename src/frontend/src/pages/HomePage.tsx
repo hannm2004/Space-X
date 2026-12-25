@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { fetchCatalog, type CatalogCourse } from '../catalogApi'
 import { featured } from '../featuredCourses'
@@ -18,6 +18,26 @@ type Status = 'loading' | 'error' | 'ok'
 // Trang chủ chỉ giới thiệu hai hàng thẻ (3 cột); đầy đủ và bộ lọc ở trang danh sách.
 const HOME_CARDS = 6
 
+// Ảnh chụp bàn học ở banner (nguồn ghi ở docs/NGUON-ANH.md). Là ảnh đầu trang nên tải ngay; lỗi thì dùng hình vẽ.
+function HeroPhoto() {
+  const [failed, setFailed] = useState(false)
+  if (failed) return <HeroArt className="mx-auto hidden w-full max-w-lg lg:block" />
+  return (
+    <img
+      data-testid="hero-photo"
+      src="/minh-hoa/hero.webp"
+      alt=""
+      aria-hidden="true"
+      width={1200}
+      height={800}
+      fetchPriority="high"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className="mx-auto aspect-[3/2] w-full max-w-xl rounded-3xl object-cover shadow-lift"
+    />
+  )
+}
+
 // Banner đầu trang, nền nhạt: lời giới thiệu và một nút bên trái, hình minh họa bên phải.
 function Hero() {
   return (
@@ -35,7 +55,7 @@ function Hero() {
             Xem khóa học
           </Link>
         </div>
-        <HeroArt className="mx-auto hidden w-full max-w-lg lg:block" />
+        <HeroPhoto />
       </div>
     </section>
   )

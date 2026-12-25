@@ -83,13 +83,13 @@ describe('CoursePage — ảnh bìa khóa học', () => {
     expect(cover.querySelector('img')?.getAttribute('loading')).toBe('eager')
   })
 
-  it('khóa chưa có ảnh bìa thì đầu trang hiện hình mặc định', async () => {
+  it('khóa chưa có ảnh bìa riêng thì đầu trang hiện ảnh minh họa theo slug', async () => {
     fetchLessonsMock.mockResolvedValue([])
 
     renderCourse()
 
     await screen.findByRole('heading', { level: 1, name: 'Tin học 10' })
-    expect(screen.getAllByTestId('course-cover')[0].getAttribute('data-kind')).toBe('generated')
+    expect(screen.getAllByTestId('course-cover')[0].getAttribute('data-kind')).toBe('photo')
   })
 })
 
@@ -229,9 +229,10 @@ describe('CoursePage — ảnh bìa bài học', () => {
     const { container } = renderCourse('/khoa-hoc/tin-hoc-10', NGUOI_DUNG)
 
     await screen.findByText('Bài A')
-    expect(container.querySelectorAll('img')).toHaveLength(1)
-    expect(container.querySelector('img')?.getAttribute('src')).toBe('/api/images/5')
-    expect(container.querySelector('img')?.getAttribute('loading')).toBe('lazy')
+    // Chỉ xét ảnh trong đề cương (ảnh bìa khóa ở đầu trang là chuyện khác).
+    expect(container.querySelectorAll('ol img')).toHaveLength(1)
+    expect(container.querySelector('ol img')?.getAttribute('src')).toBe('/api/images/5')
+    expect(container.querySelector('ol img')?.getAttribute('loading')).toBe('lazy')
   })
 
   it('khách chưa đăng nhập không thấy ảnh bìa (ảnh chỉ xem được khi đã đăng nhập)', async () => {
@@ -240,6 +241,6 @@ describe('CoursePage — ảnh bìa bài học', () => {
     const { container } = renderCourse('/khoa-hoc/tin-hoc-10', ANONYMOUS)
 
     await screen.findByText('Bài A')
-    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('ol img')).toBeNull()
   })
 })

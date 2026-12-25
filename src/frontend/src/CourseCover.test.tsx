@@ -36,15 +36,15 @@ describe('CourseCover', () => {
   })
 
   const nhan = (slug: string) =>
-    render(<CourseCover slug={slug} />).container.querySelector('[data-testid="cover-label"]')?.textContent
+    render(<CourseCover slug={slug} sitePhoto={false} />).container.querySelector('[data-testid="cover-label"]')?.textContent
 
   it('chưa có ảnh bìa thì hiện hình mặc định mang tên trung tâm và nhãn đọc được của khóa', () => {
-    const { container } = render(<CourseCover slug="tin-hoc-10" coverImageUrl={null} />)
+    const { container } = render(<CourseCover slug="tin-hoc-5" coverImageUrl={null} />)
 
     expect(container.querySelector('img')).toBeNull()
     expect(cover(container).dataset.kind).toBe('generated')
     expect(cover(container).textContent).toContain('SPACE-X')
-    expect(cover(container).textContent).toContain('Lớp 10')
+    expect(cover(container).textContent).toContain('Lớp 5')
   })
 
   it('thiếu coverImageUrl (máy chủ cũ) cũng dùng hình mặc định', () => {
@@ -70,9 +70,9 @@ describe('CourseCover', () => {
   })
 
   it('hình mặc định của cùng một khóa luôn giống nhau, của hai khóa thì khác nhau', () => {
-    const a = render(<CourseCover slug="tin-hoc-10" />)
-    const b = render(<CourseCover slug="tin-hoc-10" />)
-    const c = render(<CourseCover slug="tin-hoc-11" />)
+    const a = render(<CourseCover slug="tin-hoc-4" />)
+    const b = render(<CourseCover slug="tin-hoc-4" />)
+    const c = render(<CourseCover slug="tin-hoc-5" />)
 
     expect(cover(a.container).innerHTML).toBe(cover(b.container).innerHTML)
     expect(cover(a.container).innerHTML).not.toBe(cover(c.container).innerHTML)
@@ -81,7 +81,34 @@ describe('CourseCover', () => {
   it('ảnh bìa bị lỗi tải thì chuyển sang hình mặc định thay vì để ảnh hỏng', () => {
     const { container } = render(<CourseCover slug="tin-hoc-10" coverImageUrl="/api/courses/tin-hoc-10/cover?v=1" />)
 
+    // Ảnh Admin lỗi thì xuống ảnh minh họa theo slug; ảnh minh họa cũng lỗi thì xuống hình vẽ.
     fireEvent.error(container.querySelector('img') as HTMLImageElement)
+    expect(cover(container).dataset.kind).toBe('photo')
+    fireEvent.error(container.querySelector('img') as HTMLImageElement)
+
+    expect(container.querySelector('img')).toBeNull()
+    expect(cover(container).dataset.kind).toBe('generated')
+  })
+
+  it('chưa có ảnh Admin thì dùng ảnh minh họa theo slug, khóa phổ thông có nhãn lớp trên ảnh', () => {
+    const { container } = render(<CourseCover slug="tin-hoc-6" />)
+
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('/minh-hoa/tin-hoc-6.webp')
+    expect(cover(container).dataset.kind).toBe('photo')
+    expect(container.querySelector('[data-testid="cover-label"]')?.textContent).toBe('Lớp 6')
+  })
+
+  it('khóa công cụ có ảnh minh họa nhưng không có nhãn lớp; khóa chưa có ảnh vẫn vẽ hình mặc định', () => {
+    const py = render(<CourseCover slug="python-co-ban" />)
+    expect(py.container.querySelector('img')?.getAttribute('src')).toBe('/minh-hoa/python-co-ban.webp')
+    expect(py.container.querySelector('[data-testid="cover-label"]')).toBeNull()
+
+    const khac = render(<CourseCover slug="excel-thuc-hanh" />)
+    expect(cover(khac.container).dataset.kind).toBe('generated')
+  })
+
+  it('sitePhoto={false} (trang quản trị) thì không lấy ảnh minh họa', () => {
+    const { container } = render(<CourseCover slug="tin-hoc-6" sitePhoto={false} />)
 
     expect(container.querySelector('img')).toBeNull()
     expect(cover(container).dataset.kind).toBe('generated')
@@ -100,7 +127,7 @@ describe('CourseCover', () => {
 
   it('hình mặc định vẽ biểu tượng theo chủ đề đoán từ slug', () => {
     const chuDe = (slug: string) =>
-      render(<CourseCover slug={slug} />).container.querySelector('[data-topic]')?.getAttribute('data-topic')
+      render(<CourseCover slug={slug} sitePhoto={false} />).container.querySelector('[data-topic]')?.getAttribute('data-topic')
 
     expect(chuDe('excel-nang-cao')).toBe('sheet')
     expect(chuDe('word-van-phong')).toBe('document')
