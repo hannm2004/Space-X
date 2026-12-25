@@ -538,7 +538,47 @@ describe('App — chân trang và trang chính sách', () => {
     expect(link.getAttribute('rel')).toContain('noopener')
   })
 
+  it('chân trang chỉ liệt kê lĩnh vực đang có khóa, nhóm trống không hiện', async () => {
+    vi.mocked(fetchCategories).mockResolvedValue([
+      { id: 4, slug: 'van-phong', name: 'Tin học văn phòng' },
+      { id: 5, slug: 'nhom-trong', name: 'Nhóm chưa có khóa' },
+    ])
+    vi.mocked(fetchCatalog).mockResolvedValue([
+      {
+        id: 3,
+        slug: 'excel-van-phong',
+        title: 'Excel văn phòng',
+        description: null,
+        lessonCount: 1,
+        category: { id: 4, slug: 'van-phong', name: 'Tin học văn phòng' },
+        level: 'BASIC',
+        totalHours: 0,
+        tuitionVnd: 0,
+        accessType: 'FREE',
+      },
+    ])
+    renderAt('/khong-co-trang-nay')
+
+    const footer = await screen.findByRole('contentinfo')
+    await within(footer).findByRole('link', { name: 'Tin học văn phòng' })
+    expect(within(footer).queryByRole('link', { name: 'Nhóm chưa có khóa' })).toBeNull()
+  })
+
   it('chân trang liệt kê nhóm chương trình, không còn dòng thử nghiệm và cột theo lớp', async () => {
+    vi.mocked(fetchCatalog).mockResolvedValue([
+      {
+        id: 3,
+        slug: 'excel-van-phong',
+        title: 'Excel văn phòng',
+        description: null,
+        lessonCount: 1,
+        category: { id: 4, slug: 'van-phong', name: 'Tin học văn phòng' },
+        level: 'BASIC',
+        totalHours: 0,
+        tuitionVnd: 0,
+        accessType: 'FREE',
+      },
+    ])
     renderAt('/khong-co-trang-nay')
 
     const footer = await screen.findByRole('contentinfo')

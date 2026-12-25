@@ -50,9 +50,20 @@ export function ErrorAlert({ messages }: { messages: string[] }) {
   )
 }
 
-export function SubmitButton({ pending, label, pendingLabel }: { pending: boolean; label: string; pendingLabel: string }) {
+export function SubmitButton({
+  pending,
+  label,
+  pendingLabel,
+  fullWidth = false,
+}: {
+  pending: boolean
+  label: string
+  pendingLabel: string
+  // Trang đăng nhập, đăng ký: nút rộng hết biểu mẫu, bằng nút Google bên dưới.
+  fullWidth?: boolean
+}) {
   return (
-    <button type="submit" disabled={pending} className="btn btn-primary">
+    <button type="submit" disabled={pending} className={fullWidth ? 'btn btn-primary w-full' : 'btn btn-primary'}>
       {pending ? pendingLabel : label}
     </button>
   )

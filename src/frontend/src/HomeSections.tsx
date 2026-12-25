@@ -31,6 +31,15 @@ function Icon({ path, className = 'size-6' }: { path: string; className?: string
   )
 }
 
+// Số cột theo số thẻ để hàng cuối không hở bên phải: 4 thẻ thì 4 cột. Màn hẹp luôn 2 cột.
+const TILE_COLUMNS: Record<number, string> = {
+  1: 'sm:grid-cols-1 sm:max-w-xs',
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-3',
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
+  5: 'sm:grid-cols-3 lg:grid-cols-5',
+}
+
 // Các lĩnh vực đang có khóa, dạng lưới ô có biểu tượng cam. Phần phụ của trang chủ: chưa tải được thì ẩn cả mục.
 export function CategoryTiles({ courses }: { courses: CatalogCourse[] }) {
   // Hàm async để lỗi nào cũng thành trạng thái lỗi của useLoad.
@@ -44,7 +53,7 @@ export function CategoryTiles({ courses }: { courses: CatalogCourse[] }) {
   return (
     <section aria-labelledby="fields-title" className="mt-14 sm:mt-16">
       <SectionHead id="fields-title" title="Lĩnh vực đào tạo" subtitle="Chọn hướng học theo việc bạn muốn làm được." to="/danh-sach-khoa-hoc" />
-      <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <ul className={`mt-8 grid grid-cols-2 gap-4 ${TILE_COLUMNS[Math.min(shown.length, 5)]}`}>
         {shown.map(({ category, count }) => (
           <li key={category.id}>
             <Link

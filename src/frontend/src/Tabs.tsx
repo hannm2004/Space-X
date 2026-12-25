@@ -56,7 +56,7 @@ export default function Tabs({ tabs }: { tabs: TabItem[] }) {
           id={`${base}-panel-${tab.id}`}
           aria-labelledby={`${base}-tab-${tab.id}`}
           hidden={index !== active}
-          className="rounded-b-2xl border border-t-0 border-line bg-surface p-3 sm:p-4"
+          className="overflow-hidden rounded-b-2xl border border-t-0 border-line bg-surface"
         >
           {/* Chỉ tab đang chọn có nội dung trong trang: tab kia không bị đọc, tìm hay đếm trùng. */}
           {index === active && tab.panel}

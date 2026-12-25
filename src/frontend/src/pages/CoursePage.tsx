@@ -152,26 +152,26 @@ export default function CoursePage() {
                 id: 'de-cuong',
                 label: 'Đề cương',
                 panel: (
-                  <div className="rounded-2xl bg-sunken p-4 sm:p-5">
+                  <div>
                     <h2 className="sr-only">Nội dung khóa học</h2>
-                    {locked && lessons.length > 0 && <p className="mb-3 text-muted">Nội dung bài mở sau khi bạn mua khóa.</p>}
+                    {locked && lessons.length > 0 && <p className="px-4 py-3 text-muted sm:px-5">Nội dung bài mở sau khi bạn mua khóa.</p>}
                     {lessons.length === 0 ? (
-                      <p className="text-muted">Khóa học này chưa có bài học nào.</p>
+                      <p className="p-4 text-muted sm:p-5">Khóa học này chưa có bài học nào.</p>
                     ) : (
                       groups.map((group, groupIndex) => {
                         // Số thứ tự chạy liên tục qua các module.
                         const offset = groups.slice(0, groupIndex).reduce((sum, g) => sum + g.lessons.length, 0)
                         return (
-                          <section key={group.key} className={groupIndex === 0 ? '' : 'mt-4'}>
+                          <section key={group.key}>
                             {group.title && (
-                              <div className="flex items-baseline justify-between gap-3">
+                              <div className="flex items-baseline justify-between gap-3 border-t border-line bg-sunken px-4 py-2.5 first:border-t-0 sm:px-5">
                                 <h3 className="text-base font-bold tracking-tight">{group.title}</h3>
                                 <span className="text-sm text-muted">{group.lessons.length} bài</span>
                               </div>
                             )}
                             <ol
                               aria-label={group.title ?? undefined}
-                              className={`${group.title ? 'mt-2' : ''} divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface`}
+                              className={`divide-y divide-line ${group.title || groupIndex > 0 || locked ? 'border-t border-line' : ''}`}
                             >
                               {group.lessons.map((lesson, index) => (
                                 <li key={lesson.id}>
@@ -205,7 +205,7 @@ export default function CoursePage() {
                 id: 'tong-quan',
                 label: 'Tổng quan',
                 panel: (
-                  <div className="rounded-2xl bg-sunken p-5 sm:p-6">
+                  <div className="p-4 sm:p-6">
                     <h2 className="sr-only">Tổng quan khóa học</h2>
                     <p className="text-muted">{course?.description ?? 'Khóa học chưa có mô tả.'}</p>
                     {course && (

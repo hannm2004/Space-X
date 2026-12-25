@@ -36,6 +36,20 @@ describe('CategoryTiles', () => {
     expect(screen.getByRole('link', { name: 'Tất cả' }).getAttribute('href')).toBe('/danh-sach-khoa-hoc')
   })
 
+  it('số cột của lưới theo số thẻ: 4 thẻ thì 4 cột, 3 thẻ thì 3 cột', async () => {
+    const nhom = [1, 2, 3, 4].map((id) => ({ id, slug: `nhom-${id}`, name: `Nhóm ${id}` }))
+    vi.mocked(fetchCategories).mockResolvedValue(nhom)
+
+    const bon = ve(<CategoryTiles courses={nhom.map((category) => ({ category })) as CatalogCourse[]} />)
+    expect((await bon.findAllByRole('listitem')).length).toBe(4)
+    expect(bon.getByRole('list').className).toContain('lg:grid-cols-4')
+    bon.unmount()
+
+    const ba = ve(<CategoryTiles courses={nhom.slice(0, 3).map((category) => ({ category })) as CatalogCourse[]} />)
+    expect((await ba.findAllByRole('listitem')).length).toBe(3)
+    expect(ba.getByRole('list').className).toContain('sm:grid-cols-3')
+  })
+
   it('không tải được lĩnh vực thì ẩn cả mục, không báo lỗi', async () => {
     vi.mocked(fetchCategories).mockRejectedValue(new Error('mạng'))
 

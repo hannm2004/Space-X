@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { fetchCatalog, type CatalogCourse } from '../catalogApi'
+import { featured } from '../featuredCourses'
 import CourseCard from '../CourseCard'
 import HeroArt from '../HeroArt'
 import { AssistantBanner, CategoryTiles, Counters, LatestNews, ResumeBand, WhatYouCanDo } from '../HomeSections'
@@ -52,8 +53,7 @@ function Courses({
   status: Status
   onReload: () => void
 }) {
-  // Khóa trả phí đứng trước (giống menu "Khóa học"); trong mỗi loại giữ thứ tự do Admin đặt.
-  const shown = [...(courses ?? [])].sort((a, b) => Number(a.accessType === 'FREE') - Number(b.accessType === 'FREE'))
+  const shown = featured(courses ?? [])
 
   return (
     <section id="khoa-hoc" aria-labelledby="courses-title" className="mt-14 scroll-mt-24 sm:mt-16">

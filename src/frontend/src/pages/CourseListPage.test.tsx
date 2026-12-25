@@ -164,7 +164,8 @@ describe('CourseListPage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }))
     expect(await screen.findByText('2 khóa học')).not.toBeNull()
-    expect(fetchCatalogMock).toHaveBeenCalledTimes(2)
+    // Hai lần cho danh sách (lần đầu lỗi, rồi Thử lại) và một lần để biết lĩnh vực nào đang có khóa.
+    expect(fetchCatalogMock).toHaveBeenCalledTimes(3)
   })
 
   it('không tải được danh sách nhóm thì vẫn xem và lọc được khóa', async () => {
@@ -175,5 +176,39 @@ describe('CourseListPage', () => {
     expect(await screen.findByText('2 khóa học')).not.toBeNull()
     expect(group('Chương trình').getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)).toEqual([''])
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('bộ lọc chỉ liệt kê lĩnh vực đang có khóa; mở địa chỉ có lĩnh vực trống vẫn không lỗi', async () => {
+    renderPage('/danh-sach-khoa-hoc?nhom=van-phong')
+
+    expect(await screen.findByText('2 khóa học')).not.toBeNull()
+    // Hai khóa mẫu đều thuộc "thieu-nien": "van-phong" là nhóm trống nhưng đang được chọn nên vẫn hiện để nút chọn đúng.
+    const values = group('Chương trình').getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)
+    expect(values).toEqual(['', 'thieu-nien', 'van-phong'])
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    choose('Chương trình', '')
+    await waitFor(() => expect(address()).toBe(''))
+    await waitFor(() =>
+      expect(group('Chương trình').getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)).toEqual([
+        '',
+        'thieu-nien',
+      ]),
+    )
+  })
+
+  it('màn hẹp: nút Bộ lọc nằm trên danh sách, ghi số bộ lọc đang bật và bấm để mở hoặc gập', async () => {
+    renderPage('/danh-sach-khoa-hoc?trinh-do=BASIC&hoc-phi=mien-phi')
+
+    const nut = await screen.findByRole('button', { name: /^Bộ lọc/ })
+    expect(nut.textContent).toContain('2 đang bật')
+    expect(nut.getAttribute('aria-expanded')).toBe('false')
+    expect(nut.getAttribute('aria-controls')).toBe('bo-loc')
+    expect(nut.compareDocumentPosition(await screen.findByText('2 khóa học')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    fireEvent.click(nut)
+    expect(nut.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(nut)
+    expect(nut.getAttribute('aria-expanded')).toBe('false')
   })
 })

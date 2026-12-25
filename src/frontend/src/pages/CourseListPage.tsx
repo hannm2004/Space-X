@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { fetchCatalog, fetchCategories, type CatalogQuery, type Category } from '../catalogApi'
+import { fetchCatalog, type CatalogQuery, type Category } from '../catalogApi'
 import { SECONDARY } from '../buttons'
 import Breadcrumb from '../Breadcrumb'
 import CourseCard from '../CourseCard'
 import { LEVEL_LABELS } from '../courseLabels'
 import LoadError from '../LoadError'
+import { useActiveCategories } from '../useActiveCategories'
 import { useLoad } from '../useLoad'
 import { useMyProgress } from '../useMyProgress'
 
@@ -157,24 +159,34 @@ function Results({ query }: { query: CatalogQuery }) {
 export default function CourseListPage() {
   const [params] = useSearchParams()
   const query = parseQuery(params)
-  // Danh sách nhóm chỉ để đổ ô chọn; tải lỗi thì vẫn xem và lọc theo các tiêu chí khác được.
-  const categories = useLoad(fetchCategories, 'categories')
-  const categoryList = categories.state.kind === 'ok' ? categories.state.data : []
-  const filtered = Object.keys(query).length > 0
+  // Danh sách nhóm chỉ để đổ nút chọn; tải lỗi thì vẫn xem và lọc theo các tiêu chí khác được.
+  const categoryList = useActiveCategories(query.category)
+  const active = Object.keys(query).length
+  const [open, setOpen] = useState(false)
 
   return (
     <>
       <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: 'Khóa học' }]} />
       <h1 className="mt-8 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Danh sách khóa học</h1>
       <p className="mt-2 max-w-2xl text-muted">Chọn chương trình, trình độ, thời lượng và mức học phí phù hợp.</p>
-      {/* Bộ lọc nằm bên phải ở màn rộng; màn hẹp thì xuống sau danh sách (chọn xong cuộn lại lên đầu). */}
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_17rem] lg:items-start">
-        <div className="lg:col-start-1 lg:row-start-1">
-          <Results query={query} />
-        </div>
-        <aside className="rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
+      {/* Màn rộng: bộ lọc là cột bên phải. Màn hẹp: nút "Bộ lọc" nằm ngay trên danh sách, bấm để mở hoặc gập. */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_17rem] lg:items-start lg:gap-8">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="bo-loc"
+          onClick={() => setOpen((value) => !value)}
+          className="btn btn-secondary lg:hidden"
+        >
+          {active > 0 ? `Bộ lọc (${active} đang bật)` : 'Bộ lọc'}
+          <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+        </button>
+        <aside
+          id="bo-loc"
+          className={`rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:block ${open ? '' : 'hidden'}`}
+        >
           <Filters query={query} categories={categoryList} />
-          {filtered && (
+          {active > 0 && (
             <p className="mt-4">
               <Link to={PATH} className={SECONDARY}>
                 Xóa bộ lọc
@@ -182,6 +194,9 @@ export default function CourseListPage() {
             </p>
           )}
         </aside>
+        <div className="lg:col-start-1 lg:row-start-1">
+          <Results query={query} />
+        </div>
       </div>
     </>
   )

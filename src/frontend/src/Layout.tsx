@@ -1,12 +1,11 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { SECONDARY } from './buttons'
-import { fetchCategories } from './catalogApi'
 import { useCart } from './cartStore'
 import ChatWidget from './ChatWidget'
 import CourseMenu from './CourseMenu'
 import { CartIcon, CloseIcon, HomeIcon, MenuIcon } from './icons'
-import { useLoad } from './useLoad'
+import { useActiveCategories } from './useActiveCategories'
 import HealthStatus from './HealthStatus'
 import HeaderSearch from './HeaderSearch'
 import ThemeToggle from './ThemeToggle'
@@ -161,8 +160,7 @@ const FOOTER_LINK = 'text-muted hover:text-accent hover:underline'
 // Nhóm chương trình lấy từ máy chủ. Đang tải hoặc lỗi thì cột vẫn còn liên kết tới danh sách đầy đủ, không báo lỗi:
 // chân trang không được làm phiền trang đang xem.
 function CourseColumn() {
-  const { state } = useLoad(fetchCategories, 'footer-categories')
-  const categories = state.kind === 'ok' ? state.data : []
+  const categories = useActiveCategories()
   return (
     <FooterColumn title="Khóa học">
       <li>
