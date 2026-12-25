@@ -385,7 +385,8 @@ describe('AdminLessonEditPage — ảnh bài học', () => {
   it('liệt kê ảnh của bài kèm tên và dung lượng', async () => {
     await openEdit()
 
-    expect(fetchLessonImagesMock).toHaveBeenCalledWith(3)
+    // Lệnh lấy ảnh chạy ở hiệu ứng riêng, có thể muộn hơn một nhịp so với lúc tiêu đề hiện (máy chậm như CI thấy rõ).
+    await waitFor(() => expect(fetchLessonImagesMock).toHaveBeenCalledWith(3))
     const item = (await screen.findByText('so-do.png')).closest('li') as HTMLElement
     expect(within(item).getByText('2 KB')).not.toBeNull()
   })
