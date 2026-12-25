@@ -133,3 +133,77 @@ describe('LessonProgressControl — lỗi khi mở bài', () => {
     expect(alert.textContent).toContain('Bạn cần đăng nhập để lưu tiến độ.')
   })
 })
+
+describe('LessonProgressControl — bài có câu hỏi tự kiểm tra (gate)', () => {
+  it('chưa trả lời hết: nút chưa bật và ghi rõ lý do (kèm số câu đã trả lời), lý do gắn vào nút bằng aria-describedby', async () => {
+    recordMock.mockResolvedValue(ghi('IN_PROGRESS'))
+
+    render(<LessonProgressControl lessonId={LESSON_ID} gate={{ answered: 1, total: 3 }} />)
+
+    // Dòng lý do chỉ hiện sau khi đã tải xong trạng thái bài, nên khi nó có mặt thì nút đang khóa là vì chưa đủ câu trả lời.
+    const reason = await screen.findByText(/Trả lời đủ 3 câu hỏi/)
+    const button = screen.getByRole('button', { name: 'Hoàn thành bài' }) as HTMLButtonElement
+    expect(button.disabled).toBe(true)
+    expect(reason.textContent).toContain('đã trả lời 1/3')
+    expect(reason.textContent).toContain('không cần đúng hết')
+    expect(button.getAttribute('aria-describedby')).toBe(reason.id)
+    expect(reason.id).not.toBe('')
+  })
+
+  it('trả lời đủ (đúng hay sai đều được): nút bật, lý do biến mất, bấm thì gửi COMPLETED', async () => {
+    recordMock.mockResolvedValue(ghi('IN_PROGRESS'))
+
+    render(<LessonProgressControl lessonId={LESSON_ID} gate={{ answered: 3, total: 3 }} />)
+
+    const button = (await screen.findByRole('button', { name: 'Hoàn thành bài' })) as HTMLButtonElement
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    expect(screen.queryByText(/Trả lời đủ/)).toBeNull()
+    fireEvent.click(button)
+    await vi.waitFor(() => expect(recordMock).toHaveBeenLastCalledWith(LESSON_ID, 'COMPLETED'))
+  })
+
+  it('đổi từ chưa đủ sang đủ câu thì nút bật theo, không cần tải lại', async () => {
+    recordMock.mockResolvedValue(ghi('IN_PROGRESS'))
+
+    const { rerender } = render(<LessonProgressControl lessonId={LESSON_ID} gate={{ answered: 2, total: 3 }} />)
+    await screen.findByText(/Trả lời đủ 3 câu hỏi/)
+    const button = screen.getByRole('button', { name: 'Hoàn thành bài' }) as HTMLButtonElement
+    expect(button.disabled).toBe(true)
+
+    rerender(<LessonProgressControl lessonId={LESSON_ID} gate={{ answered: 3, total: 3 }} />)
+
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+  })
+
+  it('bài đã hoàn thành từ trước: giữ nguyên, báo đã hoàn thành và không đòi trả lời câu hỏi', async () => {
+    recordMock.mockResolvedValue(ghi('COMPLETED'))
+
+    render(<LessonProgressControl lessonId={LESSON_ID} gate={{ answered: 0, total: 3 }} />)
+
+    expect((await screen.findByRole('status')).textContent).toContain('Bạn đã hoàn thành bài này.')
+    expect(screen.queryByRole('button', { name: 'Hoàn thành bài' })).toBeNull()
+    expect(screen.queryByText(/Trả lời đủ/)).toBeNull()
+  })
+
+  it('không có gate (bài chưa có câu hỏi): hoạt động như cũ, không có dòng lý do', async () => {
+    recordMock.mockResolvedValue(ghi('IN_PROGRESS'))
+
+    render(<LessonProgressControl lessonId={LESSON_ID} />)
+
+    const button = (await screen.findByRole('button', { name: 'Hoàn thành bài' })) as HTMLButtonElement
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    expect(screen.queryByText(/Trả lời đủ/)).toBeNull()
+    expect(button.getAttribute('aria-describedby')).toBeNull()
+  })
+
+  it('lỗi lưu tiến độ vẫn hiện như cũ khi đã trả lời đủ câu hỏi', async () => {
+    recordMock.mockResolvedValueOnce(ghi('IN_PROGRESS')).mockRejectedValueOnce(new ApiError(500, 'Lỗi'))
+
+    render(<LessonProgressControl lessonId={LESSON_ID} gate={{ answered: 3, total: 3 }} />)
+    const button = (await screen.findByRole('button', { name: 'Hoàn thành bài' })) as HTMLButtonElement
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    fireEvent.click(button)
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Không ghi nhận được')
+  })
+})

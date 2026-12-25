@@ -15,11 +15,12 @@ Thứ tự làm (D40 mục 4, **đã chốt theo D45**; thầy góp ý khác th�
 **Không làm ở bản nộp này (D45, đã ghi vào Hạn chế ở `README.md`):** thanh toán tại quầy, ưu đãi học phí, tra cứu điểm. Muốn làm thì phải hỏi người dùng, không tự thêm.
 Space-X là tên dự án, không liên quan SpaceX/vũ trụ. Quyết định chuyển hướng: D38, được D40 thay một phần (`docs/DECISIONS.md`).
 
-## Cách làm việc với AI (không vibe coding)
+## Cách làm việc với AI
 Người dùng phải hiểu và tự giải thích được mọi phần của dự án trước giảng viên.
-- **Logic cốt lõi** (service, phân quyền, tiến độ học, RAG, Agent, test): người dùng tự viết. Claude giải thích khái niệm, gợi ý từng bước nhỏ, review và chỉ ra lỗi; không viết hộ cả phần, không sửa hộ khi chưa được yêu cầu.
+- **Phân vai (đúng thực tế từ khoảng 2026-11-08):** AI (Claude) hỗ trợ viết test và mã, kể cả logic cốt lõi (service, phân quyền, tiến độ học, RAG, Agent), theo yêu cầu của người dùng. Người dùng quyết định phạm vi, kiến trúc và thứ tự việc, duyệt từng thay đổi và chịu trách nhiệm về những gì có trong repo. Khi trình bày với giảng viên, nói đúng điều này: không nói "tự viết từng dòng".
+- Claude vẫn không tự sửa phần ngoài yêu cầu, không đổi phạm vi, và giải thích khái niệm khi người dùng hỏi.
 - **Cấu hình và khung** (Dockerfile, CI, cấu hình Maven/Vite): Claude có thể soạn nhưng phải giải thích từng khối; người dùng đọc hiểu rồi mới commit.
-- Mỗi tính năng: người dùng nói kế hoạch trước → viết test (RED) → viết code (GREEN). Không có vấn đáp bắt buộc; Claude chỉ hỏi kiểm tra khi người dùng yêu cầu.
+- Mỗi tính năng: người dùng nói kế hoạch trước → test (RED) → code (GREEN); AI có thể viết cả hai theo yêu cầu. Không có vấn đáp bắt buộc; Claude chỉ hỏi kiểm tra khi người dùng yêu cầu.
 - Khi bí, được mở bản sao lưu code cũ ở máy để đối chiếu, không copy nguyên file.
 
 ## Cách giao tiếp
@@ -34,7 +35,7 @@ Người dùng phải hiểu và tự giải thích được mọi phần của 
 - **Không tự commit/push.** Chỉ commit khi người dùng yêu cầu.
 
 ## Quy trình Git
-- **`main`** luôn chạy được và là nguồn để Render deploy. Không commit thẳng vào `main`, trừ commit khởi tạo.
+- **`main`** luôn chạy được và là nguồn để Render deploy cho đến 2026-12-21 (bản Render đã dừng, D47). Không commit thẳng vào `main`, trừ commit khởi tạo.
 - Mỗi việc một nhánh `<loại>/<tên-ngắn>` (chữ thường, tiếng Anh không dấu, nối bằng gạch ngang): `feat/`, `fix/`, `docs/`, `test/`, `refactor/`, `ci/`, `chore/`. Ví dụ: `feat/backend-skeleton`, `feat/auth`, `fix/login-redirect`.
 - Commit nhỏ, tiêu đề kiểu Conventional Commits: `feat: ...`, `fix: ...`, `docs: ...`, `ci: ...`. Commit chỉ mang tên người dùng, không ghi AI làm đồng tác giả.
 - Xong nhánh: mở Pull Request vào `main` → chờ CI xanh → gộp. **Giữ lại nhánh đã gộp** làm bằng chứng tiến trình, nhưng không commit thêm vào nó; việc mới thì `git switch main`, `git pull`, rồi tạo nhánh mới. Lỡ xóa thì khôi phục bằng nút **Restore branch** trên trang Pull Request, hoặc `git branch <tên> <mã commit>` rồi `git push origin <tên>`.
@@ -53,14 +54,14 @@ Người dùng phải hiểu và tự giải thích được mọi phần của 
 ## Công nghệ đã chốt
 - Backend: Java 21, Spring Boot, Maven, REST API. Modular monolith, không microservices.
 - Frontend: React + TypeScript + Vite + Tailwind CSS, **build rồi đóng chung vào Spring Boot** (1 app, 1 domain).
-- Database: MySQL 8.4 (Docker ở máy, Aiven free ở production). Schema bằng Flyway. Tìm bài bằng MySQL FULLTEXT parser mặc định; truy xuất cho chatbot xếp hạng BM25 trong Java (D43).
+- Database: MySQL 8.4 (Docker ở máy; Aiven free đã dùng ở production đến 2026-12-21 rồi ngừng gói free, D47). Schema bằng Flyway. Tìm bài bằng MySQL FULLTEXT parser mặc định; truy xuất cho chatbot xếp hạng BM25 trong Java (D43).
 - Auth: session cookie + CSRF; đăng nhập email/mật khẩu và Google (OAuth2); role `LEARNER` / `ADMIN`; backend luôn kiểm tra quyền. Mua khóa phải đăng nhập. Trước khi mở bán phải có giới hạn số lần đăng nhập.
-- Ảnh (bài học, ảnh bìa khóa, banner, giáo viên) lưu trong MySQL (Render Free không giữ file trên đĩa).
+- Ảnh (bài học, ảnh bìa khóa, banner, giáo viên) lưu trong MySQL (lý do ban đầu: Render Free không giữ file trên đĩa).
 - AI: Gemini (dự phòng Groq); tên model đặt trong biến môi trường.
 - Thanh toán: chuyển khoản **VietQR** (Admin xác nhận tay) và **VNPay sandbox** (ký và kiểm chữ ký HMAC-SHA512, nhận IPN); không làm MoMo hay ZaloPay; chỉ sandbox, không thu tiền thật; bọc sau interface `PaymentGateway`.
 - Email (xác minh, quên mật khẩu, xác nhận thanh toán; hoãn sang Tuần 8–10): **API HTTPS của Resend** gọi bằng `RestClient` có sẵn trong Spring Boot, bọc sau interface `EmailSender`. **Không dùng SMTP** (Render Free chặn cổng SMTP). Khóa API lấy từ biến môi trường.
-- Triển khai: Docker multi-stage, Render (nâng Starter từ đầu Tuần 8), Aiven MySQL. CI: GitHub Actions (build/test/docker, gitleaks, CodeQL).
-- Dịch vụ: **ưu tiên miễn phí**; trả phí chỉ khi đã ghi quyết định trong `docs/DECISIONS.md` (hiện có Render Starter, D38 và D40).
+- Triển khai (D47, 2026-12-23): **ứng dụng chạy ở máy** (`mvnw spring-boot:run` hoặc `Dockerfile` multi-stage có sẵn; MySQL trong Docker Compose); không còn bản chạy công khai thường trực, không mở tunnel khi bảo vệ. Render và Aiven đã dùng đến 2026-12-21 rồi dừng vì Aiven ngừng gói MySQL miễn phí. CI: GitHub Actions (build/test/docker, gitleaks, CodeQL).
+- Dịch vụ: **ưu tiên miễn phí**; trả phí chỉ khi đã ghi quyết định trong `docs/DECISIONS.md` (Render Starter đã được duyệt ở D38 và D40 nhưng hiện không dùng, xem D47).
 
 ## Ràng buộc nghiệp vụ
 - **Không sao chép CSC.** Mô tả khóa, đề cương, ảnh, nhận xét học viên, thông tin giáo viên của csc.edu.vn đều có bản quyền; chỉ học cách triển khai. Trung tâm là hư cấu: tên, logo, địa chỉ, số điện thoại, số tài khoản tự đặt; không giả danh đơn vị thật, không ghi tên trường thật.
@@ -83,7 +84,7 @@ Người dùng phải hiểu và tự giải thích được mọi phần của 
 - **Dữ liệu cá nhân** (năm sinh, điện thoại, email) chỉ chủ đơn và Admin xem; không ghi log; không gửi cho nhà cung cấp AI. Chatbot che số điện thoại và email trong câu hỏi trước khi gửi; không bao giờ đưa tiến độ học, đơn hàng, thông tin tài khoản vào prompt.
 - **Test không gọi VNPay, Resend hay AI thật**: dùng fake sau `PaymentGateway`, `EmailSender` và provider AI.
 - Không đặt dải báo thử nghiệm ở đầu trang, chân trang hay khung đăng nhập/đăng ký (người dùng quyết, PR #75). Ghi chú "không thu tiền thật" **vẫn giữ** ở chỗ liên quan mua hàng: khung mua khóa, giỏ hàng, trang đơn hàng, và các trang Giới thiệu, Chính sách, Hướng dẫn thanh toán, Hỏi đáp. Không có ô nhập số thẻ trên trang của mình.
-- Không sửa migration `V1`–`V6` (Flyway kiểm checksum, đã chạy trên Aiven). `V7`: `courses.access_type`, `lessons.module_id`, bảng `enrollments`, migration bù quyền. `V8`: `orders`, `payments`, `payment_events`. Bản nháp `V7`–`V10` cũ về lịch khai giảng đã bỏ.
+- Không sửa migration `V1`–`V9` (Flyway kiểm checksum; `V1`–`V6` từng chạy trên Aiven). `V7`: `courses.access_type`, `lessons.module_id`, bảng `enrollments`, migration bù quyền. `V8`: `orders`, `payments`, `payment_events`. Bản nháp `V7`–`V10` cũ về lịch khai giảng đã bỏ.
 
 ## Quy tắc code
 - Tách rõ controller → service → repository; DTO khác Entity; validate ở backend.
@@ -117,5 +118,5 @@ docker compose stop         # tắt, GIỮ dữ liệu
 ```
 
 ## Trạng thái tính năng
-Dùng đúng nhãn: `Planned` / `In progress` / `Implemented` / `Tested` / `Deployed`.
-Không ghi URL deploy khi chưa truy cập kiểm tra thật.
+Dùng đúng nhãn: `Planned` / `In progress` / `Implemented` / `Tested` / `Deployed`. `Deployed` nghĩa là đã từng chạy và được kiểm trên Render đến 2026-12-21; hiện không còn bản deploy, ứng dụng chạy ở máy (D47).
+Không ghi URL deploy khi chưa truy cập kiểm tra thật; địa chỉ Render cũ không còn hoạt động.

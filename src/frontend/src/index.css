@@ -81,6 +81,13 @@
     /* Thanh đầu trang dính cao khoảng 4rem: chừa chỗ để phần tử đang focus hoặc đích liên kết neo không bị nó che. */
     scroll-padding-top: 5rem;
   }
+  /* Điện thoại: nút chat nổi cao khoảng 3.5rem ở góc dưới phải. Chừa chỗ phía dưới để phần tử đang focus hoặc đích cuộn
+     (nút "Sao chép", "Kiểm tra", "Hoàn thành bài") không nằm dưới nút chat. */
+  @media (max-width: 639px) {
+    html {
+      scroll-padding-bottom: 5.5rem;
+    }
+  }
   /* Màu nháy khi chạm trên điện thoại: nhạt, cùng tông với màu nhấn, thay cho ô xám mặc định của trình duyệt. */
   a,
   button,

@@ -4,43 +4,43 @@
 
 Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền tảng **tự học Tin học trực tuyến** bằng tiếng Việt. Đồ án chuyên ngành 11 tuần: danh mục khóa học, đọc và tìm bài, theo dõi tiến độ, mua khóa (thanh toán thử nghiệm), trợ lý AI trả lời kèm trích dẫn, trang quản trị. Môi trường thử nghiệm, không thu tiền thật.
 
-**Bản chạy thật:** https://space-x-47f1.onrender.com — gói Free tự ngủ, lần mở đầu có thể chậm 30–60 giây.
+**Bản chạy thật đã dừng (2026-12-23):** Aiven ngừng gói MySQL miễn phí (không tạo mới được từ 2026-11-06, dịch vụ cũ bị xóa cùng dữ liệu ngày 2026-12-21), nên bản trên Render (https://space-x-47f1.onrender.com) không còn database và không hoạt động. Ứng dụng chạy đầy đủ ở máy, xem mục [Chạy ở máy](#chạy-ở-máy). Dữ liệu production cũ (người dùng, đơn, tiến độ học) đã mất; dữ liệu mẫu nạp lại bằng script.
 
-**Hiện tại (2026-12-21):** bản đã deploy có 10 khóa theo nhóm chương trình (3 khóa trả phí), mua khóa bằng chuyển khoản do Admin xác nhận và trợ lý AI trả lời kèm trích dẫn. Dữ liệu mẫu trong repo có 52 bài; 12 bài mới chưa nạp lên bản thật. Số liệu kiểm thử ở [docs/TESTING.md](docs/TESTING.md).
+**Trước khi dừng (2026-12-21):** bản đã deploy có 10 khóa theo nhóm chương trình (3 khóa trả phí), mua khóa bằng chuyển khoản do Admin xác nhận và trợ lý AI trả lời kèm trích dẫn. Dữ liệu mẫu trong repo có 52 bài. Số liệu kiểm thử ở [docs/TESTING.md](docs/TESTING.md).
 
 ## Tính năng
 
 | Nhóm | Tính năng | Trạng thái |
 |---|---|---|
-| Tài khoản | Đăng ký, đăng nhập, đăng xuất; đăng nhập bằng Google | Deployed |
-| | Hồ sơ cá nhân, đổi mật khẩu | Deployed |
-| Khóa học | Danh mục theo nhóm chương trình; lọc theo trình độ, thời lượng, học phí | Deployed |
-| Học tập | Danh sách bài của khóa, ảnh bìa khóa | Deployed |
-| | Đọc bài (Markdown, bảng, ảnh), tìm kiếm bài | Deployed |
+| Tài khoản | Đăng ký, đăng nhập, đăng xuất; đăng nhập bằng Google | Đã từng deploy, hiện chạy ở máy |
+| | Hồ sơ cá nhân, đổi mật khẩu | Đã từng deploy, hiện chạy ở máy |
+| Khóa học | Danh mục theo nhóm chương trình; lọc theo trình độ, thời lượng, học phí | Đã từng deploy, hiện chạy ở máy |
+| Học tập | Danh sách bài của khóa, ảnh bìa khóa | Đã từng deploy, hiện chạy ở máy |
+| | Đọc bài (Markdown, bảng, ảnh), tìm kiếm bài | Đã từng deploy, hiện chạy ở máy |
 | | Module bài học: nhóm bài trong khóa, đề cương công khai theo module; Admin quản lý module | Tested |
 | | Bài trước/sau, đường dẫn, thời gian đọc, số bài của khóa | Tested |
-| | Tiến độ học: hoàn thành bài, phần trăm theo khóa, học tiếp, học lại | Deployed |
-| | Trợ lý AI: RAG trả lời kèm trích dẫn tới đúng mục, đúng quyền đọc bài; trả lời cả câu hỏi thanh toán, liên hệ, chính sách | Deployed |
-| | AI Agent với 3 công cụ chỉ đọc (tìm khóa, chi tiết khóa, tìm trong bài) | Deployed |
+| | Tiến độ học: hoàn thành bài, phần trăm theo khóa, học tiếp, học lại | Đã từng deploy, hiện chạy ở máy |
+| | Trợ lý AI: RAG trả lời kèm trích dẫn tới đúng mục, đúng quyền đọc bài; trả lời cả câu hỏi thanh toán, liên hệ, chính sách | Đã từng deploy, hiện chạy ở máy |
+| | AI Agent với 3 công cụ chỉ đọc (tìm khóa, chi tiết khóa, tìm trong bài) | Đã từng deploy, hiện chạy ở máy |
 | Trang | Menu đầu trang xổ danh mục; tin tức (bài cố định), hướng dẫn thanh toán, liên hệ | Tested |
 | Mua khóa | Khóa miễn phí hoặc trả phí; quyền đọc bài theo loại khóa và ghi danh; giới hạn số lần đăng nhập sai | Tested |
 | | Nút "Học miễn phí", "Khóa học của tôi" | Tested |
-| | Đơn hàng, chuyển khoản VietQR do Admin xác nhận (thử nghiệm) | Deployed |
+| | Đơn hàng, chuyển khoản VietQR do Admin xác nhận (thử nghiệm) | Đã từng deploy, hiện chạy ở máy |
 | | Giỏ hàng lưu ở trình duyệt, mỗi khóa một đơn | Tested |
 | | Thanh toán thử qua VNPay sandbox (ký HMAC-SHA512, nhận IPN; cổng tắt khi chưa có mã sandbox, test dùng cổng giả) | Tested |
 | | Email qua API HTTPS của Resend: xác nhận cho người mua và thư báo cho quản trị khi đơn đã thanh toán (tắt khi chưa cấu hình, test dùng bản giả) | Tested |
 | | Đơn quá 24 giờ tự chuyển `EXPIRED` theo lịch (cộng với kiểm khi đọc đơn) | Tested |
-| Quản trị | Dashboard thống kê | Deployed |
-| | Quản lý khóa học (trạng thái, nhóm, trình độ, số giờ, học phí), bài học, ảnh và ảnh bìa | Deployed |
-| | Quản lý người dùng: tìm, khóa/mở, đặt lại mật khẩu | Deployed |
+| Quản trị | Dashboard thống kê | Đã từng deploy, hiện chạy ở máy |
+| | Quản lý khóa học (trạng thái, nhóm, trình độ, số giờ, học phí), bài học, ảnh và ảnh bìa | Đã từng deploy, hiện chạy ở máy |
+| | Quản lý người dùng: tìm, khóa/mở, đặt lại mật khẩu | Đã từng deploy, hiện chạy ở máy |
 | | Quản lý đơn hàng, xác nhận tiền, hoàn tiền | Tested |
 | | Ghi danh: xem, cấp tay, thu hồi | Tested |
 | | Nhóm chương trình: thêm, sửa, xóa | Tested |
 | | Tổng quan bán hàng: doanh thu, đơn theo trạng thái, biểu đồ 14 ngày, khóa bán chạy | Tested |
 | | Dựng lại chỉ mục tri thức (API) | Tested |
-| Hệ thống | Giao diện sáng/tối, kiểm tra sống `GET /api/health` | Deployed |
+| Hệ thống | Giao diện sáng/tối, kiểm tra sống `GET /api/health` | Đã từng deploy, hiện chạy ở máy |
 
-Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`. Ngoài phạm vi: lớp học và lịch khai giảng, giữ chỗ, chứng nhận, mã giảm giá, trang quản trị bài viết, MoMo, ZaloPay, đăng nhập Facebook. Thanh toán chỉ chạy thử nghiệm, không thu tiền thật.
+Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → "Đã từng deploy, hiện chạy ở máy". Nhãn cuối (trước đây ghi `Deployed`) nghĩa là đã từng chạy và được kiểm trên bản Render đến 2026-12-21; hiện không còn bản deploy nào (xem đầu trang), tính năng chạy ở máy. Ngoài phạm vi: lớp học và lịch khai giảng, giữ chỗ, chứng nhận, mã giảm giá, trang quản trị bài viết, MoMo, ZaloPay, đăng nhập Facebook. Thanh toán chỉ chạy thử nghiệm, không thu tiền thật.
 
 **Hạn chế đã biết:**
 
@@ -49,7 +49,12 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`
 - Email chỉ liên quan thanh toán; chưa có xác minh email và email tự đặt lại mật khẩu. Chưa có tên miền đã xác minh ở Resend nên thư chỉ tới được hộp thư của chủ tài khoản Resend; thư cho người mua khác bị từ chối (chỉ ghi log, đơn không bị ảnh hưởng).
 - VNPay sandbox chưa thử thật vì chưa có mã; mới kiểm bằng cổng giả.
 - Trợ lý AI có thể trả lời chậm (đã đo một câu 26 giây, giới hạn 45 giây) khi model chính quá tải.
+- Không có bản chạy công khai thường trực: Aiven ngừng gói MySQL miễn phí (D47) nên ứng dụng chỉ chạy ở máy và không mở ra ngoài (không dùng tunnel khi bảo vệ). Dữ liệu production cũ đã mất.
 - Trang Liên hệ chỉ có địa chỉ email hư cấu của quản trị viên, nên bản chạy thử chưa có kênh thật để xin cấp lại mật khẩu ngoài trang góp ý công khai.
+- Không có giới hạn số lần đăng ký (`POST /api/auth/register`), nên có thể tạo hàng loạt tài khoản; hướng xử lý: giới hạn theo IP bằng cùng cơ chế với giới hạn đăng nhập.
+- Người dùng chưa có nút báo trợ lý AI trả lời sai; hướng xử lý: thêm nút báo kèm câu hỏi đã che email và số điện thoại, hoặc ít nhất một liên kết gửi thư tới quản trị.
+- Chưa có tiêu đề `Content-Security-Policy`; hướng xử lý: thêm ở nhánh riêng và thử kỹ từng trang vì trang `index.html` có script nhỏ chống nháy màu giao diện.
+- Chưa có khóa lạc quan (`@Version`): hai quản trị viên sửa cùng một bài cùng lúc thì người lưu sau ghi đè người lưu trước; hướng xử lý: thêm cột phiên bản bằng migration mới và trả `409` khi lệch.
 
 ## Công nghệ
 
@@ -57,10 +62,10 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → `Deployed`
 |---|---|
 | Backend | Java 21, Spring Boot, Spring Security, Spring Data JPA, Flyway, Maven |
 | Frontend | React, TypeScript, Vite, Tailwind CSS (build rồi đóng chung vào Spring Boot: 1 ứng dụng, 1 địa chỉ) |
-| Database | MySQL 8.4 (Docker ở máy, Aiven ở production); tìm bài bằng FULLTEXT |
+| Database | MySQL 8.4 (Docker ở máy; Aiven đã dùng ở production đến 2026-12-21 rồi ngừng gói free); tìm bài bằng FULLTEXT |
 | Xác thực | Session cookie + CSRF; email và mật khẩu hoặc Google (OAuth2); vai trò `LEARNER`, `ADMIN` |
 | AI | Gemini API (tool calling); truy xuất đoạn xếp hạng BM25 trong Java |
-| Triển khai | Docker, Render, GitHub Actions (build/test, gitleaks, CodeQL) |
+| Triển khai | Docker, GitHub Actions (build/test, gitleaks, CodeQL); Render đã dùng, hiện dừng vì không còn database miễn phí |
 
 ## Lộ trình
 
@@ -100,7 +105,7 @@ npm run dev                      # http://localhost:5173
 .\scripts\seed-sample-data.ps1 -FromEnv           # nạp thật
 ```
 
-Trợ lý AI cần `GEMINI_API_KEY` và `GEMINI_MODEL` trong `.env`; thiếu thì khung chat báo lỗi, phần còn lại chạy bình thường. Ngày 2026-11-29 `gemini-3.5-flash` quá tải (`503`, quá thời gian chờ), `gemini-3.5-flash-lite` trả lời được. Khi model chính lỗi hoặc quá chậm, cả lượt hỏi được hỏi lại bằng `GEMINI_FALLBACK_MODEL` (mặc định `gemini-3.5-flash-lite`; đặt rỗng hoặc trùng model chính thì tắt dự phòng và lúc khởi động có cảnh báo trong log). Đăng nhập Google chỉ bật khi `.env` có `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`. Script nạp chạy lại an toàn (khóa và bài đã có theo `slug` thì bỏ qua); muốn nạp lên bản deploy thì thêm `-BaseUrl https://<địa-chỉ>` và gõ `yes` khi được hỏi.
+Trợ lý AI cần `GEMINI_API_KEY` và `GEMINI_MODEL` trong `.env`; thiếu thì khung chat báo lỗi, phần còn lại chạy bình thường. Ngày 2026-11-29 `gemini-3.5-flash` quá tải (`503`, quá thời gian chờ), `gemini-3.5-flash-lite` trả lời được. Khi model chính lỗi hoặc quá chậm, cả lượt hỏi được hỏi lại bằng `GEMINI_FALLBACK_MODEL` (mặc định `gemini-3.5-flash-lite`; đặt rỗng hoặc trùng model chính thì tắt dự phòng và lúc khởi động có cảnh báo trong log). Đăng nhập Google chỉ bật khi `.env` có `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`. Số giờ (`totalHours`) của ba khóa trả phí trong `seed/courses.json` (Python 4, SQL 4, Excel 3) là **ước lượng**, không phải số đo: đọc 200 từ mỗi phút, cộng 3 phút cho mỗi khối mã mẫu gõ thử và 15 phút cho mỗi bài tập, làm tròn lên số nguyên giờ. Script nạp bỏ qua khóa đã có, nên với database đã có dữ liệu thì sửa số giờ ở trang Admin (`/quan-tri/khoa-hoc`, nút Sửa). Script nạp chạy lại an toàn (khóa và bài đã có theo `slug` thì bỏ qua); muốn nạp lên bản deploy thì thêm `-BaseUrl https://<địa-chỉ>` và gõ `yes` khi được hỏi.
 
 Email là tùy chọn: đặt `RESEND_API_KEY` và `EMAIL_FROM` để gửi thư; đặt thêm `EMAIL_ADMIN_NOTIFY` để nhận thư báo khi có đơn đã thanh toán. Ứng dụng tự đọc `.env`, nên chạy ở máy có khóa thì thư gửi thật; khi chạy test email luôn tắt.
 
@@ -112,6 +117,16 @@ cd src\frontend ; npm test ; npm run lint ; npm run build
 ```
 
 Máy ít RAM nên chạy hai đợt: `.\mvnw test "-Dtest=!*IntegrationTest"` rồi `.\mvnw test "-Dtest=*IntegrationTest"`.
+
+## Hướng phát triển
+
+Chưa làm; không thuộc phạm vi bản nộp.
+
+- **Cho khách đọc thử:** hiện mọi bài đều cần đăng nhập, kể cả khóa miễn phí (quy tắc quyền đọc ở `CLAUDE.md`). Có thể mở một vài bài đầu của khóa miễn phí cho khách để giảm bước đăng nhập; việc này đổi quy tắc quyền đọc nên phải sửa truy vấn dùng chung (`AccessRules`) và test quyền.
+- Tìm kiếm theo ngữ nghĩa (vector) khi bộ đo cho thấy từ khóa chưa đủ; nhắc học tiếp bằng email (cần tên miền đã xác minh ở Resend).
+- **Câu hỏi tự kiểm tra cho khóa Tin học 10:** hiện 5 bài của khóa Tin học 11 có 3 câu trắc nghiệm mỗi bài (`lessonActivities.ts`); các bài khác chưa có thì không hiện khung này.
+- **"Cần ôn lại":** gom các câu trả lời sai thành danh sách ôn ở trang "Khóa học của tôi". Nếu làm chỉ lưu trên thiết bị (`localStorage` theo người dùng); lưu ở máy chủ thì phải thêm bảng và migration.
+- Xác minh email và email đặt lại mật khẩu; sao lưu database tự động; chuyển bộ đếm giới hạn từ bộ nhớ sang database để chạy được nhiều bản.
 
 ## Quy trình phát triển
 
