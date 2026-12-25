@@ -163,28 +163,34 @@ describe('App — định tuyến', () => {
     expect(brand.textContent).not.toContain('Space-X')
   })
 
-  it('đầu trang nền navy ở cả hai chế độ nên dùng bản logo cho nền tối, là hình trang trí', () => {
+  it('đầu trang nền trắng dùng hai bản logo (nét tối cho chế độ sáng, nét sáng cho chế độ tối), là hình trang trí', () => {
     renderAt('/khong-co-trang-nay')
 
     const header = screen.getByRole('banner')
     expect(header.classList.contains('site-header')).toBe(true)
     const logos = within(header).getByRole('link', { name: /SPACE-X/ }).querySelectorAll('img')
-    expect(logos).toHaveLength(1)
-    expect(logos[0].getAttribute('src')).toBe('/logo-mark-on-dark.svg')
-    // Tên đã có bằng chữ ngay bên cạnh nên ảnh để alt rỗng, trình đọc màn hình không đọc hai lần.
-    expect(logos[0].getAttribute('alt')).toBe('')
-    // Có sẵn width/height để trình duyệt giữ chỗ, trang không nhảy khi ảnh tải xong.
-    expect(logos[0].getAttribute('width')).toBeTruthy()
-    expect(logos[0].getAttribute('height')).toBeTruthy()
+    expect(logos).toHaveLength(2)
+    expect([...logos].map((logo) => logo.getAttribute('src'))).toEqual(['/logo-mark.svg', '/logo-mark-on-dark.svg'])
+    for (const logo of logos) {
+      // Tên đã có bằng chữ ngay bên cạnh nên ảnh để alt rỗng, trình đọc màn hình không đọc hai lần.
+      expect(logo.getAttribute('alt')).toBe('')
+      // Có sẵn width/height để trình duyệt giữ chỗ, trang không nhảy khi ảnh tải xong.
+      expect(logo.getAttribute('width')).toBeTruthy()
+      expect(logo.getAttribute('height')).toBeTruthy()
+    }
+    // Chỉ một ảnh hiện ở mỗi chế độ: bản nét sáng ẩn ở chế độ sáng, bản nét tối ẩn ở chế độ tối.
+    expect(logos[0].className).toContain('dark:hidden')
+    expect(logos[1].className).toMatch(/\bhidden\b/)
+    expect(logos[1].className).toContain('dark:block')
   })
 
-  it('chân trang nền navy cũng dùng logo nền tối và tên SPACE-X', async () => {
+  it('chân trang xám nhạt cũng có hai bản logo và tên SPACE-X', async () => {
     renderAt('/khong-co-trang-nay')
 
     const footer = await screen.findByRole('contentinfo')
     expect(footer.classList.contains('site-footer')).toBe(true)
     expect(footer.querySelector('img[src="/logo-mark-on-dark.svg"]')).not.toBeNull()
-    expect(footer.querySelector('img[src="/logo-mark.svg"]')).toBeNull()
+    expect(footer.querySelector('img[src="/logo-mark.svg"]')).not.toBeNull()
     expect(within(footer).getByText('SPACE-X')).not.toBeNull()
   })
 

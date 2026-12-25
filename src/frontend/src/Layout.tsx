@@ -13,15 +13,20 @@ import ThemeToggle from './ThemeToggle'
 import { FEEDBACK_URL } from './links'
 import { useAuth } from './useAuth'
 
-// Mục điều hướng ở đầu trang: nền nhạt màu nhấn khi đang ở khu vực đó (aria-current báo cho trình đọc màn hình).
+// Mục điều hướng ở đầu trang: đang mở thì nền xám nhạt và chữ cam (aria-current báo cho trình đọc màn hình).
 const NAV_LINK =
-  'rounded-md px-3 py-2 text-[0.9375rem] font-semibold text-on-brand-muted hover:bg-white/10 hover:text-on-brand aria-[current=page]:bg-white/15 aria-[current=page]:text-on-brand'
+  'rounded-full px-3 py-2 text-[0.9375rem] font-semibold text-ink hover:bg-sunken hover:text-accent aria-[current=page]:bg-sunken aria-[current=page]:text-accent'
 
-// Đầu trang và chân trang luôn nền navy nên chỉ dùng bản logo vẽ cho nền tối.
+// Đầu trang trắng nên dùng logo nét tối; chế độ tối dùng logo nét sáng (hai ảnh, CSS chọn một).
 // alt rỗng: tên thương hiệu đã có bằng chữ ngay bên cạnh, để trình đọc màn hình không đọc hai lần.
 // width/height theo tỉ lệ 200:140 của tệp SVG để trình duyệt giữ chỗ.
 function BrandLogo() {
-  return <img src="/logo-mark-on-dark.svg" alt="" width={46} height={32} className="h-8 w-auto" />
+  return (
+    <>
+      <img src="/logo-mark.svg" alt="" width={46} height={32} className="h-8 w-auto dark:hidden" />
+      <img src="/logo-mark-on-dark.svg" alt="" width={46} height={32} className="hidden h-8 w-auto dark:block" />
+    </>
+  )
 }
 
 function PrimaryNav({ isSignedIn, isAdmin }: { isSignedIn: boolean; isAdmin: boolean }) {
@@ -124,7 +129,7 @@ function AccountNav() {
   const initial = state.user.displayName.trim().charAt(0).toUpperCase() || '?'
   return (
     <nav aria-label="Tài khoản" className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Link to="/ho-so" className="flex items-center gap-2 rounded-md py-1 pr-2 text-on-brand hover:bg-white/10">
+      <Link to="/ho-so" className="flex items-center gap-2 rounded-full py-1 pr-3 text-ink hover:bg-sunken">
         <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-highlight text-sm font-bold text-on-highlight">
           {initial}
         </span>
@@ -145,13 +150,13 @@ function AccountNav() {
 function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h2 className="text-sm font-bold uppercase tracking-wide text-on-brand">{title}</h2>
+      <h2 className="text-sm font-bold uppercase tracking-wide text-ink">{title}</h2>
       <ul className="mt-3 space-y-2">{children}</ul>
     </div>
   )
 }
 
-const FOOTER_LINK = 'text-on-brand-muted hover:text-on-brand hover:underline'
+const FOOTER_LINK = 'text-muted hover:text-accent hover:underline'
 
 // Nhóm chương trình lấy từ máy chủ. Đang tải hoặc lỗi thì cột vẫn còn liên kết tới danh sách đầy đủ, không báo lỗi:
 // chân trang không được làm phiền trang đang xem.
@@ -202,16 +207,16 @@ export default function Layout() {
       >
         Bỏ qua tới nội dung
       </a>
-      <header onKeyDown={closeMenuOnEscape} className="site-header relative z-30 shadow-lift md:sticky md:top-0">
+      <header onKeyDown={closeMenuOnEscape} className="site-header relative z-30 md:sticky md:top-0">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo />
             <span className="flex flex-col leading-none">
               {/* translate="no": tên riêng, trình duyệt không được dịch. Dòng phụ là tiếng Việt thường nên vẫn cho dịch. */}
-              <span translate="no" className="text-xl font-extrabold tracking-tight text-on-brand">
+              <span translate="no" className="text-xl font-extrabold tracking-tight text-ink">
                 SPACE-X
               </span>
-              <span className="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-on-brand-muted sm:block">
+              <span className="mt-1 hidden text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted sm:block">
                 Trung tâm Tin học
               </span>
             </span>
@@ -236,7 +241,7 @@ export default function Layout() {
             <AccountNav />
           </div>
         </div>
-        <div id="menu-chinh" className={`${menuOpen ? 'block' : 'hidden'} border-t border-white/10 md:block`}>
+        <div id="menu-chinh" className={`${menuOpen ? 'block' : 'hidden'} border-t border-line md:block`}>
           <div className="mx-auto max-w-6xl px-2 py-1 sm:px-4">
             <PrimaryNav isSignedIn={isSignedIn} isAdmin={isAdmin} />
           </div>
@@ -247,10 +252,10 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="site-footer mt-8">
+      <footer className="site-footer mt-16">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
-            <p className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-on-brand">
+            <p className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-ink">
               <BrandLogo />
               <span translate="no">SPACE-X</span>
             </p>
@@ -302,7 +307,7 @@ export default function Layout() {
             </li>
           </FooterColumn>
         </div>
-        <div className="border-t border-white/15">
+        <div className="border-t border-line">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 pb-20 text-sm sm:px-6 sm:pb-4">
             <p>© 2026 Space-X</p>
             <HealthStatus />
