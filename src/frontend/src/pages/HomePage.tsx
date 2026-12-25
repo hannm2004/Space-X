@@ -30,7 +30,7 @@ function Hero() {
             Bài viết ngắn có ví dụ, câu hỏi tự kiểm tra và trợ lý AI trả lời kèm nguồn trích dẫn. Dành cho học sinh ôn Tin
             học và người mới học Python, SQL, Excel.
           </p>
-          <Link to="/#khoa-hoc" className="btn btn-primary mt-7 px-7">
+          <Link to="/#khoa-hoc" className="btn btn-primary btn-hero mt-7">
             Xem khóa học
           </Link>
         </div>

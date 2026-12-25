@@ -42,7 +42,7 @@ export default function Tabs({ tabs }: { tabs: TabItem[] }) {
               tabIndex={selected ? 0 : -1}
               onClick={() => setActive(index)}
               onKeyDown={(event) => onKeyDown(event, index)}
-              className={`flex-1 px-4 py-3 text-center font-semibold transition ${selected ? 'bg-sunken text-accent' : 'text-ink hover:bg-sunken'}`}
+              className="btn btn-tab"
             >
               {tab.label}
             </button>

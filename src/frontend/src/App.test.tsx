@@ -104,7 +104,7 @@ describe('App — định tuyến', () => {
   it('đường dẫn / hiện trang chủ', async () => {
     renderAt('/')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Khóa học Tin học tại SPACE-X' })).not.toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Ôn Tin học dễ hơn, học đến đâu chắc đến đó' })).not.toBeNull()
     expect(await screen.findByText('Hệ thống hoạt động bình thường')).not.toBeNull()
   })
 
@@ -214,7 +214,7 @@ describe('App — định tuyến', () => {
     expect(brand.querySelector('[translate="no"]')).not.toBeNull()
   })
 
-  it('tìm bài từ trang chủ: nhập từ khóa, bấm Tìm, sang trang kết quả và thấy bài khớp', async () => {
+  it('tìm bài từ trang chủ: mở ô tìm ở đầu trang, nhập từ khóa, sang trang kết quả và thấy bài khớp', async () => {
     vi.mocked(searchLessons).mockResolvedValue({
       items: [{ id: 1, slug: 'thong-tin-va-du-lieu', title: 'Thông tin và dữ liệu', summary: null }],
       page: 0,
@@ -223,10 +223,11 @@ describe('App — định tuyến', () => {
     })
     renderAt('/')
 
-    fireEvent.change(await screen.findByRole('searchbox', { name: 'Từ khóa' }), {
-      target: { value: 'thông tin' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Tìm' }))
+    const header = await screen.findByRole('banner')
+    fireEvent.click(within(header).getByRole('button', { name: 'Tìm bài học' }))
+    const input = within(header).getByRole('combobox', { name: 'Tìm bài học' })
+    fireEvent.change(input, { target: { value: 'thông tin' } })
+    fireEvent.submit(input.closest('form') as HTMLFormElement)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Tìm bài học' })).not.toBeNull()
     expect(await screen.findByText('Tìm thấy 1 bài')).not.toBeNull()
@@ -390,7 +391,7 @@ describe('App — thanh điều hướng theo trạng thái đăng nhập', () =
     expect(await screen.findByRole('link', { name: 'Đăng nhập' })).not.toBeNull()
     expect(logout).toHaveBeenCalledTimes(1)
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Khóa học Tin học tại SPACE-X' }),
+      await screen.findByRole('heading', { level: 1, name: 'Ôn Tin học dễ hơn, học đến đâu chắc đến đó' }),
     ).not.toBeNull()
     expect(screen.queryByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeNull()
   })

@@ -210,6 +210,25 @@
   .btn-on-brand:hover:not(:disabled) {
     background-color: rgb(255 255 255 / 0.12);
   }
+  /* Thẻ tab của trang khóa: một dải liền, tab đang chọn (aria-selected) nền xám nhạt chữ màu nhấn. */
+  .btn-tab {
+    flex: 1 1 0%;
+    border-radius: 0;
+    padding: 0.75rem 1rem;
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+  .btn-tab:hover:not(:disabled) {
+    background-color: var(--color-sunken);
+  }
+  .btn-tab[aria-selected="true"] {
+    background-color: var(--color-sunken);
+    color: var(--color-accent);
+  }
+  /* Nút lớn ở hero. */
+  .btn-hero {
+    padding-inline: 1.75rem;
+  }
   /* Nút chọn nhóm chương trình dạng viên thuốc; đang chọn (aria-pressed) thì tô màu nổi bật. */
   .btn-pill {
     border-color: var(--color-line);

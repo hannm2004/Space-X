@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { SECONDARY } from './buttons'
 
 // Tiêu đề một mục lớn kiểu EduPress: tiêu đề và dòng mô tả bên trái, nút viền "Tất cả" bên phải (không có `to` thì không hiện nút).
 export default function SectionHead({
@@ -24,7 +25,7 @@ export default function SectionHead({
         {subtitle && <p className="mt-2 max-w-2xl text-muted">{subtitle}</p>}
       </div>
       {to && (
-        <Link to={to} className="btn btn-secondary btn-sm">
+        <Link to={to} className={SECONDARY}>
           {action}
         </Link>
       )}
