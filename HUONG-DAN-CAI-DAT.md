@@ -123,7 +123,7 @@ npm run dev
    1. Đăng nhập **học viên demo** (không phải Admin).
    2. Vào **Khóa học** → khóa **Excel cho công việc văn phòng** (địa chỉ `http://localhost:5173/khoa-hoc/excel-van-phong`).
    3. Bấm **Mua khóa học**. Trang đơn hiện mã QR VietQR, số tiền 299.000 đ và nội dung chuyển khoản: đây là đơn mới, đang `Chờ thanh toán`. Đây là thông tin hư cấu, đừng chuyển tiền thật.
-   4. Đăng xuất, đăng nhập **Admin** → **Đơn hàng** → đơn vừa tạo → **Xác nhận đã nhận tiền** (nhập mã giao dịch bất kỳ).
+   4. Đăng xuất, đăng nhập **Admin** → **Đơn hàng** → đơn vừa tạo → **Xác nhận đã nhận tiền** → gõ mã giao dịch bất kỳ vào ô "Mã giao dịch trên sao kê" → **Đã nhận đủ tiền**.
    5. Đăng nhập lại học viên: khóa Excel đã nằm ở **Khóa học của tôi**.
 
    Đơn hết hạn Admin vẫn xác nhận được (tiền về muộn vẫn cấp quyền). Nếu học viên đang có một đơn còn hạn cho cùng khóa thì bấm mua sẽ mở lại đơn đó, không tạo đơn thứ hai.
