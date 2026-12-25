@@ -1,27 +1,37 @@
 # Danh mục test của Space-X
 
-Cập nhật: 2026-12-24. Mỗi khi thêm, xóa hoặc đổi tên test, cập nhật file này trong cùng nhánh. Quy ước: **chỉ ghi số đã đếm hoặc đã chạy thật, kèm ngày; chưa chạy thì ghi "chưa chạy"**. Các dòng trạng thái `Tested` trong ma trận nghĩa là test đó đã được viết và từng chạy qua; số lượng và kết quả của lần chạy gần nhất ở mục "Kết quả chạy" ngay dưới.
+Cập nhật: 2026-12-25. Mỗi khi thêm, xóa hoặc đổi tên test, cập nhật file này trong cùng nhánh. Quy ước: **chỉ ghi số đã đếm hoặc đã chạy thật, kèm ngày; chưa chạy thì ghi "chưa chạy"**. Các dòng trạng thái `Tested` trong ma trận nghĩa là test đó đã được viết và từng chạy qua; số lượng và kết quả của lần chạy gần nhất ở mục "Kết quả chạy" ngay dưới.
 
 ## Tổng quan
 
-Số test **đếm bằng lệnh** ở mục "Cách đếm lại" ngày 2026-12-24 (đếm dòng `@Test` và `it(`/`test(`, không phải kết quả chạy; `@ParameterizedTest` sinh thêm trường hợp khi chạy):
+Số test **đếm bằng lệnh** ở mục "Cách đếm lại" ngày 2026-12-25 (đếm dòng `@Test` và `it(`/`test(`, không phải kết quả chạy; `@ParameterizedTest` sinh thêm trường hợp khi chạy):
 
 | | Số test đếm được | Ghi chú | Cần Docker? |
 |---|---|---|---|
 | Backend (JUnit 5 + Spring Test) | 1.022 `@Test` | gồm 340 test tích hợp; còn lại 682 test không cần Docker; thêm 8 `@ParameterizedTest` | Chỉ test tích hợp |
 | Test tích hợp với MySQL thật (Testcontainers) | 340 `@Test` | trong 33 lớp tên kết thúc `IntegrationTest` | Có |
-| Frontend (Vitest + Testing Library, jsdom) | 826 `it(`/`test(` | trong 70 file | Không |
+| Frontend (Vitest + Testing Library, jsdom) | 940 `it(`/`test(` | trong 80 file | Không |
 
-**Lưu ý:** 682 + 340 = 1.022 là số dòng `@Test` đếm bằng lệnh, **không phải số ca chạy thật**. Test tham số hóa (8 `@ParameterizedTest`) mỗi cái chạy nhiều ca, nên số Maven báo khi chạy có thể lớn hơn 1.022. Số ca chạy thật chỉ ghi ở mục "Kết quả chạy" sau khi chạy.
+**Lưu ý:** 682 + 340 = 1.022 là số dòng `@Test` đếm bằng lệnh, **không phải số ca chạy thật**. Test tham số hóa (8 `@ParameterizedTest`) mỗi cái chạy nhiều ca, nên số Maven báo khi chạy có thể lớn hơn 1.022. Số ca chạy thật ghi ở mục "Kết quả chạy" ngay dưới. Số đếm được làm lại ngày 2026-12-25 (backend 1.022 và 340 không đổi; frontend tăng từ 826 lên 940 dòng và từ 70 lên 80 file sau các nhánh giao diện).
 
 ## Kết quả chạy
 
+Chạy ngày 2026-12-25 trên nhánh `main`, commit `1ca572b`, máy xách tay Intel Core i5-10210U (4 nhân, 8 luồng), RAM 7,8 GB, Windows 11, Docker 25.0.3 (MySQL 8.4), JDK 21, Node 24. Mỗi đợt chạy một lần.
+
 | Nhóm | Kết quả | Ngày | Ghi chú |
 |---|---|---|---|
-| Backend không cần Docker | chưa chạy | | điền sau khi chạy `mvnw` theo hướng dẫn ở "Cách chạy" |
-| Backend tích hợp (MySQL 8.4 Testcontainers) | chưa chạy | | |
-| Frontend (`npm test`, `npm run lint`, `npm run build`) | chưa chạy | | |
-| CI trên GitHub (nhánh `main`) | chưa kiểm | | xem tab Actions của repo; máy này không có `gh` |
+| Backend không cần Docker | **718 ca chạy, 0 lỗi, 0 bỏ qua** | 2026-12-25 | 70 giây; 682 `@Test` cộng các ca của test tham số hóa |
+| Backend tích hợp (MySQL 8.4 Testcontainers) | **340 ca chạy, 0 lỗi, 0 bỏ qua** | 2026-12-25 | 1.088 giây (khoảng 18 phút); có một dòng cảnh báo của Surefire lúc tắt JVM, kết quả vẫn `BUILD SUCCESS` |
+| Frontend (`npm test`, `npm run lint`, `npm run build`) | **965/965 ca qua trong 80 file**; lint không cảnh báo; build thành công | 2026-12-25 | test 121 giây |
+| CI trên GitHub (nhánh `main`) | CI frontend của PR #81 xanh; trạng thái các lần chạy sau cần xem ở tab Actions | 2026-12-25 | máy này không có `gh` |
+| Tải (k6, 10/50/100/200 người dùng ảo) | **chưa đo** | | k6 chưa cài trên máy; không ghi bất kỳ số người dùng đồng thời nào là "đã chịu được" |
+
+Lần chạy đầu của đợt backend không tích hợp có 1 test đỏ (`SeedDataTest`, "tệp Markdown mồ côi") do một tệp rác `bash.exe.stackdump` (crash dump của Git Bash, nằm trong `.gitignore`) rơi vào `seed/lessons/`; sau khi xóa tệp đó, chạy lại 718/718 qua. Không sửa mã.
+
+**Đo kèm (cùng ngày, trên bản sao database nộp bài; giới hạn: bảng nhỏ, một máy xách tay):**
+
+- `EXPLAIN` cho 14 truy vấn nóng: các truy vấn danh sách khóa, danh sách bài, mở bài, đơn đang chờ, quét đơn hết hạn, phiên đăng nhập và tiến độ đều dùng chỉ mục đã tạo; truy xuất cho chatbot quét toàn bảng `lessons` (52 dòng) theo thiết kế (xếp hạng BM25 trong Java); tìm người dùng bằng `LIKE '%...%'` không dùng chỉ mục (chỉ Admin dùng). Với 52 bài không kết luận được về dữ liệu lớn.
+- Sao lưu và khôi phục bằng `mysqldump`: sao lưu 1,5 giây, nạp lại 3,8 giây, file 87 KB; so 17 bảng bằng số dòng và `CHECKSUM TABLE`: 0 bảng lệch. Không có lịch sao lưu tự động.
 
 Không test nào gọi API AI, VNPay hay Resend thật: dùng nhà cung cấp giả. CI chạy toàn bộ test trên mỗi Pull Request.
 
