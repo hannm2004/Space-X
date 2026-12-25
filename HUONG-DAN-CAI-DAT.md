@@ -57,6 +57,7 @@ docker compose ps
 
 Chờ tới khi cột `STATUS` có chữ `(healthy)` (thường 30 giây đến 1 phút; lần đầu lâu hơn vì tải ảnh `mysql:8.4`).
 Lặp lại `docker compose ps` để xem. Cổng `3306` phải đang rảnh (xem bảng lỗi).
+PowerShell có thể tô **chữ đỏ** các dòng `Creating`, `Started`: đó là thông báo bình thường của Docker, không phải lỗi.
 
 ## 4. Nhập file `.sql` (không hỏng tiếng Việt)
 
@@ -68,7 +69,7 @@ docker cp .\spacex-database.sql "${id}:/tmp/spacex-database.sql"
 docker compose exec -T mysql sh -c 'mysql -uroot -p$MYSQL_ROOT_PASSWORD --default-character-set=utf8mb4 $MYSQL_DATABASE < /tmp/spacex-database.sql'
 ```
 
-Không in lỗi nào (có thể có một dòng cảnh báo "password on the command line") là thành công.
+Không có dòng `ERROR` là thành công (có thể thấy một dòng cảnh báo "Using a password on the command line interface can be insecure": bình thường). Bước này mất vài giây.
 
 **Đã nhập `.sql` thì KHÔNG chạy `scripts\seed-sample-data.ps1`**: file `.sql` đã chứa đủ khóa và bài; script seed chỉ dành cho database trống.
 
@@ -85,10 +86,11 @@ Nếu thấy chữ lạ như `Ã`, `á»`: xóa dữ liệu bằng `docker compo
 
 ```powershell
 cd src\backend
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'   # đổi thành thư mục JDK 21 của bạn; bỏ dòng này nếu `java -version` đã là 21
 .\mvnw.cmd spring-boot:run
 ```
 
-- Lần đầu Maven tải thư viện nên chờ vài phút. Các lần sau khoảng 1 phút.
+- Lần đầu Maven tải thư viện nên chờ vài phút (máy tác giả, đã có sẵn bộ nhớ đệm Maven: khoảng 1,5 phút). Các lần sau ngắn hơn.
 - Xong khi thấy dòng `Started SpacexApplication in ... seconds`. **Để cửa sổ này mở.**
 - Flyway tự kiểm tra 9 migration `V1`–`V9` đã có trong database (đúng, vì `.sql` được xuất từ chính ứng dụng).
 - Kiểm tra: mở trình duyệt `http://localhost:8080/api/health` → `{"status":"UP"}`.
@@ -103,7 +105,7 @@ npm install
 npm run dev
 ```
 
-Xong khi thấy `Local:   http://localhost:5173/`. Để cửa sổ này mở.
+`npm install` mất khoảng 1 phút (có thể in cảnh báo `deprecated`, bỏ qua). Xong khi thấy `Local:   http://localhost:5173/`. Để cửa sổ này mở.
 
 ## 7. Mở web và đăng nhập
 
