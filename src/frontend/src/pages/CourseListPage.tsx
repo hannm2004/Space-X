@@ -167,7 +167,7 @@ export default function CourseListPage() {
       <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: 'Khóa học' }]} />
       <h1 className="mt-8 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Danh sách khóa học</h1>
       <p className="mt-2 max-w-2xl text-muted">Chọn chương trình, trình độ, thời lượng và mức học phí phù hợp.</p>
-      {/* Bộ lọc nằm bên phải ở màn rộng; màn hẹp thì lên trước danh sách. */}
+      {/* Bộ lọc nằm bên phải ở màn rộng; màn hẹp thì xuống sau danh sách (chọn xong cuộn lại lên đầu). */}
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_17rem] lg:items-start">
         <div className="lg:col-start-1 lg:row-start-1">
           <Results query={query} />
