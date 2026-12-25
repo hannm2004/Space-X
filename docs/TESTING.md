@@ -10,9 +10,9 @@ Số test **đếm bằng lệnh** ở mục "Cách đếm lại" ngày 2026-12-
 |---|---|---|---|
 | Backend (JUnit 5 + Spring Test) | 1.022 `@Test` | gồm 340 test tích hợp; còn lại 682 test không cần Docker; thêm 8 `@ParameterizedTest` | Chỉ test tích hợp |
 | Test tích hợp với MySQL thật (Testcontainers) | 340 `@Test` | trong 33 lớp tên kết thúc `IntegrationTest` | Có |
-| Frontend (Vitest + Testing Library, jsdom) | 940 `it(`/`test(` | trong 80 file | Không |
+| Frontend (Vitest + Testing Library, jsdom) | 942 `it(`/`test(` | trong 80 file | Không |
 
-**Lưu ý:** 682 + 340 = 1.022 là số dòng `@Test` đếm bằng lệnh, **không phải số ca chạy thật**. Test tham số hóa (8 `@ParameterizedTest`) mỗi cái chạy nhiều ca, nên số Maven báo khi chạy có thể lớn hơn 1.022. Số ca chạy thật ghi ở mục "Kết quả chạy" ngay dưới. Số đếm được làm lại ngày 2026-12-25 (backend 1.022 và 340 không đổi; frontend tăng từ 826 lên 940 dòng và từ 70 lên 80 file sau các nhánh giao diện).
+**Lưu ý:** 682 + 340 = 1.022 là số dòng `@Test` đếm bằng lệnh, **không phải số ca chạy thật**. Test tham số hóa (8 `@ParameterizedTest`) mỗi cái chạy nhiều ca, nên số Maven báo khi chạy có thể lớn hơn 1.022. Số ca chạy thật ghi ở mục "Kết quả chạy" ngay dưới. Số đếm được làm lại ngày 2026-12-25 (backend 1.022 và 340 không đổi; frontend tăng từ 826 lên 942 dòng và từ 70 lên 80 file sau các nhánh giao diện và bản sửa ảnh bìa trang quản trị).
 
 ## Kết quả chạy
 
@@ -22,7 +22,7 @@ Chạy ngày 2026-12-25 trên nhánh `main`, commit `1ca572b`, máy xách tay In
 |---|---|---|---|
 | Backend không cần Docker | **718 ca chạy, 0 lỗi, 0 bỏ qua** | 2026-12-25 | 70 giây; 682 `@Test` cộng các ca của test tham số hóa |
 | Backend tích hợp (MySQL 8.4 Testcontainers) | **340 ca chạy, 0 lỗi, 0 bỏ qua** | 2026-12-25 | 1.088 giây (khoảng 18 phút); có một dòng cảnh báo của Surefire lúc tắt JVM, kết quả vẫn `BUILD SUCCESS` |
-| Frontend (`npm test`, `npm run lint`, `npm run build`) | **965/965 ca qua trong 80 file**; lint không cảnh báo; build thành công | 2026-12-25 | test 121 giây |
+| Frontend (`npm test`, `npm run lint`, `npm run build`) | **967/967 ca qua trong 80 file** (chạy lại sau bản sửa ảnh bìa trang Quản trị > Khóa học; trước đó 965/965 trên `main` `1ca572b`); lint không cảnh báo; build thành công | 2026-12-25 | test 125 giây |
 | CI trên GitHub (nhánh `main`) | CI frontend của PR #81 xanh; trạng thái các lần chạy sau cần xem ở tab Actions | 2026-12-25 | máy này không có `gh` |
 | Tải (k6, 10/50/100/200 người dùng ảo) | **chưa đo** | | k6 chưa cài trên máy; không ghi bất kỳ số người dùng đồng thời nào là "đã chịu được" |
 

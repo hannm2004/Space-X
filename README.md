@@ -122,7 +122,7 @@ cd src\frontend ; npm test ; npm run lint ; npm run build
 
 Máy ít RAM nên chạy hai đợt: `.\mvnw test "-Dtest=!*IntegrationTest"` rồi `.\mvnw test "-Dtest=*IntegrationTest"`.
 
-Kết quả chạy ngày 2026-12-25 trên nhánh `main` (commit `1ca572b`): backend 718 ca không cần Docker và 340 ca tích hợp đều qua (1.058 ca), frontend 965 ca trong 80 file đều qua, `npm run lint` và `npm run build` sạch. Chi tiết, cấu hình máy và giới hạn phép đo ở [docs/TESTING.md](docs/TESTING.md).
+Kết quả chạy ngày 2026-12-25 trên nhánh `main` (commit `1ca572b`): backend 718 ca không cần Docker và 340 ca tích hợp đều qua (1.058 ca), frontend 967 ca trong 80 file đều qua (chạy lại sau bản sửa ảnh bìa trang Quản trị > Khóa học; trước bản sửa là 965), `npm run lint` và `npm run build` sạch. Chi tiết, cấu hình máy và giới hạn phép đo ở [docs/TESTING.md](docs/TESTING.md).
 
 ## Hướng phát triển
 
