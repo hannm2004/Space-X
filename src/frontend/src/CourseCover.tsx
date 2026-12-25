@@ -5,7 +5,7 @@ type Props = {
   /** Ảnh bìa do Admin tải lên; thiếu hoặc null thì vẽ hình mặc định. */
   coverImageUrl?: string | null
   className?: string
-  /** Có ảnh minh họa theo slug thì dùng khi khóa chưa có ảnh bìa riêng. Trang quản trị tắt để thấy đúng khóa nào chưa tải ảnh. */
+  /** Có ảnh minh họa theo slug thì dùng khi khóa chưa có ảnh bìa riêng. Mặc định bật, trang quản trị cũng vậy. */
   sitePhoto?: boolean
   /** Ảnh nằm ở màn hình đầu (đầu trang khóa): tải ngay và ưu tiên cao. Mặc định tải lười cho ảnh nằm dưới. */
   priority?: boolean

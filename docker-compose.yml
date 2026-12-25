@@ -14,7 +14,9 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
+      # 127.0.0.1 (TCP), không dùng localhost (socket): lúc khởi tạo lần đầu, máy chủ MySQL tạm chỉ nghe trên socket nên
+      # kiểm bằng localhost báo "healthy" sớm hơn khoảng 20 giây so với lúc MySQL nhận kết nối thật (đã đo 29 giây và 52 giây).
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
       interval: 10s
       timeout: 5s
       retries: 10

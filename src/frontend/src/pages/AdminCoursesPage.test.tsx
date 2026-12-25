@@ -136,7 +136,7 @@ function pngFile(name = 'bia.png') {
 }
 
 describe('AdminCoursesPage — ảnh bìa khóa học', () => {
-  it('khóa có ảnh hiện ảnh thật cùng nút Đổi và Bỏ; khóa chưa có hiện hình mặc định cùng nút Tải', async () => {
+  it('khóa có ảnh hiện ảnh đã tải lên cùng nút Đổi và Bỏ; khóa chưa có hiện ảnh mặc định như trang công khai cùng nút Tải', async () => {
     fetchAdminCoursesMock.mockResolvedValue([KHOA_10_BIA, KHOA_11])
 
     renderPage()
@@ -145,10 +145,17 @@ describe('AdminCoursesPage — ảnh bìa khóa học', () => {
     expect(co.getByTestId('course-cover').querySelector('img')?.getAttribute('src')).toBe(
       '/api/courses/tin-hoc-10/cover?v=1',
     )
+    expect(co.getByText('Ảnh đã tải lên')).not.toBeNull()
+    expect(co.queryByText('Ảnh mặc định')).toBeNull()
     expect(co.getByRole('button', { name: 'Đổi ảnh bìa Tin học 10' })).not.toBeNull()
     expect(co.getByRole('button', { name: 'Bỏ ảnh bìa Tin học 10' })).not.toBeNull()
     const chua = await rowOf('Tin học 11')
-    expect(chua.getByTestId('course-cover').getAttribute('data-kind')).toBe('generated')
+    expect(chua.getByTestId('course-cover').getAttribute('data-kind')).toBe('photo')
+    expect(chua.getByTestId('course-cover').querySelector('img')?.getAttribute('src')).toBe(
+      '/minh-hoa/tin-hoc-11.webp',
+    )
+    expect(chua.getByText('Ảnh mặc định')).not.toBeNull()
+    expect(chua.queryByText('Ảnh đã tải lên')).toBeNull()
     expect(chua.getByRole('button', { name: 'Tải ảnh bìa Tin học 11' })).not.toBeNull()
     expect(chua.queryByRole('button', { name: 'Bỏ ảnh bìa Tin học 11' })).toBeNull()
   })
@@ -238,7 +245,24 @@ describe('AdminCoursesPage — ảnh bìa khóa học', () => {
     await waitFor(() => expect(deleteCourseCoverMock).toHaveBeenCalledWith(5))
     expect((await screen.findByRole('status')).textContent).toContain('Đã bỏ ảnh bìa')
     const sau = await rowOf('Tin học 10')
-    await waitFor(() => expect(sau.getByTestId('course-cover').getAttribute('data-kind')).toBe('generated'))
+    await waitFor(() =>
+      expect(sau.getByTestId('course-cover').querySelector('img')?.getAttribute('src')).toBe(
+        '/minh-hoa/tin-hoc-10.webp',
+      ),
+    )
+    expect(sau.getByText('Ảnh mặc định')).not.toBeNull()
+    expect(sau.queryByText('Ảnh đã tải lên')).toBeNull()
+  })
+
+  it('hộp xác nhận bỏ ảnh nói khóa quay về ảnh mặc định', async () => {
+    fetchAdminCoursesMock.mockResolvedValue([KHOA_10_BIA, KHOA_11])
+    renderPage()
+
+    const row = await rowOf('Tin học 10')
+    fireEvent.click(row.getByRole('button', { name: 'Bỏ ảnh bìa Tin học 10' }))
+
+    expect(row.getByText(/khóa quay về ảnh mặc định/)).not.toBeNull()
+    expect(row.queryByText(/hình mặc định/)).toBeNull()
   })
 
   it('bỏ ảnh bìa lỗi thì báo lỗi và giữ nguyên ảnh', async () => {
@@ -488,6 +512,19 @@ describe('AdminCoursesPage — trạng thái và học phí', () => {
     expect(nhap.getByText('Bản nháp')).not.toBeNull()
     expect(nhap.getByText('Chưa có học phí')).not.toBeNull()
     expect((await rowOf('Khóa cũ')).getByText('Ngừng bán')).not.toBeNull()
+  })
+
+  it('khóa FREE học phí 0 không hiện "Chưa có học phí"; khóa PAID học phí 0 vẫn hiện', async () => {
+    fetchAdminCoursesMock.mockResolvedValue([
+      { ...KHOA_10, tuitionVnd: 0 },
+      { ...KHOA_11, accessType: 'PAID', tuitionVnd: 0 },
+    ])
+    renderPage()
+
+    const mienPhi = await rowOf('Tin học 10')
+    expect(mienPhi.getByText('Miễn phí')).not.toBeNull()
+    expect(mienPhi.queryByText('Chưa có học phí')).toBeNull()
+    expect((await rowOf('Tin học 11')).getByText('Chưa có học phí')).not.toBeNull()
   })
 
   it('form thêm khóa mặc định là bản nháp, học phí 0', async () => {

@@ -70,6 +70,7 @@ docker compose exec -T mysql sh -c 'mysql -uroot -p$MYSQL_ROOT_PASSWORD --defaul
 ```
 
 Không có dòng `ERROR` là thành công (có thể thấy một dòng cảnh báo "Using a password on the command line interface can be insecure": bình thường). Bước này mất vài giây.
+Nếu thấy `ERROR 2002 (HY000): Can't connect to local MySQL server through socket`: MySQL vẫn đang khởi tạo lần đầu. Chờ khoảng 20 giây rồi chạy lại đúng lệnh nạp (không hại gì khi chạy lại).
 
 **Đã nhập `.sql` thì KHÔNG chạy `scripts\seed-sample-data.ps1`**: file `.sql` đã chứa đủ khóa và bài; script seed chỉ dành cho database trống.
 
@@ -118,7 +119,14 @@ npm run dev
 3. Học viên: vào **Khóa học của tôi**, mở một bài Tin học 11 để thấy mục lục, câu hỏi tự kiểm tra, nút "Hoàn thành bài".
 4. Admin: vào mục đơn hàng; đơn Excel của học viên đang `Chờ thanh toán`; bấm xác nhận (nhập mã giao dịch bất kỳ) thì học viên có quyền học khóa Excel.
 
-**Lưu ý về đơn Excel đang chờ:** đơn tự chuyển `Hết hạn` sau 24 giờ kể từ lúc tạo (thời điểm ghi trong `ThongTinDoAn.txt`). Nếu đã hết hạn, đăng nhập học viên demo → trang khóa Excel → mua khóa để tạo đơn mới. Đơn hết hạn Admin vẫn xác nhận được (tiền về muộn vẫn cấp quyền).
+**Lưu ý về đơn Excel đang chờ:** đơn tự chuyển `Hết hạn` sau 24 giờ kể từ lúc tạo (thời điểm ghi trong `ThongTinDoAn.txt`). Nếu đã hết hạn, tạo đơn mới như sau:
+   1. Đăng nhập **học viên demo** (không phải Admin).
+   2. Vào **Khóa học** → khóa **Excel cho công việc văn phòng** (địa chỉ `http://localhost:5173/khoa-hoc/excel-van-phong`).
+   3. Bấm **Mua khóa học**. Trang đơn hiện mã QR VietQR, số tiền 299.000 đ và nội dung chuyển khoản: đây là đơn mới, đang `Chờ thanh toán`. Đây là thông tin hư cấu, đừng chuyển tiền thật.
+   4. Đăng xuất, đăng nhập **Admin** → **Đơn hàng** → đơn vừa tạo → **Xác nhận đã nhận tiền** → gõ mã giao dịch bất kỳ vào ô "Mã giao dịch trên sao kê" → **Đã nhận đủ tiền**.
+   5. Đăng nhập lại học viên: khóa Excel đã nằm ở **Khóa học của tôi**.
+
+   Đơn hết hạn Admin vẫn xác nhận được (tiền về muộn vẫn cấp quyền). Nếu học viên đang có một đơn còn hạn cho cùng khóa thì bấm mua sẽ mở lại đơn đó, không tạo đơn thứ hai.
 Đồ án **không thu tiền thật**: tài khoản ngân hàng và mã QR trên trang thanh toán là hư cấu.
 
 ## 8. Trợ lý AI (không bắt buộc)

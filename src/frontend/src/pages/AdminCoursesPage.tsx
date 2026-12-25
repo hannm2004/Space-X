@@ -348,14 +348,18 @@ function CourseRow({ course, categories, onChanged }: CourseRowProps) {
         />
       ) : (
         <div className="flex flex-col gap-4 sm:flex-row">
-          {/* Ảnh bìa hiện cho mọi khóa: ảnh đã tải lên, hoặc hình mặc định khi chưa có (không lấy ảnh minh họa của trang
-              công khai, để Admin thấy đúng khóa nào chưa tải ảnh). */}
-          <CourseCover
-            slug={course.slug}
-            coverImageUrl={course.coverImageUrl}
-            sitePhoto={false}
-            className="w-full shrink-0 rounded-lg border border-line sm:w-44 sm:self-start"
-          />
+          {/* Ảnh bìa giống trang công khai: ảnh đã tải lên, rồi ảnh minh họa theo slug, rồi hình vẽ. Dòng chữ dưới ảnh
+              cho Admin biết khóa nào chưa tải ảnh riêng. */}
+          <div className="w-full shrink-0 sm:w-44 sm:self-start">
+            <CourseCover
+              slug={course.slug}
+              coverImageUrl={course.coverImageUrl}
+              className="w-full rounded-lg border border-line"
+            />
+            <p data-testid="cover-source" className="mt-1 text-xs text-muted">
+              {hasCover ? 'Ảnh đã tải lên' : 'Ảnh mặc định'}
+            </p>
+          </div>
           <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="font-semibold">{course.title}</span>
@@ -363,9 +367,12 @@ function CourseRow({ course, categories, onChanged }: CourseRowProps) {
             <span className="text-sm text-muted">{`Thứ tự ${course.sortOrder}`}</span>
             <span className="text-sm font-medium">{STATUS_LABELS[course.status]}</span>
             <span className="text-sm font-medium">{ACCESS_LABELS[course.accessType]}</span>
-            <span className="text-sm text-muted tabular-nums">
-              {course.tuitionVnd > 0 ? formatVnd(course.tuitionVnd) : 'Chưa có học phí'}
-            </span>
+            {/* Khóa FREE học phí 0 là bình thường (nhãn "Miễn phí" đã ở bên cạnh); chỉ khóa PAID thiếu giá mới cần nhắc. */}
+            {(course.tuitionVnd > 0 || course.accessType === 'PAID') && (
+              <span className="text-sm text-muted tabular-nums">
+                {course.tuitionVnd > 0 ? formatVnd(course.tuitionVnd) : 'Chưa có học phí'}
+              </span>
+            )}
           </div>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted">
             <span>{categories.find((category) => category.id === course.categoryId)?.name}</span>
@@ -415,7 +422,7 @@ function CourseRow({ course, categories, onChanged }: CourseRowProps) {
           {/* Bỏ ảnh bìa là xóa ảnh đã tải lên (không hoàn tác được), nên cũng phải xác nhận như xóa khóa. */}
           {mode === 'removeCover' && (
             <div className="mt-3 rounded-lg border border-line bg-paper p-3">
-              <p>{`Bỏ ảnh bìa của khóa "${course.title}"? Ảnh đã tải lên sẽ bị xóa và khóa quay về hình mặc định. Việc này không hoàn tác được.`}</p>
+              <p>{`Bỏ ảnh bìa của khóa "${course.title}"? Ảnh đã tải lên sẽ bị xóa và khóa quay về ảnh mặc định. Việc này không hoàn tác được.`}</p>
               <div className="mt-3 flex gap-3">
                 <button type="button" disabled={busy} onClick={handleRemoveCover} className={DANGER}>
                   Xác nhận bỏ ảnh bìa

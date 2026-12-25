@@ -55,6 +55,10 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → "Đã từ
 - Người dùng chưa có nút báo trợ lý AI trả lời sai; hướng xử lý: thêm nút báo kèm câu hỏi đã che email và số điện thoại, hoặc ít nhất một liên kết gửi thư tới quản trị.
 - Chưa có tiêu đề `Content-Security-Policy`; hướng xử lý: thêm ở nhánh riêng và thử kỹ từng trang vì trang `index.html` có script nhỏ chống nháy màu giao diện.
 - Chưa có khóa lạc quan (`@Version`): hai quản trị viên sửa cùng một bài cùng lúc thì người lưu sau ghi đè người lưu trước; hướng xử lý: thêm cột phiên bản bằng migration mới và trả `409` khi lệch.
+- Đáp án câu trắc nghiệm "Tự kiểm tra" nằm trong mã chạy ở trình duyệt và kết quả không lưu ở máy chủ, nên đây chỉ là phần ôn tập cho người học, không phải bài kiểm tra có tính điểm; hướng xử lý: đưa câu hỏi và đáp án vào database, chấm ở máy chủ.
+- Máy chủ chưa kiểm người học đã làm bài tự kiểm tra hay chưa: nút "Hoàn thành bài" chỉ bị khóa ở giao diện, ai gọi thẳng API đánh dấu hoàn thành vẫn được; hướng xử lý: lưu kết quả làm bài ở máy chủ và kiểm khi đánh dấu hoàn thành.
+- Trợ lý AI vẫn có thể trích mục "Kiểm tra nhanh" cũ trong nội dung bài (kể cả dòng Gợi ý), vì chỉ mục tri thức chia bài theo tiêu đề; hướng xử lý: bỏ mục đó khỏi nội dung được nạp vào chỉ mục.
+- Chưa đo tải bằng k6 nên không có số người dùng đồng thời nào được ghi là "đã chịu được" (xem [docs/TESTING.md](docs/TESTING.md)).
 
 ## Công nghệ
 
@@ -118,6 +122,8 @@ cd src\frontend ; npm test ; npm run lint ; npm run build
 
 Máy ít RAM nên chạy hai đợt: `.\mvnw test "-Dtest=!*IntegrationTest"` rồi `.\mvnw test "-Dtest=*IntegrationTest"`.
 
+Kết quả chạy ngày 2026-12-25 trên nhánh `main` (commit `1ca572b`): backend 718 ca không cần Docker và 340 ca tích hợp đều qua (1.058 ca), frontend 967 ca trong 80 file đều qua (chạy lại sau bản sửa ảnh bìa trang Quản trị > Khóa học; trước bản sửa là 965), `npm run lint` và `npm run build` sạch. Chi tiết, cấu hình máy và giới hạn phép đo ở [docs/TESTING.md](docs/TESTING.md).
+
 ## Hướng phát triển
 
 Chưa làm; không thuộc phạm vi bản nộp.
@@ -134,8 +140,16 @@ Chưa làm; không thuộc phạm vi bản nộp.
 - Commit nhỏ, theo Conventional Commits. Không đưa mật khẩu, khóa API hay dữ liệu cá nhân lên repo công khai.
 - Mỗi buổi làm việc ghi trong [current-state.md](current-state.md). Quy tắc chi tiết: [CLAUDE.md](CLAUDE.md).
 
+## Nguồn tham khảo và bản quyền
+
+- Bố cục giao diện (trang chủ, danh sách khóa, trang khóa) tham khảo mẫu **EduPress** trên Figma Community; chỉ học cách tổ chức bố cục, màu sắc và chữ do dự án tự đặt, không chép thiết kế hay mã của mẫu.
+- Ảnh minh họa khóa học, banner và tin tức lấy từ **Unsplash** (giấy phép Unsplash); danh sách tác giả và đường dẫn từng ảnh ở [docs/NGUON-ANH.md](docs/NGUON-ANH.md). Hai ảnh chụp màn hình của chính ứng dụng (khung chat có trích dẫn, tự kiểm tra) do dự án tự chụp.
+- Nội dung bài học do dự án tự soạn bằng lời mới, bám khung Chương trình giáo dục phổ thông 2018 môn Tin học (Thông tư 32/2018/TT-BGDĐT), không sao chép sách giáo khoa.
+- Trung tâm SPACE-X, địa chỉ, số điện thoại và số tài khoản là hư cấu; thanh toán chỉ thử nghiệm.
+
 ## Tài liệu
 
+- [docs/NGUON-ANH.md](docs/NGUON-ANH.md) — nguồn và giấy phép của từng ảnh
 - [docs/API.md](docs/API.md) — danh sách API và quyền
 - [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) — ERD, ràng buộc, quy tắc nghiệp vụ
 - [docs/TESTING.md](docs/TESTING.md) — danh mục test và số liệu kiểm thử
