@@ -134,6 +134,32 @@ describe('CoursePage', () => {
     expect(thongTin.queryByText('0 giờ')).toBeNull()
   })
 
+  it('có hai tab: "Đề cương" mở sẵn, "Tổng quan" ghi mô tả và thông tin khóa', async () => {
+    fetchLessonsMock.mockResolvedValue([])
+
+    renderCourse()
+
+    await screen.findByRole('heading', { level: 1, name: 'Tin học 10' })
+    expect(screen.getByRole('tab', { name: 'Đề cương' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(screen.getByRole('tab', { name: 'Tổng quan' }))
+
+    const vung = within(screen.getByRole('tabpanel'))
+    expect(vung.getByText('Khóa học lớp 10')).not.toBeNull()
+    expect(vung.getByText('Lĩnh vực').nextElementSibling?.textContent).toBe('Khóa cho thiếu niên')
+    expect(vung.getByText('Trình độ').nextElementSibling?.textContent).toBe('Cơ bản')
+    expect(vung.getByText('Số bài').nextElementSibling?.textContent).toBe('2 bài')
+  })
+
+  it('có đường dẫn Trang chủ › Tất cả khóa học › tên khóa, mục cuối là trang đang mở', async () => {
+    fetchLessonsMock.mockResolvedValue([])
+
+    renderCourse()
+
+    const duongDan = within(await screen.findByRole('navigation', { name: 'Đường dẫn' }))
+    expect(duongDan.getByRole('link', { name: 'Trang chủ' }).getAttribute('href')).toBe('/')
+    expect(duongDan.getByText('Tin học 10').getAttribute('aria-current')).toBe('page')
+  })
+
   it('có liên kết quay về danh sách khóa', async () => {
     fetchLessonsMock.mockResolvedValue([])
 
