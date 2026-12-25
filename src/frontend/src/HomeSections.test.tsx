@@ -138,3 +138,36 @@ describe('LatestNews', () => {
     expect(screen.getByRole('link', { name: 'Tất cả' }).getAttribute('href')).toBe('/tin-tuc')
   })
 })
+
+describe('ảnh thật ở trang chủ', () => {
+  it('banner trợ lý và khối "Bốn việc" dùng ảnh chụp màn hình thật, có mô tả, kích thước và tải lười', () => {
+    ve(
+      <>
+        <AssistantBanner />
+        <WhatYouCanDo />
+      </>,
+    )
+
+    const chat = screen.getByRole('img', { name: /Khung trợ lý AI.*Nguồn trích dẫn/ })
+    expect(chat.getAttribute('src')).toBe('/minh-hoa/tro-ly-trich-dan.webp')
+    const kiemTra = screen.getByRole('img', { name: /Tự kiểm tra cuối bài/ })
+    expect(kiemTra.getAttribute('src')).toBe('/minh-hoa/tu-kiem-tra.webp')
+    for (const anh of [chat, kiemTra]) {
+      expect(anh.getAttribute('loading')).toBe('lazy')
+      expect(Number(anh.getAttribute('width'))).toBeGreaterThan(0)
+      expect(Number(anh.getAttribute('height'))).toBeGreaterThan(0)
+    }
+  })
+
+  it('ba tin mới nhất có ảnh minh họa tải lười; ảnh lỗi thì còn dải màu và nhãn', () => {
+    const { container } = ve(<LatestNews />)
+
+    const anh = Array.from(container.querySelectorAll('img'))
+    expect(anh).toHaveLength(3)
+    expect(anh.every((img) => img.getAttribute('loading') === 'lazy' && img.getAttribute('src')?.startsWith('/minh-hoa/'))).toBe(true)
+
+    fireEvent.error(anh[0])
+    expect(container.querySelectorAll('img')).toHaveLength(2)
+    expect(screen.getAllByText(/Tin học văn phòng|Lập trình|An toàn thông tin/).length).toBeGreaterThanOrEqual(3)
+  })
+})

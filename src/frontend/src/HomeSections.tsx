@@ -116,16 +116,16 @@ export function AssistantBanner() {
           Hỏi trợ lý
         </button>
       </div>
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 200 140" className="mt-6 hidden h-32 w-auto shrink-0 sm:mt-0 sm:block">
-        <rect x="20" y="14" width="112" height="64" rx="18" fill="#ffffff" stroke="#eaeaea" strokeWidth="2" />
-        <path d="M44 78l-8 20 28-20z" fill="#ffffff" stroke="#eaeaea" strokeWidth="2" />
-        <circle cx="52" cy="46" r="7" fill="#ff782d" />
-        <circle cx="76" cy="46" r="7" fill="#ff782d" opacity="0.7" />
-        <circle cx="100" cy="46" r="7" fill="#ff782d" opacity="0.4" />
-        <rect x="88" y="70" width="92" height="52" rx="16" fill="#ff782d" />
-        <path d="M158 122l8 14-26-14z" fill="#ff782d" />
-        <path d="M106 88h56 M106 102h36" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" />
-      </svg>
+      {/* Ảnh chụp màn hình thật của khung chat (docs/NGUON-ANH.md), không phải hình vẽ. */}
+      <img
+        src="/minh-hoa/tro-ly-trich-dan.webp"
+        alt="Khung trợ lý AI trả lời câu hỏi về khóa chính của bảng, kèm mục Nguồn trích dẫn tới đúng mục của bài"
+        width={840}
+        height={1102}
+        loading="lazy"
+        decoding="async"
+        className="mx-auto mt-6 h-auto w-72 max-w-full shrink-0 rounded-2xl border border-line shadow-lift sm:mx-0 sm:mt-0"
+      />
     </section>
   )
 }
@@ -165,27 +165,15 @@ const CAN_DO = [
 export function WhatYouCanDo() {
   return (
     <section aria-labelledby="can-do-title" className="mt-14 grid items-center gap-8 sm:mt-16 lg:grid-cols-2 lg:gap-14">
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 480 340" className="mx-auto h-auto w-full max-w-md">
-        <circle cx="240" cy="172" r="150" fill="#ff782d" opacity="0.12" />
-        <rect x="70" y="70" width="230" height="190" rx="18" fill="#ffffff" stroke="#eaeaea" strokeWidth="3" />
-        <rect x="70" y="70" width="230" height="40" rx="18" fill="#262626" />
-        <rect x="70" y="92" width="230" height="18" fill="#262626" />
-        <g strokeWidth="6" strokeLinecap="round">
-          <path d="M102 140h118" stroke="#d4d4d4" />
-          <path d="M102 168h156" stroke="#d4d4d4" />
-          <path d="M102 196h96" stroke="#d4d4d4" />
-        </g>
-        <g fill="none" stroke="#ff782d" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M254 134l6 6 12-14" />
-          <path d="M254 190l6 6 12-14" />
-        </g>
-        <rect x="236" y="204" width="156" height="92" rx="16" fill="#ffffff" stroke="#eaeaea" strokeWidth="3" />
-        <rect x="256" y="226" width="116" height="12" rx="6" fill="#eaeaea" />
-        <rect x="256" y="226" width="78" height="12" rx="6" fill="#ff782d" />
-        <path d="M256 262h80 M256 278h52" stroke="#d4d4d4" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="352" cy="62" r="34" fill="#ff782d" />
-        <path d="M338 62l10 10 18-20" fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <img
+        src="/minh-hoa/tu-kiem-tra.webp"
+        alt="Phần Tự kiểm tra cuối bài: chọn đáp án, bấm Kiểm tra và đọc lời giải thích kèm liên kết Xem lại mục này"
+        width={1344}
+        height={912}
+        loading="lazy"
+        decoding="async"
+        className="mx-auto h-auto w-full max-w-lg rounded-2xl border border-line shadow-lift"
+      />
       <div>
         <h2 id="can-do-title" className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           Bốn việc bạn làm được ở SPACE-X
