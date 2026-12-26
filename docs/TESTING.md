@@ -16,7 +16,9 @@ Số test **đếm bằng lệnh** ở mục "Cách đếm lại" ngày 2026-12-
 
 ## Kết quả chạy
 
-Chạy ngày 2026-12-25 trên nhánh `main`, commit `1ca572b`, máy xách tay Intel Core i5-10210U (4 nhân, 8 luồng), RAM 7,8 GB, Windows 11, Docker 25.0.3 (MySQL 8.4), JDK 21, Node 24. Mỗi đợt chạy một lần.
+**Chạy lại ngày 2026-12-26** trên `main` (commit `fdc5177`), cùng máy, Temurin JDK 21.0.13 (Maven 3.10.0): backend không cần Docker **718/718** (1 phút 37 giây), tích hợp **340/340** (19 phút 5 giây, cùng dòng cảnh báo Surefire lúc tắt JVM, `BUILD SUCCESS`); `mvnw -DskipTests package` thành công; `spring-boot:run` và `java -jar` đều trả `/api/health` `{"status":"UP"}`. Frontend (cùng ngày, cùng mã): 967/967 ca trong 80 file, lint không cảnh báo, build thành công.
+
+Lần chạy trước, ngày 2026-12-25 trên nhánh `main`, commit `1ca572b`, máy xách tay Intel Core i5-10210U (4 nhân, 8 luồng), RAM 7,8 GB, Windows 11, Docker 25.0.3 (MySQL 8.4), JDK 21, Node 24. Mỗi đợt chạy một lần.
 
 | Nhóm | Kết quả | Ngày | Ghi chú |
 |---|---|---|---|

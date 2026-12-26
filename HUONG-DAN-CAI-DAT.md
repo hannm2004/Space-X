@@ -8,11 +8,18 @@ Tài khoản đăng nhập để thử nằm trong file `ThongTinDoAn.txt` kèm 
 | Phần mềm | Phiên bản | Kiểm tra bằng lệnh | Kết quả mong đợi |
 |---|---|---|---|
 | Docker Desktop | bản mới, đang **chạy** (trạng thái "Engine running") | `docker version` | có cả mục `Client` và `Server` |
-| JDK | **21** trở lên (đã thử 23) | `java -version` | dòng đầu có `21` hoặc lớn hơn |
+| JDK | **21** | `java -version` | dòng đầu có `21` |
 | Node.js | 24 (đã thử với 24.21) | `node -v` | `v24...` |
 
 Cần có Internet ở lần chạy đầu (Maven và npm tải thư viện). Không cần cài Maven: dự án có sẵn `mvnw`.
 Mở **Windows PowerShell** cho mọi lệnh bên dưới.
+
+Máy có nhiều bản JDK thì **không cần gỡ** bản khác hay đổi biến môi trường toàn máy: trong mỗi cửa sổ PowerShell chạy dự án, gõ hai dòng sau (đổi đường dẫn thành thư mục JDK 21 của bạn) rồi kiểm lại bằng `java -version`:
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+```
 
 ## 1. Giải nén
 
@@ -88,6 +95,7 @@ Nếu thấy chữ lạ như `Ã`, `á»`: xóa dữ liệu bằng `docker compo
 ```powershell
 cd src\backend
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'   # đổi thành thư mục JDK 21 của bạn; bỏ dòng này nếu `java -version` đã là 21
+.\mvnw.cmd -version                               # phải thấy "Java version: 21"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -190,7 +198,7 @@ java -jar target\spacex-0.0.1-SNAPSHOT.jar      # mở http://localhost:8080
 - Bỏ hai dòng `New-Item`, `Copy-Item` thì JAR chỉ có backend, không có giao diện.
 - Bỏ `-DskipTests` thì Maven chạy test trước khi đóng gói (cần Docker, lâu hơn nhiều).
 - Làm trong bản clone Git thì xóa các file vừa chép vào `src\main\resources\static` sau khi đóng gói, tránh commit nhầm.
-- Đã chạy thật ngày 26/12/2026 với JDK 23 (biên dịch cho Java 21) và Node 24.
+- Đã chạy thật ngày 26/12/2026 với JDK 21 (Temurin 21.0.13) và Node 24.
 
 ## Chạy không dùng Docker (chỉ khi không cài được Docker)
 
