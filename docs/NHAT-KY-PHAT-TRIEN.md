@@ -204,15 +204,15 @@ Mẫu một mục:
 - **Production (2026-11-20, sau khi gộp PR #48):** `/api/health` UP, `/api/courses` 7 khóa, tệp JS đang chạy `index-DVRnGbr2.js` trùng tên với bản build từ `main` ở máy và chứa các chuỗi giao diện mới; chưa mở bằng trình duyệt để xem từng trang.
 - **Chưa kiểm:** điện thoại thật; trang hồ sơ sau khi bọc thẻ, đổi mật khẩu, đăng ký, quản lý người dùng, trang sửa bài chưa xem lại bằng mắt (chỉ chạy test); chưa quét khả năng truy cập bằng công cụ tự động.
 - **Lỗi gặp và cách xử lý:** sau khi thử phá có chủ ý, máy chủ Vite đang chạy vẫn giữ bản CSS đã phá dù tệp đã khôi phục (Tailwind lưu đệm), làm chữ phụ trông nhạt trong ảnh chụp; đã đo màu thực tế (`#a6b3c5` thay vì `#475972`) để phát hiện và khởi động lại riêng Vite. Bản build và test không bị ảnh hưởng vì chạy từ tệp trên đĩa. Ô đỏ-xanh ở khóa Tin học 10 trong ảnh chụp là ảnh thử trong database ở máy, không có trên production.
-- **Tiếp theo:** người dùng xem thử và nói chỗ nào chưa ưng (đổi màu nhấn hay kiểu thẻ chỉ cần sửa ở `index.css` và `HomePage.tsx`); sau đó commit, mở PR. Xung đột `current-state.md` với nhánh `feat/week6-docs-sync` đã giải bằng cách giữ cả hai mục.
+- **Tiếp theo:** người dùng xem thử và nói chỗ nào chưa ưng (đổi màu nhấn hay kiểu thẻ chỉ cần sửa ở `index.css` và `HomePage.tsx`); sau đó commit, mở PR. Xung đột `docs/NHAT-KY-PHAT-TRIEN.md` với nhánh `feat/week6-docs-sync` đã giải bằng cách giữ cả hai mục.
 
 ## 2026-11-20 — Chốt Tuần 6: chạy test lần cuối, rà soát, bản nộp, rút gọn README
-- **Nhánh:** `feat/week6-docs-sync` (tạo từ `main` ở `6b7634e` sau khi gộp PR #47; PR #49, đã gộp `main` vào để giải xung đột `current-state.md`).
+- **Nhánh:** `feat/week6-docs-sync` (tạo từ `main` ở `6b7634e` sau khi gộp PR #47; PR #49, đã gộp `main` vào để giải xung đột `docs/NHAT-KY-PHAT-TRIEN.md`).
 - **Đã làm:** chạy lại toàn bộ test trên `main`; kiểm production; đối chiếu `docs/PLAN.md` (Tuần 6 và CP6.5 chuyển sang Done/Deployed, tệp chỉ ở máy); viết lại `README.md` gọn hơn (từ 15 KB xuống 5,8 KB: bỏ đoạn trạng thái dài và lịch sử PR trong bảng, sửa phần dữ liệu mẫu còn ghi "3 khóa, 6 bài", đưa nhãn trạng thái về đúng thực tế); viết báo cáo `docs/reports/week-06.md` và dựng bản nộp `nop-bai/…_Tuan6.docx` và `.pdf` (10 trang; chỉ ở máy).
 - **Kiểm tra (2026-11-20, trên `main`):** backend 430 test không cần Docker qua + 178 test tích hợp MySQL 8.4 thật qua = 608 (`Failures: 0, Errors: 0`, `BUILD SUCCESS`); frontend `tsc` và lint sạch, 35 tệp 530 test qua; lệnh đếm 608 và 530 khớp. CI, CodeQL, Security của cả 8 lần gộp trong tuần đều `success` (đọc từ API công khai của GitHub). Production: `/api/health` 200; `/api/courses` có 7 khóa và trường `coverImageUrl` (V5 đã chạy); `/api/courses/<slug>/cover` trả 404 khi chưa có ảnh; ba trang chính sách và `/quan-tri` trả 200; tệp JS đang chạy `index-C0MvSxRD.js` trùng tên với bản build ở máy và chứa các chuỗi của tính năng mới.
 - **Rà soát, còn thiếu (đã ghi vào mục "Hạn chế" của báo cáo):** chưa khóa nào trên production có ảnh bìa tải lên; `sortOrder` của Tin học 10, 11, 12 chưa đổi nên thứ tự khóa còn xen kẽ; 31 bài chưa được giáo viên bộ môn đối chiếu; ba trang chính sách chưa có người am hiểu pháp lý xem; chưa thử "Hủy" ở màn hình Google trên production; chưa quét khả năng truy cập toàn bộ trang bằng công cụ tự động.
 - **Lỗi gặp và cách sửa:** (1) Word báo lỗi RPC khi đóng sau khi xuất PDF, nhưng tệp PDF đã đúng (10 trang); không còn tiến trình Word nào. (2) Hệ thống chặn lệnh buộc dừng mọi tiến trình Word (có thể đóng tài liệu đang mở của người dùng); không làm lại cách khác. (3) Máy chưa có PyMuPDF để xem trước PDF nên mở PDF bằng Chrome và xem từng trang chính (1, 2, 5, 9, 10).
-- **Tiếp theo:** người dùng xem bản nộp, rồi nhờ commit và mở PR cho `feat/week6-docs-sync` (README, `current-state.md`); nộp hai tệp `…_Tuan6.docx` và `.pdf` trong `nop-bai/` lên LMS và OneDrive; sau đó làm hai việc thủ công ở trang Admin (tải ảnh bìa khóa, đổi `sortOrder` Tin học 10, 11, 12 thành 5, 6, 7) và bắt đầu Tuần 7 (chia đoạn, truy xuất, chatbot RAG; đo lại Hit@3 với 31 bài thật).
+- **Tiếp theo:** người dùng xem bản nộp, rồi nhờ commit và mở PR cho `feat/week6-docs-sync` (README, `docs/NHAT-KY-PHAT-TRIEN.md`); nộp hai tệp `…_Tuan6.docx` và `.pdf` trong `nop-bai/` lên LMS và OneDrive; sau đó làm hai việc thủ công ở trang Admin (tải ảnh bìa khóa, đổi `sortOrder` Tin học 10, 11, 12 thành 5, 6, 7) và bắt đầu Tuần 7 (chia đoạn, truy xuất, chatbot RAG; đo lại Hit@3 với 31 bài thật).
 
 ## 2026-11-20 — Ảnh bìa khóa học (D35), nút chọn ảnh, liên kết thành nút, thẩm định skill giao diện
 - **Nhánh:** `feat/ui-nut-bam` (cùng nhánh với mục dưới; chưa commit, chưa mở PR).
@@ -297,7 +297,7 @@ Mẫu một mục:
 - **Tiếp theo:** nạp lên máy để xem; nạp lên production sau khi người dùng đồng ý (ghi vào database production); sửa `sortOrder` ba khóa 10–12 trên production thành 5, 6, 7 (script không cập nhật khóa đã có); người dùng đối chiếu và bổ sung nội dung.
 
 ## 2026-11-19 — Tuần 6: thiết kế lại toàn bộ giao diện
-- **Nhánh:** `feat/ui-redesign` (tạo từ `main` sau khi người dùng chọn commit và mở PR tài liệu CP6.5 trước ở nhánh `feat/google-production`). Chưa commit. Mục này cùng vị trí với mục CP6.5 của nhánh kia, nên lúc gộp có thể có xung đột dòng trong `current-state.md` (giữ cả hai mục).
+- **Nhánh:** `feat/ui-redesign` (tạo từ `main` sau khi người dùng chọn commit và mở PR tài liệu CP6.5 trước ở nhánh `feat/google-production`). Chưa commit. Mục này cùng vị trí với mục CP6.5 của nhánh kia, nên lúc gộp có thể có xung đột dòng trong `docs/NHAT-KY-PHAT-TRIEN.md` (giữ cả hai mục).
 - **Yêu cầu của người dùng:** thiết kế lại toàn bộ giao diện, nút bấm và kiểu dáng bớt giống giao diện do AI sinh, sắp xếp các thành phần đúng chỗ hợp lý. Hướng đã chọn: "giáo trình hiện đại".
 - **Đã làm (chỉ frontend, không đổi backend, API hay database):**
   - Hệ thiết kế trong `index.css`: màu theo vai trò (nền giấy ấm, chữ mực, một màu nhấn cam đất) khai báo bằng `@theme`, chế độ tối chỉ đổi giá trị ở khối `.dark`; tiêu đề chữ có chân (serif, font có sẵn trong hệ điều hành, đủ dấu tiếng Việt); góc gần vuông; không đổ bóng, không gradient; lớp dùng lại `btn`, `field`, `link`, `eyebrow`. Một script đổi hàng loạt (để ở thư mục tạm, không đưa vào dự án) chuyển các cặp màu `slate/blue` kèm `dark:` sang màu theo vai trò ở 27 file, rồi sửa tay phần còn lại.
@@ -1133,7 +1133,7 @@ Mẫu một mục:
 - **Nhánh:** `ci/github-actions`
 - **Đã làm:**
   - Đưa lại 3 workflow từ bản sao lưu, giữ nguyên nội dung (đã so hash): `ci.yml` (job `backend`: `mvnw test`; job `frontend`: `npm ci`, lint, test, build; job `docker`: build thử ảnh, chỉ chạy sau hai job kia), `security.yml` (gitleaks quét toàn bộ lịch sử Git, chạy thêm mỗi tuần), `codeql.yml` (phân tích Java và TypeScript, chạy thêm mỗi tuần) và `codeql/codeql-config.yml` (bỏ qua mã test).
-  - Viết lại mẫu Pull Request `.github/pull_request_template.md` cho khớp quy trình mới (nhắc ghi `current-state.md`, cập nhật `API.md`/`DATABASE_DESIGN.md`/`TESTING.md`).
+  - Viết lại mẫu Pull Request `.github/pull_request_template.md` cho khớp quy trình mới (nhắc ghi `docs/NHAT-KY-PHAT-TRIEN.md`, cập nhật `API.md`/`DATABASE_DESIGN.md`/`TESTING.md`).
 - **Kiểm tra:**
   - `actionlint` (chạy bằng Docker ở máy): không báo lỗi cú pháp.
   - `gitleaks` (chạy bằng Docker ở máy): quét 20 commit, không phát hiện bí mật.

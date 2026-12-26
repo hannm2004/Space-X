@@ -1,7 +1,7 @@
 # CLAUDE.md — Quy tắc làm việc cho dự án Space-X
 
 Đồ án chuyên ngành của một sinh viên CNTT, làm một mình trong 11 tuần. Mức độ: đồ án sinh viên làm chuyên nghiệp (có test, CI, phân quyền, tài liệu), không phải hệ thống doanh nghiệp.
-Nhật ký phát triển: `current-state.md`. Kế hoạch `docs/PLAN.md`, phạm vi và use case `docs/PROJECT_SCOPE.md`, nhật ký quyết định `docs/DECISIONS.md`, đặc tả chuyển hướng `docs/SPACE-X-2.0.md` (D40 thay một phần), bản gốc D40 `docs/D40-tu-hoc-truc-tuyen.md` **chỉ có ở máy** (không push). Khi có mâu thuẫn, `docs/DECISIONS.md` là nguồn sự thật.
+Nhật ký phát triển: `docs/NHAT-KY-PHAT-TRIEN.md`. Kế hoạch `docs/PLAN.md`, phạm vi và use case `docs/PROJECT_SCOPE.md`, nhật ký quyết định `docs/DECISIONS.md`, đặc tả chuyển hướng `docs/SPACE-X-2.0.md` (D40 thay một phần), bản gốc D40 `docs/D40-tu-hoc-truc-tuyen.md` **chỉ có ở máy** (không push). Khi có mâu thuẫn, `docs/DECISIONS.md` là nguồn sự thật.
 
 ## Dự án là gì
 Space-X là website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu; đồ án sinh viên, môi trường thử nghiệm, không thu tiền thật), nội dung **tiếng Việt**: nền tảng **tự học trực tuyến** có khóa miễn phí và khóa trả phí. csc.edu.vn chỉ là mẫu tham khảo cho cách tổ chức danh mục và bố cục trang khóa, **không chép nội dung** (xem "Ràng buộc nghiệp vụ").
@@ -35,18 +35,18 @@ Người dùng phải hiểu và tự giải thích được mọi phần của 
 - **Không tự commit/push.** Chỉ commit khi người dùng yêu cầu.
 
 ## Quy trình Git
-- **`main`** luôn chạy được và là nguồn để Render deploy cho đến 2026-12-21 (bản Render đã dừng, D47). Không commit thẳng vào `main`, trừ commit khởi tạo.
+- **`main`** luôn chạy được và là nguồn để Render deploy (dừng từ 2026-12-23 theo D47, bật lại 2026-12-26 theo D48; **gộp vào `main` là Render tự deploy lại**). Không commit thẳng vào `main`, trừ commit khởi tạo.
 - Mỗi việc một nhánh `<loại>/<tên-ngắn>` (chữ thường, tiếng Anh không dấu, nối bằng gạch ngang): `feat/`, `fix/`, `docs/`, `test/`, `refactor/`, `ci/`, `chore/`. Ví dụ: `feat/backend-skeleton`, `feat/auth`, `fix/login-redirect`.
 - Commit nhỏ, tiêu đề kiểu Conventional Commits: `feat: ...`, `fix: ...`, `docs: ...`, `ci: ...`. Commit chỉ mang tên người dùng, không ghi AI làm đồng tác giả.
 - Xong nhánh: mở Pull Request vào `main` → chờ CI xanh → gộp. **Giữ lại nhánh đã gộp** làm bằng chứng tiến trình, nhưng không commit thêm vào nó; việc mới thì `git switch main`, `git pull`, rồi tạo nhánh mới. Lỡ xóa thì khôi phục bằng nút **Restore branch** trên trang Pull Request, hoặc `git branch <tên> <mã commit>` rồi `git push origin <tên>`.
-- Cuối mỗi buổi làm: người dùng tự thêm một mục vào `current-state.md` (ngày, nhánh, đã làm, kiểm tra, lỗi và cách sửa, học được gì) và commit trên nhánh đang làm.
+- Cuối mỗi buổi làm: người dùng tự thêm một mục vào `docs/NHAT-KY-PHAT-TRIEN.md` (ngày, nhánh, đã làm, kiểm tra, lỗi và cách sửa, học được gì) và commit trên nhánh đang làm.
 - **Không dùng tag, không dùng nhánh `release/*`.** Báo cáo tuần ghi **mã commit** trên `main`.
 - **Không force push** (repo công khai).
 - Trước khi commit: `git status`, xem diff, quét mật khẩu và dữ liệu cá nhân. `git add` theo đường dẫn cụ thể.
 - Danh tính Git: tên `hannm2004`, email **noreply của GitHub** (không dùng Gmail cá nhân). Không đổi.
 
 ## Cái gì push, cái gì để ở máy
-- **Push:** mã nguồn, `Dockerfile`, `docker-compose.yml`, `.github/`, `.env.example`, `README.md`, `CLAUDE.md`, `current-state.md`, `docs/API.md`, `docs/DATABASE_DESIGN.md`, `docs/TESTING.md`.
+- **Push:** mã nguồn, `Dockerfile`, `docker-compose.yml`, `.github/`, `.env.example`, `README.md`, `CLAUDE.md`, `docs/NHAT-KY-PHAT-TRIEN.md`, `docs/API.md`, `docs/DATABASE_DESIGN.md`, `docs/TESTING.md`.
 - **Chỉ ở máy** (đã có trong `.gitignore`): `.env`, `nop-bai/`, `docs/reports/`, `docs/evidence/`, `docs/spikes/`, `spikes/`, `docs/PLAN.md`, `docs/PROJECT_SCOPE.md`, `docs/DECISIONS.md`, `docs/SPACE-X-2.0.md`, `docs/D40-tu-hoc-truc-tuyen.md`, `_to_delete/`.
 - Repo **công khai**: không đưa MSSV, mật khẩu, khóa API, ảnh có thông tin cá nhân hoặc file của môn khác.
 - Bản nộp có MSSV nằm ở `nop-bai/`, đặt tên `MSSV_HoTen_Tuan` (MSSV chỉ điền khi nộp). Nộp cả LMS và OneDrive; LMS không cho sửa sau khi nộp nên chỉ nộp bản cuối.
@@ -54,13 +54,13 @@ Người dùng phải hiểu và tự giải thích được mọi phần của 
 ## Công nghệ đã chốt
 - Backend: Java 21, Spring Boot, Maven, REST API. Modular monolith, không microservices.
 - Frontend: React + TypeScript + Vite + Tailwind CSS, **build rồi đóng chung vào Spring Boot** (1 app, 1 domain).
-- Database: MySQL 8.4 (Docker ở máy; Aiven free đã dùng ở production đến 2026-12-21 rồi ngừng gói free, D47). Schema bằng Flyway. Tìm bài bằng MySQL FULLTEXT parser mặc định; truy xuất cho chatbot xếp hạng BM25 trong Java (D43).
+- Database: MySQL 8.4 (Docker ở máy). Bản web dùng MySQL 9.7 trên Railway từ 2026-12-26 (D48); trước đó là Aiven free, đến 2026-12-21 thì ngừng gói free (D47). Schema bằng Flyway. Tìm bài bằng MySQL FULLTEXT parser mặc định; truy xuất cho chatbot xếp hạng BM25 trong Java (D43).
 - Auth: session cookie + CSRF; đăng nhập email/mật khẩu và Google (OAuth2); role `LEARNER` / `ADMIN`; backend luôn kiểm tra quyền. Mua khóa phải đăng nhập. Trước khi mở bán phải có giới hạn số lần đăng nhập.
 - Ảnh (bài học, ảnh bìa khóa, banner, giáo viên) lưu trong MySQL (lý do ban đầu: Render Free không giữ file trên đĩa).
 - AI: Gemini (dự phòng Groq); tên model đặt trong biến môi trường.
 - Thanh toán: chuyển khoản **VietQR** (Admin xác nhận tay) và **VNPay sandbox** (ký và kiểm chữ ký HMAC-SHA512, nhận IPN); không làm MoMo hay ZaloPay; chỉ sandbox, không thu tiền thật; bọc sau interface `PaymentGateway`.
 - Email (xác minh, quên mật khẩu, xác nhận thanh toán; hoãn sang Tuần 8–10): **API HTTPS của Resend** gọi bằng `RestClient` có sẵn trong Spring Boot, bọc sau interface `EmailSender`. **Không dùng SMTP** (Render Free chặn cổng SMTP). Khóa API lấy từ biến môi trường.
-- Triển khai (D47, 2026-12-23): **ứng dụng chạy ở máy** (`mvnw spring-boot:run` hoặc `Dockerfile` multi-stage có sẵn; MySQL trong Docker Compose); không còn bản chạy công khai thường trực, không mở tunnel khi bảo vệ. Render và Aiven đã dùng đến 2026-12-21 rồi dừng vì Aiven ngừng gói MySQL miễn phí. CI: GitHub Actions (build/test/docker, gitleaks, CodeQL).
+- Triển khai (D48, 2026-12-26): **bản web chạy lại** tại https://space-x-47f1.onrender.com (Render Free + MySQL 9.7 trên Railway, đều ở Singapore, TLS; Railway dùng thử 30 ngày hoặc 5 USD). Phát triển và demo vẫn chạy được ở máy (`mvnw spring-boot:run` hoặc `Dockerfile` multi-stage; MySQL trong Docker Compose), không mở tunnel khi bảo vệ. Lịch sử: Aiven ngừng gói MySQL miễn phí nên bản web dừng từ 2026-12-23 (D47). CI: GitHub Actions (build/test/docker, gitleaks, CodeQL).
 - Dịch vụ: **ưu tiên miễn phí**; trả phí chỉ khi đã ghi quyết định trong `docs/DECISIONS.md` (Render Starter đã được duyệt ở D38 và D40 nhưng hiện không dùng, xem D47).
 
 ## Ràng buộc nghiệp vụ
@@ -118,5 +118,5 @@ docker compose stop         # tắt, GIỮ dữ liệu
 ```
 
 ## Trạng thái tính năng
-Dùng đúng nhãn: `Planned` / `In progress` / `Implemented` / `Tested` / `Deployed`. `Deployed` nghĩa là đã từng chạy và được kiểm trên Render đến 2026-12-21; hiện không còn bản deploy, ứng dụng chạy ở máy (D47).
-Không ghi URL deploy khi chưa truy cập kiểm tra thật; địa chỉ Render cũ không còn hoạt động.
+Dùng đúng nhãn: `Planned` / `In progress` / `Implemented` / `Tested` / `Deployed`. `Deployed` nghĩa là đã từng chạy và được kiểm trên Render đến 2026-12-21; bản bật lại từ 2026-12-26 (D48) mới kiểm health, trang chủ, danh mục, trang khóa và trợ lý AI; chưa kiểm đăng nhập, đọc bài, tìm kiếm, mua khóa, Google.
+Không ghi URL deploy khi chưa truy cập kiểm tra thật.

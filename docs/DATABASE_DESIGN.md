@@ -1,7 +1,7 @@
 # Thiết kế cơ sở dữ liệu Space-X
 
 Trạng thái (cập nhật 2026-12-24): **9 migration** `V1`–`V9` (file trong `src/backend/src/main/resources/db/migration/`), kiểm bằng test tích hợp trên MySQL 8.4 (Testcontainers). Schema thật tạo bằng Flyway; khi viết hoặc sửa migration phải cập nhật file này trong cùng nhánh. Không sửa migration đã chạy (Flyway kiểm checksum). Bản nháp thiết kế 2.0 (lớp, đăng ký, chứng nhận, ưu đãi) đã bỏ khỏi file này vì D40 loại các bảng đó; nội dung nằm trong lịch sử Git.
-Hệ quản trị: MySQL 8.4, `utf8mb4`, collation `utf8mb4_0900_ai_ci` (so sánh không phân biệt hoa/thường và dấu). Môi trường: Docker ở máy; Aiven đã dùng ở production đến 2026-12-21 rồi ngừng gói miễn phí (D47).
+Hệ quản trị: MySQL 8.4, `utf8mb4`, collation `utf8mb4_0900_ai_ci` (so sánh không phân biệt hoa/thường và dấu). Môi trường: Docker ở máy (MySQL 8.4); bản web từ 2026-12-26 dùng MySQL 9.7 trên Railway ở Singapore, kết nối TLS, database mới nạp bằng `scripts/seed-sample-data.ps1` (10 khóa, 52 bài). Trước đó production dùng Aiven đến 2026-12-21 rồi Aiven ngừng gói miễn phí (D47).
 
 ## 1. Sơ đồ ERD hiện hành (V6–V9)
 
