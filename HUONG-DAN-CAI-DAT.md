@@ -8,7 +8,7 @@ Tài khoản đăng nhập để thử nằm trong file `ThongTinDoAn.txt` kèm 
 | Phần mềm | Phiên bản | Kiểm tra bằng lệnh | Kết quả mong đợi |
 |---|---|---|---|
 | Docker Desktop | bản mới, đang **chạy** (trạng thái "Engine running") | `docker version` | có cả mục `Client` và `Server` |
-| JDK | **21** | `java -version` | dòng đầu có `21` |
+| JDK | **21** trở lên (đã thử 23) | `java -version` | dòng đầu có `21` hoặc lớn hơn |
 | Node.js | 24 (đã thử với 24.21) | `node -v` | `v24...` |
 
 Cần có Internet ở lần chạy đầu (Maven và npm tải thư viện). Không cần cài Maven: dự án có sẵn `mvnw`.
@@ -166,6 +166,31 @@ Khóa miễn phí có hạn mức theo phút và theo ngày; gặp lỗi `429` h
 | Trang web trắng, hoặc đăng nhập báo lỗi mạng | Backend chưa chạy xong | Mở `http://localhost:8080/api/health` phải ra `UP`; đợi dòng `Started SpacexApplication` |
 | Đăng nhập báo `429` "đăng nhập sai quá nhiều lần" | Gõ sai mật khẩu quá 5 lần trong 15 phút | Chờ 15 phút, hoặc dừng và chạy lại backend (bộ đếm nằm trong bộ nhớ) |
 | Khung chat báo lỗi | Chưa có `GEMINI_API_KEY`, hoặc hết hạn mức | Làm mục 8; các phần khác không bị ảnh hưởng |
+
+## Build bản đóng gói (không bắt buộc)
+
+Để chạy thử chỉ cần mục 5 và 6. Mục này tạo **một file JAR chứa cả giao diện và backend**, giống cách `Dockerfile` làm. Làm mục 6 (`npm install`) trước; đứng ở thư mục gốc:
+
+```powershell
+cd src\frontend
+npm run build                                   # tạo src\frontend\dist
+
+cd ..\backend
+New-Item -ItemType Directory -Force src\main\resources\static
+Copy-Item ..\frontend\dist\* src\main\resources\static -Recurse
+.\mvnw.cmd -DskipTests package                  # tạo target\spacex-0.0.1-SNAPSHOT.jar
+```
+
+Chạy thử (MySQL đang bật, backend và frontend ở mục 5, 6 đã tắt; vẫn đứng ở `src\backend` để ứng dụng đọc được `.env`):
+
+```powershell
+java -jar target\spacex-0.0.1-SNAPSHOT.jar      # mở http://localhost:8080
+```
+
+- Bỏ hai dòng `New-Item`, `Copy-Item` thì JAR chỉ có backend, không có giao diện.
+- Bỏ `-DskipTests` thì Maven chạy test trước khi đóng gói (cần Docker, lâu hơn nhiều).
+- Làm trong bản clone Git thì xóa các file vừa chép vào `src\main\resources\static` sau khi đóng gói, tránh commit nhầm.
+- Đã chạy thật ngày 26/12/2026 với JDK 23 (biên dịch cho Java 21) và Node 24.
 
 ## Chạy không dùng Docker (chỉ khi không cài được Docker)
 

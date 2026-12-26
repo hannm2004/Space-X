@@ -12,35 +12,35 @@ Website của **Trung tâm Tin học SPACE-X** (trung tâm hư cấu): nền t�
 
 | Nhóm | Tính năng | Trạng thái |
 |---|---|---|
-| Tài khoản | Đăng ký, đăng nhập, đăng xuất; đăng nhập bằng Google | Đã từng deploy, hiện chạy ở máy |
-| | Hồ sơ cá nhân, đổi mật khẩu | Đã từng deploy, hiện chạy ở máy |
-| Khóa học | Danh mục theo nhóm chương trình; lọc theo trình độ, thời lượng, học phí | Đã từng deploy, hiện chạy ở máy |
-| Học tập | Danh sách bài của khóa, ảnh bìa khóa | Đã từng deploy, hiện chạy ở máy |
-| | Đọc bài (Markdown, bảng, ảnh), tìm kiếm bài | Đã từng deploy, hiện chạy ở máy |
+| Tài khoản | Đăng ký, đăng nhập, đăng xuất; đăng nhập bằng Google | Đã từng deploy |
+| | Hồ sơ cá nhân, đổi mật khẩu | Đã từng deploy |
+| Khóa học | Danh mục theo nhóm chương trình; lọc theo trình độ, thời lượng, học phí | Đã từng deploy |
+| Học tập | Danh sách bài của khóa, ảnh bìa khóa | Đã từng deploy |
+| | Đọc bài (Markdown, bảng, ảnh), tìm kiếm bài | Đã từng deploy |
 | | Module bài học: nhóm bài trong khóa, đề cương công khai theo module; Admin quản lý module | Tested |
 | | Bài trước/sau, đường dẫn, thời gian đọc, số bài của khóa | Tested |
-| | Tiến độ học: hoàn thành bài, phần trăm theo khóa, học tiếp, học lại | Đã từng deploy, hiện chạy ở máy |
-| | Trợ lý AI: RAG trả lời kèm trích dẫn tới đúng mục, đúng quyền đọc bài; trả lời cả câu hỏi thanh toán, liên hệ, chính sách | Đã từng deploy, hiện chạy ở máy |
-| | AI Agent với 3 công cụ chỉ đọc (tìm khóa, chi tiết khóa, tìm trong bài) | Đã từng deploy, hiện chạy ở máy |
+| | Tiến độ học: hoàn thành bài, phần trăm theo khóa, học tiếp, học lại | Đã từng deploy |
+| | Trợ lý AI: RAG trả lời kèm trích dẫn tới đúng mục, đúng quyền đọc bài; trả lời cả câu hỏi thanh toán, liên hệ, chính sách | Đã từng deploy |
+| | AI Agent với 3 công cụ chỉ đọc (tìm khóa, chi tiết khóa, tìm trong bài) | Đã từng deploy |
 | Trang | Menu đầu trang xổ danh mục; tin tức (bài cố định), hướng dẫn thanh toán, liên hệ | Tested |
 | Mua khóa | Khóa miễn phí hoặc trả phí; quyền đọc bài theo loại khóa và ghi danh; giới hạn số lần đăng nhập sai | Tested |
 | | Nút "Học miễn phí", "Khóa học của tôi" | Tested |
-| | Đơn hàng, chuyển khoản VietQR do Admin xác nhận (thử nghiệm) | Đã từng deploy, hiện chạy ở máy |
+| | Đơn hàng, chuyển khoản VietQR do Admin xác nhận (thử nghiệm) | Đã từng deploy |
 | | Giỏ hàng lưu ở trình duyệt, mỗi khóa một đơn | Tested |
 | | Thanh toán thử qua VNPay sandbox (ký HMAC-SHA512, nhận IPN; cổng tắt khi chưa có mã sandbox, test dùng cổng giả) | Tested |
 | | Email qua API HTTPS của Resend: xác nhận cho người mua và thư báo cho quản trị khi đơn đã thanh toán (tắt khi chưa cấu hình, test dùng bản giả) | Tested |
 | | Đơn quá 24 giờ tự chuyển `EXPIRED` theo lịch (cộng với kiểm khi đọc đơn) | Tested |
-| Quản trị | Dashboard thống kê | Đã từng deploy, hiện chạy ở máy |
-| | Quản lý khóa học (trạng thái, nhóm, trình độ, số giờ, học phí), bài học, ảnh và ảnh bìa | Đã từng deploy, hiện chạy ở máy |
-| | Quản lý người dùng: tìm, khóa/mở, đặt lại mật khẩu | Đã từng deploy, hiện chạy ở máy |
+| Quản trị | Dashboard thống kê | Đã từng deploy |
+| | Quản lý khóa học (trạng thái, nhóm, trình độ, số giờ, học phí), bài học, ảnh và ảnh bìa | Đã từng deploy |
+| | Quản lý người dùng: tìm, khóa/mở, đặt lại mật khẩu | Đã từng deploy |
 | | Quản lý đơn hàng, xác nhận tiền, hoàn tiền | Tested |
 | | Ghi danh: xem, cấp tay, thu hồi | Tested |
 | | Nhóm chương trình: thêm, sửa, xóa | Tested |
 | | Tổng quan bán hàng: doanh thu, đơn theo trạng thái, biểu đồ 14 ngày, khóa bán chạy | Tested |
 | | Dựng lại chỉ mục tri thức (API) | Tested |
-| Hệ thống | Giao diện sáng/tối, kiểm tra sống `GET /api/health` | Đã từng deploy, hiện chạy ở máy |
+| Hệ thống | Giao diện sáng/tối, kiểm tra sống `GET /api/health` | Đã từng deploy |
 
-Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → "Đã từng deploy, hiện chạy ở máy". Nhãn cuối (trước đây ghi `Deployed`) nghĩa là đã từng chạy và được kiểm trên bản Render đến 2026-12-21; hiện không còn bản deploy nào (xem đầu trang), tính năng chạy ở máy. Ngoài phạm vi: lớp học và lịch khai giảng, giữ chỗ, chứng nhận, mã giảm giá, trang quản trị bài viết, MoMo, ZaloPay, đăng nhập Facebook. Thanh toán chỉ chạy thử nghiệm, không thu tiền thật.
+Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → "Đã từng deploy". Nhãn cuối (trước đây ghi `Deployed`) nghĩa là đã từng chạy và được kiểm trên bản Render đến 2026-12-21; bản bật lại từ 2026-12-26 mới được kiểm lại một phần (xem đầu trang). Ngoài phạm vi: lớp học và lịch khai giảng, giữ chỗ, chứng nhận, mã giảm giá, trang quản trị bài viết, MoMo, ZaloPay, đăng nhập Facebook. Thanh toán chỉ chạy thử nghiệm, không thu tiền thật.
 
 **Hạn chế đã biết:**
 
@@ -49,7 +49,7 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → "Đã từ
 - Email chỉ liên quan thanh toán; chưa có xác minh email và email tự đặt lại mật khẩu. Chưa có tên miền đã xác minh ở Resend nên thư chỉ tới được hộp thư của chủ tài khoản Resend; thư cho người mua khác bị từ chối (chỉ ghi log, đơn không bị ảnh hưởng).
 - VNPay sandbox chưa thử thật vì chưa có mã; mới kiểm bằng cổng giả.
 - Trợ lý AI có thể trả lời chậm (đã đo một câu 26 giây, giới hạn 45 giây) khi model chính quá tải.
-- Không có bản chạy công khai thường trực: Aiven ngừng gói MySQL miễn phí (D47) nên ứng dụng chỉ chạy ở máy và không mở ra ngoài (không dùng tunnel khi bảo vệ). Dữ liệu production cũ đã mất.
+- Bản web công khai chỉ là tạm: Railway đang ở gói dùng thử (30 ngày hoặc 5 USD), hết hạn mức thì dừng; Render Free cho ứng dụng ngủ khi không có truy cập nên lần mở đầu chậm. Dữ liệu production cũ (trước 2026-12-21) đã mất.
 - Trang Liên hệ chỉ có địa chỉ email hư cấu của quản trị viên, nên bản chạy thử chưa có kênh thật để xin cấp lại mật khẩu ngoài trang góp ý công khai.
 - Không có giới hạn số lần đăng ký (`POST /api/auth/register`), nên có thể tạo hàng loạt tài khoản; hướng xử lý: giới hạn theo IP bằng cùng cơ chế với giới hạn đăng nhập.
 - Người dùng chưa có nút báo trợ lý AI trả lời sai; hướng xử lý: thêm nút báo kèm câu hỏi đã che email và số điện thoại, hoặc ít nhất một liên kết gửi thư tới quản trị.
@@ -66,10 +66,10 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → "Đã từ
 |---|---|
 | Backend | Java 21, Spring Boot, Spring Security, Spring Data JPA, Flyway, Maven |
 | Frontend | React, TypeScript, Vite, Tailwind CSS (build rồi đóng chung vào Spring Boot: 1 ứng dụng, 1 địa chỉ) |
-| Database | MySQL 8.4 (Docker ở máy; Aiven đã dùng ở production đến 2026-12-21 rồi ngừng gói free); tìm bài bằng FULLTEXT |
+| Database | MySQL 8.4 (Docker ở máy); MySQL 9.7 trên Railway cho bản web từ 2026-12-26 (trước đó dùng Aiven đến 2026-12-21); tìm bài bằng FULLTEXT |
 | Xác thực | Session cookie + CSRF; email và mật khẩu hoặc Google (OAuth2); vai trò `LEARNER`, `ADMIN` |
 | AI | Gemini API (tool calling); truy xuất đoạn xếp hạng BM25 trong Java |
-| Triển khai | Docker, GitHub Actions (build/test, gitleaks, CodeQL); Render đã dùng, hiện dừng vì không còn database miễn phí |
+| Triển khai | Docker, GitHub Actions (build/test, gitleaks, CodeQL); Render Free (ứng dụng) và Railway (MySQL), đều ở Singapore, kết nối TLS |
 
 ## Lộ trình
 
@@ -88,7 +88,7 @@ Nhãn: `Planned` → `In progress` → `Implemented` → `Tested` → "Đã từ
 
 ## Chạy ở máy
 
-Yêu cầu: Docker Desktop, Java 21, Node 24. Dùng PowerShell, đứng ở thư mục gốc dự án.
+Yêu cầu: Docker Desktop, Java 21, Node 24. Dùng PowerShell, đứng ở thư mục gốc dự án. Hướng dẫn từng bước cho người chưa biết dự án (nhập file `.sql`, build bản đóng gói, bảng lỗi hay gặp): [HUONG-DAN-CAI-DAT.md](HUONG-DAN-CAI-DAT.md).
 
 ```powershell
 # 1. Cấu hình và bật MySQL
@@ -138,7 +138,7 @@ Chưa làm; không thuộc phạm vi bản nộp.
 
 - `main` luôn chạy được; mỗi việc làm trên một nhánh `feat/...` hoặc `fix/...`, mở Pull Request, chờ CI xanh rồi gộp.
 - Commit nhỏ, theo Conventional Commits. Không đưa mật khẩu, khóa API hay dữ liệu cá nhân lên repo công khai.
-- Mỗi buổi làm việc ghi trong [current-state.md](current-state.md). Quy tắc chi tiết: [CLAUDE.md](CLAUDE.md).
+- Mỗi buổi làm việc ghi trong [docs/NHAT-KY-PHAT-TRIEN.md](docs/NHAT-KY-PHAT-TRIEN.md). Quy tắc chi tiết: [CLAUDE.md](CLAUDE.md).
 
 ## Nguồn tham khảo và bản quyền
 
@@ -153,4 +153,5 @@ Chưa làm; không thuộc phạm vi bản nộp.
 - [docs/API.md](docs/API.md) — danh sách API và quyền
 - [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) — ERD, ràng buộc, quy tắc nghiệp vụ
 - [docs/TESTING.md](docs/TESTING.md) — danh mục test và số liệu kiểm thử
-- [current-state.md](current-state.md) — nhật ký phát triển theo ngày
+- [HUONG-DAN-CAI-DAT.md](HUONG-DAN-CAI-DAT.md) — cài đặt và chạy trên Windows
+- [docs/NHAT-KY-PHAT-TRIEN.md](docs/NHAT-KY-PHAT-TRIEN.md) — nhật ký phát triển theo ngày

@@ -1,6 +1,6 @@
 # Danh sách API Space-X
 
-Trạng thái (cập nhật 2026-12-24): mọi nhóm API dưới đây đã có mã nguồn và test (`Tested`) — tài khoản, khóa học và bài học, tiến độ, ghi danh và đơn hàng (chuyển khoản do Admin xác nhận, hoàn tiền, cấp quyền tay, VNPay sandbox và IPN), trợ lý AI, Admin, trang thông tin. VNPay chỉ kiểm bằng cổng giả, chưa thử với mã sandbox thật. Bản Render từng chạy các nhóm này đến 2026-12-21 rồi dừng vì Aiven ngừng gói MySQL miễn phí (D47); hiện ứng dụng chạy ở máy. Chưa làm: yêu cầu tư vấn, xác minh email, email quên mật khẩu. Nhãn mỗi endpoint: `Planned` → `Implemented` → `Tested`.
+Trạng thái (cập nhật 2026-12-24): mọi nhóm API dưới đây đã có mã nguồn và test (`Tested`) — tài khoản, khóa học và bài học, tiến độ, ghi danh và đơn hàng (chuyển khoản do Admin xác nhận, hoàn tiền, cấp quyền tay, VNPay sandbox và IPN), trợ lý AI, Admin, trang thông tin. VNPay chỉ kiểm bằng cổng giả, chưa thử với mã sandbox thật. Bản Render từng chạy các nhóm này đến 2026-12-21 rồi dừng vì Aiven ngừng gói MySQL miễn phí (D47). Từ 2026-12-26 bản web chạy lại tại https://space-x-47f1.onrender.com (Render Free, MySQL 9.7 trên Railway, D48); mới kiểm health, trang chủ, danh mục, trang khóa và trợ lý AI, chưa kiểm đăng nhập, đọc bài, tìm kiếm, mua khóa, Google. Chưa làm: yêu cầu tư vấn, xác minh email, email quên mật khẩu. Nhãn mỗi endpoint: `Planned` → `Implemented` → `Tested`.
 
 ## Quy ước chung
 
@@ -411,7 +411,7 @@ Tạo và sửa dùng cùng một body:
 
 | Method | Đường dẫn | Quyền | Mô tả |
 |---|---|---|---|
-| GET | `/api/health` | Công khai | Kiểm tra sống (cho Render khi còn deploy, và cho script khởi động ở máy). Chỉ trả `{"status":"UP"}`, không lộ thông tin cấu hình |
+| GET | `/api/health` | Công khai | Kiểm tra sống (cho Render, và cho script khởi động ở máy). Chỉ trả `{"status":"UP"}`, không lộ thông tin cấu hình |
 
 ## Ghi chú
 

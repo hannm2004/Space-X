@@ -12,7 +12,7 @@ export type LessonAssistantContext = {
 }
 
 // Khớp giới hạn 500 ký tự của máy chủ cho một câu hỏi (AskRequest). Tên bài được kèm vào câu hỏi nên phải tính vào đó.
-export const MAX_QUESTION_LENGTH = 500
+const MAX_QUESTION_LENGTH = 500
 const MAX_TITLE_LENGTH = 80
 
 // Ba câu gợi ý dùng cho mọi bài (kèm ngữ cảnh bài nên "bài này" đã rõ là bài nào). Ngữ cảnh tắt thì khung chat quay về gợi ý chung.
